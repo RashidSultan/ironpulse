@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>IronPulse — Strength & Conditioning Tracker</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --surface: #131a26;
+      --surface-2: #1b2434;
+      --border: #28354d;
+      --text: #eef2f7;
+      --muted: #93a4bc;
+      --accent: #38bdf8;
+      --accent-2: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(11, 15, 23, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #061018;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      font-size: 15px;
+    }
+    .brand h1 { margin: 0; font-size: 18px; }
+    .brand small { color: var(--muted); font-size: 12px; display: block; }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    button, input, select, textarea {
+      font: inherit;
+      color: var(--text);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+    }
+    button {
+      cursor: pointer;
+      font-weight: 600;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    button:hover { border-color: var(--accent); background: #222e42; }
+    button.primary {
+      background: var(--accent);
+      color: #05111a;
+      border-color: var(--accent);
+    }
+    button.primary:hover { filter: brightness(1.06); }
+    button.success {
+      background: var(--accent-2);
+      color: #05180c;
+      border-color: var(--accent-2);
+    }
+    main {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 20px 16px 64px;
+      display: grid;
+      gap: 18px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+    }
+    .card h2, .card h3 { margin: 0 0 10px; font-size: 16px; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .row > * { flex: 1 1 auto; }
+    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+    .field { margin-bottom: 10px; }
+    textarea { width: 100%; min-height: 88px; resize: vertical; }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .badge.ok { color: #86efac; border-color: rgba(34, 197, 94, 0.4); }
+    .session-item {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      border-radius: 10px;
+      padding: 12px;
+      margin-top: 10px;
+    }
+    .session-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .ai-box {
+      white-space: pre-wrap;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-top: 10px;
+      font-size: 14px;
+    }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      display: none;
+      place-items: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: grid; }
+    .modal {
+      width: 100%;
+      max-width: 620px;
+      max-height: 88vh;
+      overflow: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+    }
+    .muted { color: var(--muted); font-size: 13px; }
+    .small { font-size: 12px; }
+    .danger-btn { color: #fca5a5; border-color: rgba(239, 68, 68, 0.4); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="logo">IP</div>
+      <div>
+        <h1>IronPulse</h1>
+        <small id="statusLine">Local storage active • Ready</small>
+      </div>
+    </div>
+    <div class="toolbar">
+      <button id="downloadHtmlBtn" class="success" title="Download this index.html file">Download index.html</button>
+      <button id="exportJsonBtn">Export JSON</button>
+      <button id="importJsonBtn">Import JSON</button>
+      <input type="file" id="importFileInput" accept="application/json" style="display:none" />
+      <button id="openSettingsBtn" class="primary">API &amp; Sync</button>
+    </div>
+  </header>
+
+  <main>
+    <div class="grid-2">
+      <section class="card">
+        <h2>Log Workout Session</h2>
+        <form id="workoutForm">
+          <div class="row">
+            <div class="field">
+              <label for="wDate">Date</label>
+              <input type="date" id="wDate" required />
+            </div>
+            <div class="field">
+              <label for="wFocus">Focus / Split</label>
+              <input type="text" id="wFocus" placeholder="e.g. Upper Push/Pull or Indoor Cycling" required />
+            </div>
+          </div>
+          <div class="field">
+            <label for="wNotes">Exercises, Sets, Reps, Weight or Cardio Details</label>
+            <textarea id="wNotes" placeholder="Lat pulldown 3x10 @ 110 lbs, seated row 3x12 @ 100 lbs, 25 min cycling..." required></textarea>
+          </div>
+          <div class="row">
+            <button type="submit" class="primary">Save Session</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="card">
+        <h2>AI Coach &amp; Quick Parser</h2>
+        <p class="muted small">Uses Gemini with automatic fallback across current model IDs. Enter your Gemini API key in <strong>API &amp; Sync</strong>.</p>
+        <div class="field">
+          <label for="aiPrompt">Ask for a workout plan, progression tweak, or session summary</label>
+          <textarea id="aiPrompt" placeholder="Review my recent sessions and suggest progressive overload targets for my next workout."></textarea>
+        </div>
+        <div class="row">
+          <button id="askAiBtn" class="primary">Ask AI Coach</button>
+          <button id="fillSampleBtn">Use Recent Logs Prompt</button>
+        </div>
+        <div id="aiOutput" class="ai-box" style="display:none"></div>
+      </section>
+    </div>
+
+    <section class="card">
+      <div class="session-top">
+        <h2 style="margin:0">Logged Sessions (<span id="sessionCount">0</span>)</h2>
+        <span class="badge" id="modelBadge">Models: gemini-3.5-flash-lite</span>
+      </div>
+      <div id="sessionsList"></div>
+    </section>
+  </main>
+
+  <div id="settingsModal" class="modal-backdrop" aria-hidden="true">
+    <div class="modal">
+      <div class="session-top">
+        <h2 style="margin:0">API &amp; Cloud Sync Settings</h2>
+        <button id="closeSettingsBtn">Close</button>
+      </div>
+      <p class="muted small">Keys are stored locally in your browser (<code>localStorage</code>) and never hardcoded into <code>index.html</code>.</p>
+
+      <div class="field">
+        <label for="geminiKeyInput">Google AI Studio Gemini API Key</label>
+        <input type="password" id="geminiKeyInput" placeholder="AIzaSy..." style="width:100%" />
+      </div>
+
+      <div class="field">
+        <label for="preferredModelSelect">Preferred Gemini Model ID (auto-falls back if unavailable)</label>
+        <select id="preferredModelSelect" style="width:100%">
+          <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Default — fast, low cost)</option>
+          <option value="gemini-3.1-flash-lite">gemini-3.1-flash-lite</option>
+          <option value="gemini-3.8-flash">gemini-3.8-flash</option>
+          <option value="gemini-4-hydrogen">gemini-4-hydrogen</option>
+        </select>
+      </div>
+
+      <hr style="border:0;border-top:1px solid var(--border);margin:16px 0" />
+      <h3>Optional Firebase Realtime Database Sync</h3>
+      <div class="row">
+        <div class="field">
+          <label for="fbApiKey">Firebase API Key</label>
+          <input type="text" id="fbApiKey" placeholder="AIza..." />
+        </div>
+        <div class="field">
+          <label for="fbProjectId">Project ID</label>
+          <input type="text" id="fbProjectId" placeholder="my-project-id" />
+        </div>
+      </div>
+      <div class="row">
+        <div class="field">
+          <label for="fbDbUrl">Database URL</label>
+          <input type="text" id="fbDbUrl" placeholder="https://your-project-default-rtdb.firebaseio.com" />
+        </div>
+        <div class="field">
+          <label for="fbRoom">Sync Room Passphrase</label>
+          <input type="text" id="fbRoom" placeholder="ironpulse-room-1" />
+        </div>
+      </div>
+
+      <div class="row" style="margin-top:14px">
+        <button id="saveSettingsBtn" class="primary">Save Settings</button>
+        <button id="pushFirebaseBtn">Push to Firebase</button>
+        <button id="pullFirebaseBtn">Pull from Firebase</button>
+      </div>
+      <p id="settingsStatus" class="muted small" style="margin-top:10px"></p>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEYS = {
+      data: "ironpulse_data_v1",
+      geminiKey: "ironpulse_gemini_api_key",
+      preferredModel: "ironpulse_gemini_model",
+      firebase: "ironpulse_firebase_config"
+    };
+
+    const GEMINI_MODEL_FALLBACKS = [
+      "gemini-3.5-flash-lite",
+      "gemini-3.1-flash-lite",
+      "gemini-3.8-flash",
+      "gemini-4-hydrogen"
+    ];
+
+    const state = {
+      sessions: []
+    };
+
+    function todayISO() {
+      return new Date().toISOString().slice(0, 10);
+    }
+
+    function setStatus(msg) {
+      document.getElementById("statusLine").textContent = msg;
+    }
+
+    function getModelChain() {
+      const saved = localStorage.getItem(STORAGE_KEYS.preferredModel) || "gemini-3.5-flash-lite";
+      return [saved, ...GEMINI_MODEL_FALLBACKS.filter((m) => m !== saved)];
+    }
+
+    function updateModelBadge() {
+      const chain = getModelChain();
+      document.getElementById("modelBadge").textContent = `Primary: ${chain[0]}`;
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.data);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed.sessions)) state.sessions = parsed.sessions;
+        }
+      } catch (e) {
+        console.warn("Could not load saved IronPulse data:", e);
+      }
+      updateModelBadge();
+      renderSessions();
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEYS.data, JSON.stringify(state));
+      renderSessions();
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderSessions() {
+      const list = document.getElementById("sessionsList");
+      document.getElementById("sessionCount").textContent = String(state.sessions.length);
+
+      if (!state.sessions.length) {
+        list.innerHTML = `<p class="muted">No sessions logged yet. Add your first workout above.</p>`;
+        return;
+      }
+
+      list.innerHTML = state.sessions
+        .map((s) => `
+          <div class="session-item">
+            <div class="session-top">
+              <div>
+                <strong>${escapeHtml(s.focus)}</strong>
+                <span class="muted small"> • ${escapeHtml(s.date)}</span>
+              </div>
+              <button class="danger-btn small" data-delete="${escapeHtml(s.id)}">Delete</button>
+            </div>
+            <div class="small" style="white-space:pre-wrap">${escapeHtml(s.notes)}</div>
+          </div>
+        `)
+        .join("");
+
+      list.querySelectorAll("[data-delete]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const id = btn.getAttribute("data-delete");
+          state.sessions = state.sessions.filter((item) => item.id !== id);
+          saveState();
+          setStatus("Session removed");
+        });
+      });
+    }
+
+    document.getElementById("workoutForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const date = document.getElementById("wDate").value || todayISO();
+      const focus = document.getElementById("wFocus").value.trim();
+      const notes = document.getElementById("wNotes").value.trim();
+      if (!focus || !notes) return;
+
+      state.sessions.unshift({
+        id: String(Date.now()),
+        date,
+        focus,
+        notes
+      });
+      saveState();
+      document.getElementById("wNotes").value = "";
+      setStatus(`Saved "${focus}" (${date})`);
+    });
+
+    async function callGeminiWithFallback(promptText) {
+      const apiKey = (localStorage.getItem(STORAGE_KEYS.geminiKey) || "").trim();
+      if (!apiKey) {
+        throw new Error("Missing Gemini API key. Open API & Sync to add your key.");
+      }
+
+      const models = getModelChain();
+      let lastError = null;
+
+      for (const modelId of models) {
+        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelId)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+        try {
+          const res = await fetch(endpoint, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              contents: [{ role: "user", parts: [{ text: promptText }] }]
+            })
+          });
+
+          const data = await res.json();
+          if (!res.ok) {
+            lastError = new Error(`${modelId}: ${data?.error?.message || res.statusText}`);
+            continue;
+          }
+
+          const text = data?.candidates?.[0]?.content?.parts
+            ?.map((p) => p.text || "")
+            .join("")
+            .trim();
+
+          if (text) {
+            return { text, modelUsed: modelId };
+          }
+          lastError = new Error(`${modelId}: Empty response`);
+        } catch (err) {
+          lastError = err;
+        }
+      }
+
+      throw lastError || new Error("All Gemini model attempts failed.");
+    }
+
+    document.getElementById("fillSampleBtn").addEventListener("click", () => {
+      const recent = state.sessions.slice(0, 8);
+      const summary = recent.length
+        ? recent.map((s) => `- [${s.date}] ${s.focus}: ${s.notes}`).join("\n")
+        : "- No sessions logged yet.";
+      document.getElementById("aiPrompt").value =
+        `Here are my recent IronPulse workout logs:\n${summary}\n\nGive concise next-session progression targets and recovery notes.`;
+    });
+
+    document.getElementById("askAiBtn").addEventListener("click", async () => {
+      const prompt = document.getElementById("aiPrompt").value.trim();
+      const out = document.getElementById("aiOutput");
+      if (!prompt) {
+        out.style.display = "block";
+        out.textContent = "Enter a prompt first.";
+        return;
+      }
+
+      out.style.display = "block";
+      out.textContent = "Contacting Gemini...";
+      setStatus("Calling Gemini API...");
+
+      try {
+        const { text, modelUsed } = await callGeminiWithFallback(prompt);
+        out.textContent = text;
+        setStatus(`Answered via ${modelUsed}`);
+      } catch (err) {
+        out.textContent = `Error: ${err.message}`;
+        setStatus("AI request failed");
+      }
+    });
+
+    // Download current index.html directly from browser
+    document.getElementById("downloadHtmlBtn").addEventListener("click", () => {
+      const htmlContent = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+      const blob = new Blob([htmlContent], { type: "text/html;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "index.html";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      setStatus("Downloaded index.html");
+    });
+
+    // JSON Export / Import
+    document.getElementById("exportJsonBtn").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `ironpulse-backup-${todayISO()}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      setStatus("Exported JSON backup");
+    });
+
+    document.getElementById("importJsonBtn").addEventListener("click", () => {
+      document.getElementById("importFileInput").click();
+    });
+
+    document.getElementById("importFileInput").addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const parsed = JSON.parse(text);
+        if (!Array.isArray(parsed.sessions)) throw new Error("Invalid backup structure");
+        state.sessions = parsed.sessions;
+        saveState();
+        setStatus(`Imported ${state.sessions.length} sessions`);
+      } catch (err) {
+        setStatus(`Import error: ${err.message}`);
+      }
+      e.target.value = "";
+    });
+
+    // Settings Modal & Firebase REST Sync
+    const modal = document.getElementById("settingsModal");
+    function openModal() {
+      document.getElementById("geminiKeyInput").value = localStorage.getItem(STORAGE_KEYS.geminiKey) || "";
+      document.getElementById("preferredModelSelect").value =
+        localStorage.getItem(STORAGE_KEYS.preferredModel) || "gemini-3.5-flash-lite";
+      try {
+        const fb = JSON.parse(localStorage.getItem(STORAGE_KEYS.firebase) || "{}");
+        document.getElementById("fbApiKey").value = fb.apiKey || "";
+        document.getElementById("fbProjectId").value = fb.projectId || "";
+        document.getElementById("fbDbUrl").value = fb.databaseURL || "";
+        document.getElementById("fbRoom").value = fb.room || "";
+      } catch (_) {}
+      document.getElementById("settingsStatus").textContent = "";
+      modal.classList.add("open");
+    }
+
+    document.getElementById("openSettingsBtn").addEventListener("click", openModal);
+    document.getElementById("closeSettingsBtn").addEventListener("click", () => modal.classList.remove("open"));
+    modal.addEventListener("click", (e) => {
+      if (e.target === modal) modal.classList.remove("open");
+    });
+
+    document.getElementById("saveSettingsBtn").addEventListener("click", () => {
+      const key = document.getElementById("geminiKeyInput").value.trim();
+      const model = document.getElementById("preferredModelSelect").value;
+      const fb = {
+        apiKey: document.getElementById("fbApiKey").value.trim(),
+        projectId: document.getElementById("fbProjectId").value.trim(),
+        databaseURL: document.getElementById("fbDbUrl").value.trim().replace(/\/+$/, ""),
+        room: document.getElementById("fbRoom").value.trim()
+      };
+
+      localStorage.setItem(STORAGE_KEYS.geminiKey, key);
+      localStorage.setItem(STORAGE_KEYS.preferredModel, model);
+      localStorage.setItem(STORAGE_KEYS.firebase, JSON.stringify(fb));
+      updateModelBadge();
+      document.getElementById("settingsStatus").textContent = "Saved API & Sync settings locally.";
+      setStatus(`Settings saved • Primary model: ${model}`);
+    });
+
+    function getFirebaseRoomUrl() {
+      const fb = JSON.parse(localStorage.getItem(STORAGE_KEYS.firebase) || "{}");
+      if (!fb.databaseURL || !fb.room) {
+        throw new Error("Enter both Firebase Database URL and Sync Room Passphrase first.");
+      }
+      const safeRoom = encodeURIComponent(fb.room);
+      const authParam = fb.apiKey ? `?auth=${encodeURIComponent(fb.apiKey)}` : "";
+      return `${fb.databaseURL}/ironpulse_rooms/${safeRoom}.json${authParam}`;
+    }
+
+    document.getElementById("pushFirebaseBtn").addEventListener("click", async () => {
+      const statusEl = document.getElementById("settingsStatus");
+      try {
+        const url = getFirebaseRoomUrl();
+        const res = await fetch(url, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ updatedAt: Date.now(), sessions: state.sessions })
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        statusEl.textContent = "Pushed current sessions to Firebase.";
+        setStatus("Synced to Firebase");
+      } catch (err) {
+        statusEl.textContent = `Firebase push failed: ${err.message}`;
+      }
+    });
+
+    document.getElementById("pullFirebaseBtn").addEventListener("click", async () => {
+      const statusEl = document.getElementById("settingsStatus");
+      try {
+        const url = getFirebaseRoomUrl();
+        const res = await fetch(url);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        if (data && Array.isArray(data.sessions)) {
+          state.sessions = data.sessions;
+          saveState();
+          statusEl.textContent = `Pulled ${state.sessions.length} sessions from Firebase.`;
+          setStatus("Pulled latest data from Firebase");
+        } else {
+          statusEl.textContent = "No remote sessions found in that room yet.";
+        }
+      } catch (err) {
+        statusEl.textContent = `Firebase pull failed: ${err.message}`;
+      }
+    });
+
+    document.getElementById("wDate").value = todayISO();
+    loadState();
+  </script>
+</body>
+</html>
