@@ -148,7 +148,7 @@
   }
   @media (min-width: 1024px) {
     .main-grid {
-      grid-template-columns: minmax(430px, 500px) 1fr;
+      grid-template-columns: minmax(440px, 515px) 1fr;
       align-items: start;
       gap: 18px;
       padding: 14px 20px;
@@ -212,14 +212,14 @@
   }
   .seg-btn.active { background: var(--surface-2); color: var(--text); }
 
-  /* Anatomical HUD Canvas (Matches Reference Style) */
+  /* Athletic Anatomical HUD Canvas */
   .anatomy-hud {
     position: relative;
     background:
-      radial-gradient(circle at 26% 48%, rgba(28, 49, 77, 0.55) 0%, transparent 55%),
-      radial-gradient(circle at 74% 48%, rgba(28, 49, 77, 0.55) 0%, transparent 55%),
-      linear-gradient(180deg, #0b1320 0%, #070c15 100%);
-    border: 1px solid rgba(56, 189, 248, 0.22);
+      radial-gradient(circle at 26% 46%, rgba(30, 58, 92, 0.58) 0%, transparent 56%),
+      radial-gradient(circle at 74% 46%, rgba(30, 58, 92, 0.58) 0%, transparent 56%),
+      linear-gradient(180deg, #0b1422 0%, #060b14 100%);
+    border: 1px solid rgba(56, 189, 248, 0.24);
     border-radius: 14px;
     padding: 10px 6px 8px;
     overflow: hidden;
@@ -237,7 +237,7 @@
   .hud-legend-bar {
     display: flex;
     justify-content: center;
-    gap: 14px;
+    gap: 10px;
     flex-wrap: wrap;
     font-size: 10px;
     font-weight: 700;
@@ -253,8 +253,8 @@
     gap: 6px;
     padding: 3px 9px;
     border-radius: 6px;
-    background: rgba(15, 23, 42, 0.85);
-    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(15, 23, 42, 0.88);
+    border: 1px solid rgba(255, 255, 255, 0.14);
     color: #e2e8f0;
   }
   .hud-swatch {
@@ -291,13 +291,13 @@
   }
   .callout-sub {
     fill: #94a3b8;
-    font-size: 7.4px;
+    font-size: 7.3px;
     font-weight: 600;
     letter-spacing: 0.03em;
   }
   .callout-line {
-    stroke: rgba(226, 232, 240, 0.72);
-    stroke-width: 1;
+    stroke: rgba(226, 232, 240, 0.78);
+    stroke-width: 1.05;
     fill: none;
     pointer-events: none;
   }
@@ -314,26 +314,33 @@
     pointer-events: none;
   }
   .tendon-base {
-    fill: #d8c8be;
-    stroke: #473c38;
-    stroke-width: 0.9;
+    fill: #dfd1c7;
+    stroke: #3f322e;
+    stroke-width: 0.95;
   }
-  .tendon-band {
-    fill: #e7ddd6;
-    stroke: #6b5b55;
-    stroke-width: 0.65;
+  .tendon-fascia {
+    fill: #ece2db;
+    stroke: #6e5d56;
+    stroke-width: 0.7;
     pointer-events: none;
   }
   .muscle-fiber {
     fill: none;
-    stroke: rgba(25, 15, 15, 0.34);
+    stroke: rgba(24, 12, 12, 0.36);
     stroke-width: 0.65;
+    stroke-linecap: round;
+    pointer-events: none;
+  }
+  .muscle-highlight {
+    fill: none;
+    stroke: rgba(255, 255, 255, 0.24);
+    stroke-width: 0.85;
     stroke-linecap: round;
     pointer-events: none;
   }
   .muscle-part {
     fill: url(#grad-neutral);
-    stroke: #2f2322;
+    stroke: #2c201f;
     stroke-width: 0.95;
     cursor: pointer;
     transition: fill 0.2s ease, filter 0.2s ease;
@@ -345,21 +352,21 @@
   .muscle-part.is-worked,
   .muscle-part.is-primary {
     fill: url(#grad-worked);
-    filter: drop-shadow(0 0 6px rgba(239, 68, 68, 0.85));
+    filter: drop-shadow(0 0 7px rgba(239, 68, 68, 0.9));
   }
   .muscle-part.is-recovering,
   .muscle-part.is-secondary {
     fill: url(#grad-recovering);
-    filter: drop-shadow(0 0 5px rgba(245, 158, 11, 0.75));
+    filter: drop-shadow(0 0 6px rgba(245, 158, 11, 0.8));
   }
   .muscle-part.is-ready {
     fill: url(#grad-ready);
-    filter: drop-shadow(0 0 5px rgba(34, 197, 94, 0.7));
+    filter: drop-shadow(0 0 6px rgba(34, 197, 94, 0.75));
   }
   .muscle-part.heat-1 { fill: #2563eb; }
   .muscle-part.heat-2 { fill: #0ea5e9; }
   .muscle-part.heat-3 { fill: #f59e0b; }
-  .muscle-part.heat-4 { fill: #ef4444; filter: drop-shadow(0 0 6px rgba(239, 68, 68, 0.8)); }
+  .muscle-part.heat-4 { fill: #ef4444; filter: drop-shadow(0 0 7px rgba(239, 68, 68, 0.85)); }
 
   .muscle-pills { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 10px; }
   .m-pill {
@@ -660,7 +667,7 @@
 </div>
 
 <main class="main-grid">
-  <!-- LEFT COLUMN: Sculpted Anatomical Muscle Map -->
+  <!-- LEFT COLUMN: Athletic V-Taper Anatomical Muscle Map -->
   <section class="left-col panel-muscles">
     <div class="card">
       <div class="card-header">
@@ -684,19 +691,19 @@
 
       <div class="anatomy-hud">
         <div class="hud-legend-bar" id="mapLegend">
-          <span class="hud-pill"><span class="hud-swatch" style="background:linear-gradient(135deg,#ff6b6b,#b91c1c)"></span>Worked / Recovery Needed</span>
+          <span class="hud-pill"><span class="hud-swatch" style="background:linear-gradient(135deg,#ff7b7b,#b91c1c)"></span>Worked / Recovery Needed</span>
           <span class="hud-pill"><span class="hud-swatch" style="background:linear-gradient(135deg,#86efac,#15803d)"></span>Recovered / Ready to Train</span>
         </div>
 
-        <svg class="anatomy-svg" viewBox="0 0 680 490" aria-label="Detailed Anatomical Anterior and Posterior Muscle Map">
+        <svg class="anatomy-svg" viewBox="0 0 680 490" aria-label="Athletic Muscular Anterior and Posterior Anatomy Map">
           <defs>
             <linearGradient id="grad-worked" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#ff8787" />
+              <stop offset="0%" stop-color="#ff9a8b" />
               <stop offset="45%" stop-color="#ef4444" />
-              <stop offset="100%" stop-color="#991b1b" />
+              <stop offset="100%" stop-color="#881313" />
             </linearGradient>
             <linearGradient id="grad-recovering" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#fde68a" />
+              <stop offset="0%" stop-color="#fef08a" />
               <stop offset="50%" stop-color="#f59e0b" />
               <stop offset="100%" stop-color="#92400e" />
             </linearGradient>
@@ -706,81 +713,94 @@
               <stop offset="100%" stop-color="#14532d" />
             </linearGradient>
             <linearGradient id="grad-neutral" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#d4847a" />
-              <stop offset="55%" stop-color="#a8554e" />
-              <stop offset="100%" stop-color="#6b322e" />
+              <stop offset="0%" stop-color="#e0948a" />
+              <stop offset="55%" stop-color="#b55d54" />
+              <stop offset="100%" stop-color="#70342f" />
             </linearGradient>
           </defs>
 
           <!-- Decorative HUD Reticles -->
-          <circle class="hud-reticle" cx="72" cy="405" r="44" />
-          <circle class="hud-reticle" cx="72" cy="405" r="32" stroke-dasharray="10 6" />
-          <circle class="hud-reticle" cx="608" cy="110" r="38" />
-          <circle class="hud-reticle" cx="608" cy="110" r="26" stroke-dasharray="8 5" />
+          <circle class="hud-reticle" cx="72" cy="408" r="46" />
+          <circle class="hud-reticle" cx="72" cy="408" r="33" stroke-dasharray="10 6" />
+          <circle class="hud-reticle" cx="608" cy="108" r="40" />
+          <circle class="hud-reticle" cx="608" cy="108" r="27" stroke-dasharray="8 5" />
 
-          <!-- Headers -->
+          <!-- View Headers -->
           <text class="hud-header-title" x="18" y="28">ANTERIOR</text>
           <text class="hud-header-sub" x="18" y="43">(FRONT)</text>
 
           <text class="hud-header-title" x="662" y="28" text-anchor="end">POSTERIOR</text>
           <text class="hud-header-sub" x="662" y="43" text-anchor="end">(BACK)</text>
 
-          <!-- ==================== ANTERIOR FIGURE (Center X = 185) ==================== -->
+          <!-- ==================== ANTERIOR ATHLETIC V-TAPER PHYSIQUE (Center X = 185) ==================== -->
           <g id="anterior-figure">
-            <!-- Base Anatomical Tendon & Connective Silhouette -->
-            <path class="tendon-base" d="M185,36 C198,36 206,46 206,61 C206,74 200,83 194,87 L197,98 L234,109 C248,113 256,125 260,145 L271,198 L284,248 C286,257 281,264 274,263 C269,262 266,255 264,246 L250,196 L239,154 L233,205 L236,248 L233,332 L226,406 L234,458 L208,461 L202,406 L193,332 L185,274 L177,332 L168,406 L162,461 L136,458 L144,406 L137,332 L134,248 L137,205 L131,154 L120,196 L106,246 C104,255 101,262 96,263 C89,264 84,257 86,248 L99,198 L110,145 C114,125 122,113 136,109 L173,98 L176,87 C170,83 164,74 164,61 C164,46 172,36 185,36 Z" />
+            <!-- Base Athletic Connective Silhouette (Broad Shoulders, Narrow Tapered Waist, Sweeping Quads) -->
+            <path class="tendon-base" d="M185,34 C196,34 203,43 203,57 C203,69 198,78 193,82 L197,91 L239,103 C257,108 267,121 271,144 L283,198 L296,248 C298,257 293,264 286,263 C281,262 278,255 276,246 L261,197 L247,154 L236,204 L229,240 L236,296 L229,348 L225,404 L233,458 L207,461 L202,404 L194,348 L185,270 L176,348 L168,404 L163,461 L137,458 L145,404 L141,348 L134,296 L141,240 L134,204 L123,154 L109,197 L94,246 C92,255 89,262 84,263 C77,264 72,257 74,248 L87,198 L99,144 C103,121 113,108 131,103 L173,91 L177,82 C172,78 167,69 167,57 C167,43 174,34 185,34 Z" />
 
-            <!-- Head & Neck Musculature -->
-            <ellipse cx="185" cy="59" rx="17" ry="22" fill="#c77b72" stroke="#473c38" stroke-width="0.9" />
-            <path class="muscle-fiber" d="M174,54 L196,54 M176,65 L194,65 M185,42 L185,78" />
-            <path d="M175,83 L185,99 L195,83" fill="#b4635a" stroke="#473c38" stroke-width="0.8" />
+            <!-- Sculpted Head, Jawline & Sternocleidomastoid Neck -->
+            <path d="M170,54 C170,41 177,35 185,35 C193,35 200,41 200,54 C200,66 194,76 185,78 C176,76 170,66 170,54 Z" fill="#cb7e74" stroke="#3f322e" stroke-width="0.9" />
+            <path class="muscle-fiber" d="M175,52 L195,52 M177,63 L193,63 M185,39 L185,75" />
+            <path d="M174,79 L185,98 L196,79 L191,95 L185,101 L179,95 Z" fill="#b4635a" stroke="#3f322e" stroke-width="0.8" />
 
-            <!-- Shoulders (Deltoids) -->
-            <path id="m-front-shoulders-l" class="muscle-part" d="M141,107 C124,111 114,124 114,143 C124,146 136,138 144,124 Z" onclick="toggleMuscleFilter('shoulders')" />
-            <path id="m-front-shoulders-r" class="muscle-part" d="M229,107 C246,111 256,124 256,143 C246,146 234,138 226,124 Z" onclick="toggleMuscleFilter('shoulders')" />
-            <path class="muscle-fiber" d="M136,113 L120,136 M140,117 L127,139 M234,113 L250,136 M230,117 L243,139" />
+            <!-- Upper Traps Collar -->
+            <path d="M153,102 L175,87 L185,99 L195,87 L217,102 L185,107 Z" fill="#c7766c" stroke="#3f322e" stroke-width="0.8" />
 
-            <!-- Chest (Pectoralis Major) -->
-            <path id="m-front-chest-l" class="muscle-part" d="M145,108 Q165,104 184,113 L184,148 Q160,152 142,135 Z" onclick="toggleMuscleFilter('chest')" />
-            <path id="m-front-chest-r" class="muscle-part" d="M225,108 Q205,104 186,113 L186,148 Q210,152 228,135 Z" onclick="toggleMuscleFilter('chest')" />
-            <path class="muscle-fiber" d="M147,118 L182,121 M145,127 L182,130 M146,136 L181,139 M223,118 L188,121 M225,127 L188,130 M224,136 L189,139" />
+            <!-- Shoulders: Large Capped Rounded Deltoids -->
+            <path id="m-front-shoulders-l" class="muscle-part" d="M137,102 C115,106 102,121 103,144 C115,148 131,138 140,121 Z" onclick="toggleMuscleFilter('shoulders')" />
+            <path id="m-front-shoulders-r" class="muscle-part" d="M233,102 C255,106 268,121 267,144 C255,148 239,138 230,121 Z" onclick="toggleMuscleFilter('shoulders')" />
+            <path class="muscle-fiber" d="M132,108 L111,136 M136,113 L119,140 M238,108 L259,136 M234,113 L251,140" />
+            <path class="muscle-highlight" d="M126,110 C116,115 110,124 109,134 M244,110 C254,115 260,124 261,134" />
 
-            <!-- Biceps -->
-            <path id="m-front-biceps-l" class="muscle-part" d="M115,145 C109,161 111,180 119,193 C128,187 134,169 132,147 Z" onclick="toggleMuscleFilter('biceps')" />
-            <path id="m-front-biceps-r" class="muscle-part" d="M255,145 C261,161 259,180 251,193 C242,187 236,169 238,147 Z" onclick="toggleMuscleFilter('biceps')" />
-            <path class="muscle-fiber" d="M122,150 L121,188 M248,150 L249,188" />
+            <!-- Chest: Thick Square Pectoralis Major -->
+            <path id="m-front-chest-l" class="muscle-part" d="M141,104 Q163,100 184,110 L184,147 Q157,153 137,134 Z" onclick="toggleMuscleFilter('chest')" />
+            <path id="m-front-chest-r" class="muscle-part" d="M229,104 Q207,100 186,110 L186,147 Q213,153 233,134 Z" onclick="toggleMuscleFilter('chest')" />
+            <path class="muscle-fiber" d="M143,115 L182,119 M141,125 L182,129 M142,135 L181,139 M227,115 L188,119 M229,125 L188,129 M228,135 L189,139" />
+            <path class="muscle-highlight" d="M148,140 Q165,144 180,141 M222,140 Q205,144 190,141" />
 
-            <!-- Forearms -->
-            <path d="M108,196 L123,194 L114,244 L101,242 Z" fill="#b8685f" stroke="#473c38" stroke-width="0.8" />
-            <path d="M262,196 L247,194 L256,244 L269,242 Z" fill="#b8685f" stroke="#473c38" stroke-width="0.8" />
+            <!-- Visible V-Taper Lat Wings under Pecs -->
+            <path d="M134,142 L145,148 L149,182 L138,170 Z" fill="#a8554e" stroke="#3f322e" stroke-width="0.7" />
+            <path d="M236,142 L225,148 L221,182 L232,170 Z" fill="#a8554e" stroke="#3f322e" stroke-width="0.7" />
 
-            <!-- Abs (Rectus Abdominis 6-pack) -->
-            <path id="m-front-abs" class="muscle-part" d="M167,151 L203,151 L199,236 L171,236 Z" onclick="toggleMuscleFilter('abs')" />
-            <path class="muscle-fiber" d="M185,151 L185,236 M168,172 L202,172 M169,193 L201,193 M170,214 L200,214" />
+            <!-- Biceps: Full Peaked Biceps Brachii -->
+            <path id="m-front-biceps-l" class="muscle-part" d="M104,146 C96,163 99,184 110,196 C120,189 127,170 124,146 Z" onclick="toggleMuscleFilter('biceps')" />
+            <path id="m-front-biceps-r" class="muscle-part" d="M266,146 C274,163 271,184 260,196 C250,189 243,170 246,146 Z" onclick="toggleMuscleFilter('biceps')" />
+            <path class="muscle-fiber" d="M113,150 L112,190 M257,150 L258,190" />
+            <path class="muscle-highlight" d="M107,156 C103,167 104,179 109,187 M263,156 C267,167 266,179 261,187" />
 
-            <!-- Obliques -->
-            <path id="m-front-obliques-l" class="muscle-part" d="M142,140 L165,152 L168,230 L145,215 Z" onclick="toggleMuscleFilter('obliques')" />
-            <path id="m-front-obliques-r" class="muscle-part" d="M228,140 L205,152 L202,230 L225,215 Z" onclick="toggleMuscleFilter('obliques')" />
-            <path class="muscle-fiber" d="M146,158 L164,168 M147,176 L165,186 M224,158 L206,168 M223,176 L205,186" />
+            <!-- Forearms (Brachioradialis) -->
+            <path d="M97,199 L115,197 L105,246 L90,244 Z" fill="#b8685f" stroke="#3f322e" stroke-width="0.8" />
+            <path d="M273,199 L255,197 L265,246 L280,244 Z" fill="#b8685f" stroke="#3f322e" stroke-width="0.8" />
+            <path class="muscle-fiber" d="M105,202 L98,240 M265,202 L272,240" />
+
+            <!-- Abs: Chiseled Narrow-Waist 6-Pack -->
+            <path id="m-front-abs" class="muscle-part" d="M169,150 L201,150 L197,236 L173,236 Z" onclick="toggleMuscleFilter('abs')" />
+            <path class="muscle-fiber" d="M185,150 L185,236 M170,171 L200,171 M171,192 L199,192 M172,213 L198,213" />
+            <path class="muscle-highlight" d="M174,156 L181,156 M189,156 L196,156 M174,177 L181,177 M189,177 L196,177 M175,198 L181,198 M189,198 L195,198" />
+
+            <!-- Obliques: Tapered Serratus & External Obliques -->
+            <path id="m-front-obliques-l" class="muscle-part" d="M146,143 L167,152 L170,228 L149,213 Z" onclick="toggleMuscleFilter('obliques')" />
+            <path id="m-front-obliques-r" class="muscle-part" d="M224,143 L203,152 L200,228 L221,213 Z" onclick="toggleMuscleFilter('obliques')" />
+            <path class="muscle-fiber" d="M150,160 L166,170 M151,178 L167,188 M152,196 L168,205 M220,160 L204,170 M219,178 L203,188 M218,196 L202,205" />
 
             <!-- Hip Abductors & Adductors -->
-            <path id="m-front-abductors-l" class="muscle-part" d="M143,222 L159,235 L153,274 L139,262 Z" onclick="toggleMuscleFilter('abductors')" />
-            <path id="m-front-abductors-r" class="muscle-part" d="M227,222 L211,235 L217,274 L231,262 Z" onclick="toggleMuscleFilter('abductors')" />
-            <path id="m-front-adductors-l" class="muscle-part" d="M172,240 L184,246 L178,308 L167,298 Z" onclick="toggleMuscleFilter('adductors')" />
-            <path id="m-front-adductors-r" class="muscle-part" d="M198,240 L186,246 L192,308 L203,298 Z" onclick="toggleMuscleFilter('adductors')" />
+            <path id="m-front-abductors-l" class="muscle-part" d="M147,219 L161,233 L154,272 L141,259 Z" onclick="toggleMuscleFilter('abductors')" />
+            <path id="m-front-abductors-r" class="muscle-part" d="M223,219 L209,233 L216,272 L229,259 Z" onclick="toggleMuscleFilter('abductors')" />
+            <path id="m-front-adductors-l" class="muscle-part" d="M173,240 L184,246 L177,308 L167,298 Z" onclick="toggleMuscleFilter('adductors')" />
+            <path id="m-front-adductors-r" class="muscle-part" d="M197,240 L186,246 L193,308 L203,298 Z" onclick="toggleMuscleFilter('adductors')" />
 
-            <!-- Quads (Quadriceps Femoris) -->
-            <path id="m-front-quads-l" class="muscle-part" d="M143,266 C139,296 142,328 152,348 L173,345 C177,315 174,276 162,246 Z" onclick="toggleMuscleFilter('quads')" />
-            <path id="m-front-quads-r" class="muscle-part" d="M227,266 C231,296 228,328 218,348 L197,345 C193,315 196,276 208,246 Z" onclick="toggleMuscleFilter('quads')" />
-            <path class="muscle-fiber" d="M158,256 L160,340 M150,272 L153,338 M212,256 L210,340 M220,272 L217,338" />
+            <!-- Quads: Sweeping Outer Vastus Lateralis & Teardrop Vastus Medialis -->
+            <path id="m-front-quads-l" class="muscle-part" d="M144,263 C136,294 140,328 151,348 L174,344 C178,314 174,275 162,244 Z" onclick="toggleMuscleFilter('quads')" />
+            <path id="m-front-quads-r" class="muscle-part" d="M226,263 C234,294 230,328 219,348 L196,344 C192,314 196,275 208,244 Z" onclick="toggleMuscleFilter('quads')" />
+            <path class="muscle-fiber" d="M158,254 L160,340 M149,270 L152,338 M167,290 L168,341 M212,254 L210,340 M221,270 L218,338 M203,290 L202,341" />
+            <path class="muscle-highlight" d="M146,276 C142,298 144,320 151,336 M224,276 C228,298 226,320 219,336" />
 
             <!-- Patella / Knee Tendon Cap -->
-            <ellipse class="tendon-band" cx="161" cy="358" rx="9" ry="11" />
-            <ellipse class="tendon-band" cx="209" cy="358" rx="9" ry="11" />
+            <ellipse class="tendon-fascia" cx="161" cy="358" rx="9" ry="11" />
+            <ellipse class="tendon-fascia" cx="209" cy="358" rx="9" ry="11" />
 
-            <!-- Front Calves / Tibialis -->
-            <path id="m-front-calves-l" class="muscle-part" d="M146,374 C140,398 143,428 152,446 L163,443 C166,418 163,392 157,374 Z" onclick="toggleMuscleFilter('calves')" />
-            <path id="m-front-calves-r" class="muscle-part" d="M224,374 C230,398 227,428 218,446 L207,443 C204,418 207,392 213,374 Z" onclick="toggleMuscleFilter('calves')" />
+            <!-- Front Calves / Tibialis & Gastrocnemius Flare -->
+            <path id="m-front-calves-l" class="muscle-part" d="M145,374 C138,398 142,428 152,446 L163,443 C166,418 163,392 157,374 Z" onclick="toggleMuscleFilter('calves')" />
+            <path id="m-front-calves-r" class="muscle-part" d="M225,374 C232,398 228,428 218,446 L207,443 C204,418 207,392 213,374 Z" onclick="toggleMuscleFilter('calves')" />
             <path class="muscle-fiber" d="M154,380 L156,438 M216,380 L214,438" />
 
             <!-- Callout Leader Lines & Labels (Anterior) -->
@@ -789,90 +809,94 @@
             <text class="callout-title" x="88" y="100" text-anchor="end" onclick="toggleMuscleFilter('chest')">CHEST</text>
             <text class="callout-sub" x="88" y="110" text-anchor="end">(PECTORALIS)</text>
 
-            <polyline class="callout-line" points="274,102 252,102 241,123" />
-            <circle class="callout-dot" cx="241" cy="123" r="2.6" />
+            <polyline class="callout-line" points="274,102 254,102 246,121" />
+            <circle class="callout-dot" cx="246" cy="121" r="2.6" />
             <text class="callout-title" x="278" y="100" text-anchor="start" onclick="toggleMuscleFilter('shoulders')">SHOULDERS</text>
             <text class="callout-sub" x="278" y="110" text-anchor="start">(DELTOIDS)</text>
 
-            <polyline class="callout-line" points="78,166 102,166 118,170" />
-            <circle class="callout-dot" cx="118" cy="170" r="2.6" />
-            <text class="callout-title" x="74" y="169" text-anchor="end" onclick="toggleMuscleFilter('biceps')">BICEPS</text>
+            <polyline class="callout-line" points="76,166 96,166 110,170" />
+            <circle class="callout-dot" cx="110" cy="170" r="2.6" />
+            <text class="callout-title" x="72" y="169" text-anchor="end" onclick="toggleMuscleFilter('biceps')">BICEPS</text>
 
             <polyline class="callout-line" points="86,216 142,216 177,204" />
             <circle class="callout-dot" cx="177" cy="204" r="2.6" />
             <text class="callout-title" x="82" y="219" text-anchor="end" onclick="toggleMuscleFilter('abs')">ABS</text>
 
-            <polyline class="callout-line" points="276,228 242,228 214,206" />
-            <circle class="callout-dot" cx="214" cy="206" r="2.6" />
+            <polyline class="callout-line" points="276,228 242,228 212,205" />
+            <circle class="callout-dot" cx="212" cy="205" r="2.6" />
             <text class="callout-title" x="280" y="231" text-anchor="start" onclick="toggleMuscleFilter('obliques')">OBLIQUES</text>
 
-            <polyline class="callout-line" points="84,322 122,322 155,305" />
-            <circle class="callout-dot" cx="155" cy="305" r="2.6" />
+            <polyline class="callout-line" points="84,322 120,322 152,305" />
+            <circle class="callout-dot" cx="152" cy="305" r="2.6" />
             <text class="callout-title" x="80" y="325" text-anchor="end" onclick="toggleMuscleFilter('quads')">QUADS</text>
           </g>
 
-          <!-- ==================== POSTERIOR FIGURE (Center X = 495) ==================== -->
+          <!-- ==================== POSTERIOR ATHLETIC V-TAPER PHYSIQUE (Center X = 495) ==================== -->
           <g id="posterior-figure">
-            <!-- Base Anatomical Tendon & Connective Silhouette -->
-            <path class="tendon-base" d="M495,36 C508,36 516,46 516,61 C516,74 510,83 504,87 L507,98 L544,109 C558,113 566,125 570,145 L581,198 L594,248 C596,257 591,264 584,263 C579,262 576,255 574,246 L560,196 L549,154 L543,205 L546,248 L543,332 L536,406 L544,458 L518,461 L512,406 L503,332 L495,274 L487,332 L478,406 L472,461 L446,458 L454,406 L447,332 L444,248 L447,205 L441,154 L430,196 L416,246 C414,255 411,262 406,263 C399,264 394,257 396,248 L409,198 L420,145 C424,125 432,113 446,109 L483,98 L486,87 C480,83 474,74 474,61 C474,46 482,36 495,36 Z" />
+            <!-- Base Athletic Connective Silhouette (Wide Lats, Tapered Waist, Round Glutes, Diamond Calves) -->
+            <path class="tendon-base" d="M495,34 C506,34 513,43 513,57 C513,69 508,78 503,82 L507,91 L549,103 C567,108 577,121 581,144 L593,198 L606,248 C608,257 603,264 596,263 C591,262 588,255 586,246 L571,197 L557,154 L546,204 L539,240 L546,296 L539,348 L535,404 L543,458 L517,461 L512,404 L504,348 L495,270 L486,348 L478,404 L473,461 L447,458 L455,404 L451,348 L444,296 L451,240 L444,204 L433,154 L419,197 L404,246 C402,255 399,262 394,263 C387,264 382,257 384,248 L397,198 L409,144 C413,121 423,108 441,103 L483,91 L487,82 C482,78 477,69 477,57 C477,43 484,34 495,34 Z" />
 
-            <!-- Rear Skull / Suboccipital -->
-            <path d="M478,66 Q495,78 512,66 Q508,82 495,84 Q482,82 478,66 Z" fill="#b8685f" stroke="#473c38" stroke-width="0.8" />
+            <!-- Rear Skull & Suboccipital Muscles -->
+            <path d="M479,64 Q495,77 511,64 Q507,81 495,83 Q483,81 479,64 Z" fill="#b8685f" stroke="#3f322e" stroke-width="0.8" />
 
-            <!-- Traps (Trapezius Diamond) -->
-            <path id="m-back-traps" class="muscle-part" d="M486,85 L504,85 L538,109 L495,166 L452,109 Z" onclick="toggleMuscleFilter('traps')" />
-            <path class="muscle-fiber" d="M495,86 L495,164 M464,112 L494,122 M526,112 L496,122" />
+            <!-- Traps: Thick Diamond Trapezius -->
+            <path id="m-back-traps" class="muscle-part" d="M485,82 L505,82 L542,106 L495,166 L448,106 Z" onclick="toggleMuscleFilter('traps')" />
+            <path class="muscle-fiber" d="M495,84 L495,164 M460,110 L494,121 M530,110 L496,121" />
 
-            <!-- Posterior Shoulders (Rear Delts) -->
-            <path id="m-back-shoulders-l" class="muscle-part" d="M451,108 C435,112 426,125 426,143 C438,145 448,136 454,123 Z" onclick="toggleMuscleFilter('shoulders')" />
-            <path id="m-back-shoulders-r" class="muscle-part" d="M539,108 C555,112 564,125 564,143 C552,145 542,136 536,123 Z" onclick="toggleMuscleFilter('shoulders')" />
+            <!-- Posterior Deltoids (Rear & Side Shoulders) -->
+            <path id="m-back-shoulders-l" class="muscle-part" d="M447,104 C427,108 415,122 415,144 C429,147 443,137 451,121 Z" onclick="toggleMuscleFilter('shoulders')" />
+            <path id="m-back-shoulders-r" class="muscle-part" d="M543,104 C563,108 575,122 575,144 C561,147 547,137 539,121 Z" onclick="toggleMuscleFilter('shoulders')" />
+            <path class="muscle-fiber" d="M442,110 L422,137 M548,110 L568,137" />
 
-            <!-- Triceps -->
-            <path id="m-back-triceps-l" class="muscle-part" d="M426,145 C420,163 423,183 432,196 C441,187 446,169 444,145 Z" onclick="toggleMuscleFilter('triceps')" />
-            <path id="m-back-triceps-r" class="muscle-part" d="M564,145 C570,163 567,183 558,196 C549,187 544,169 546,145 Z" onclick="toggleMuscleFilter('triceps')" />
-            <path class="muscle-fiber" d="M434,152 L433,189 M556,152 L557,189" />
+            <!-- Triceps: Horseshoe Lateral & Long Heads -->
+            <path id="m-back-triceps-l" class="muscle-part" d="M415,146 C407,164 411,185 422,198 C432,189 439,170 436,146 Z" onclick="toggleMuscleFilter('triceps')" />
+            <path id="m-back-triceps-r" class="muscle-part" d="M575,146 C583,164 579,185 568,198 C558,189 551,170 554,146 Z" onclick="toggleMuscleFilter('triceps')" />
+            <path class="muscle-fiber" d="M424,152 L423,190 M566,152 L567,190" />
 
             <!-- Rear Forearms -->
-            <path d="M418,198 L433,196 L424,244 L411,242 Z" fill="#b8685f" stroke="#473c38" stroke-width="0.8" />
-            <path d="M572,198 L557,196 L566,244 L579,242 Z" fill="#b8685f" stroke="#473c38" stroke-width="0.8" />
+            <path d="M408,200 L425,198 L415,246 L400,244 Z" fill="#b8685f" stroke="#3f322e" stroke-width="0.8" />
+            <path d="M582,200 L565,198 L575,246 L590,244 Z" fill="#b8685f" stroke="#3f322e" stroke-width="0.8" />
 
-            <!-- Lats (Latissimus Dorsi) -->
-            <path id="m-back-lats-l" class="muscle-part" d="M453,132 L491,164 L486,218 L456,196 Z" onclick="toggleMuscleFilter('lats')" />
-            <path id="m-back-lats-r" class="muscle-part" d="M537,132 L499,164 L504,218 L534,196 Z" onclick="toggleMuscleFilter('lats')" />
-            <path class="muscle-fiber" d="M458,152 L488,176 M457,172 L486,196 M532,152 L502,176 M533,172 L504,196" />
+            <!-- Lats: Wide Cobra V-Taper Latissimus Dorsi -->
+            <path id="m-back-lats-l" class="muscle-part" d="M446,130 L490,164 L483,222 L453,198 Z" onclick="toggleMuscleFilter('lats')" />
+            <path id="m-back-lats-r" class="muscle-part" d="M544,130 L500,164 L507,222 L537,198 Z" onclick="toggleMuscleFilter('lats')" />
+            <path class="muscle-fiber" d="M452,150 L487,176 M453,171 L485,197 M538,150 L503,176 M537,171 L505,197" />
+            <path class="muscle-highlight" d="M451,144 L457,190 M539,144 L533,190" />
 
-            <!-- Lower Back (Erector Spinae / Thoracolumbar Fascia) -->
-            <path id="m-back-lowerback" class="muscle-part" d="M479,186 L511,186 L508,232 L482,232 Z" onclick="toggleMuscleFilter('lowerback')" />
+            <!-- Lower Back (Erector Spinae Pillars) -->
+            <path id="m-back-lowerback" class="muscle-part" d="M480,186 L510,186 L507,232 L483,232 Z" onclick="toggleMuscleFilter('lowerback')" />
             <path class="muscle-fiber" d="M495,186 L495,232" />
 
-            <!-- Glutes (Gluteus Maximus) -->
-            <path id="m-back-glutes-l" class="muscle-part" d="M454,232 C449,255 458,278 492,278 L494,236 Z" onclick="toggleMuscleFilter('glutes')" />
-            <path id="m-back-glutes-r" class="muscle-part" d="M536,232 C541,255 532,278 498,278 L496,236 Z" onclick="toggleMuscleFilter('glutes')" />
-            <path class="muscle-fiber" d="M460,248 L491,258 M530,248 L499,258" />
+            <!-- Glutes: Sculpted Gluteus Maximus -->
+            <path id="m-back-glutes-l" class="muscle-part" d="M454,232 C448,256 458,279 492,279 L494,236 Z" onclick="toggleMuscleFilter('glutes')" />
+            <path id="m-back-glutes-r" class="muscle-part" d="M536,232 C542,256 532,279 498,279 L496,236 Z" onclick="toggleMuscleFilter('glutes')" />
+            <path class="muscle-fiber" d="M459,248 L491,259 M531,248 L499,259" />
+            <path class="muscle-highlight" d="M462,243 C468,240 478,241 486,245 M528,243 C522,240 512,241 504,245" />
 
-            <!-- Hamstrings -->
-            <path id="m-back-hamstrings-l" class="muscle-part" d="M456,281 L489,282 L483,358 L459,354 Z" onclick="toggleMuscleFilter('hamstrings')" />
-            <path id="m-back-hamstrings-r" class="muscle-part" d="M534,281 L501,282 L507,358 L531,354 Z" onclick="toggleMuscleFilter('hamstrings')" />
-            <path class="muscle-fiber" d="M472,286 L471,352 M518,286 L519,352" />
+            <!-- Hamstrings: Biceps Femoris & Semitendinosus -->
+            <path id="m-back-hamstrings-l" class="muscle-part" d="M454,282 L489,283 L483,358 L458,354 Z" onclick="toggleMuscleFilter('hamstrings')" />
+            <path id="m-back-hamstrings-r" class="muscle-part" d="M536,282 L501,283 L507,358 L532,354 Z" onclick="toggleMuscleFilter('hamstrings')" />
+            <path class="muscle-fiber" d="M472,286 L471,352 M463,292 L464,348 M518,286 L519,352 M527,292 L526,348" />
 
-            <!-- Calves (Gastrocnemius) -->
-            <path id="m-back-calves-l" class="muscle-part" d="M457,374 C450,396 453,424 463,442 L477,442 C483,420 481,392 474,374 Z" onclick="toggleMuscleFilter('calves')" />
-            <path id="m-back-calves-r" class="muscle-part" d="M533,374 C540,396 537,424 527,442 L513,442 C507,420 509,392 516,374 Z" onclick="toggleMuscleFilter('calves')" />
-            <path class="muscle-fiber" d="M468,378 L469,438 M522,378 L521,438" />
+            <!-- Calves: Diamond Gastrocnemius Heads -->
+            <path id="m-back-calves-l" class="muscle-part" d="M456,372 C446,396 450,425 462,443 L478,443 C485,420 482,391 474,372 Z" onclick="toggleMuscleFilter('calves')" />
+            <path id="m-back-calves-r" class="muscle-part" d="M534,372 C544,396 540,425 528,443 L512,443 C505,420 508,391 516,372 Z" onclick="toggleMuscleFilter('calves')" />
+            <path class="muscle-fiber" d="M468,376 L469,438 M522,376 L521,438" />
+            <path class="muscle-highlight" d="M458,386 C454,398 455,412 461,424 M532,386 C536,398 535,412 529,424" />
 
             <!-- Callout Leader Lines & Labels (Posterior) -->
             <polyline class="callout-line" points="416,86 446,86 476,108" />
             <circle class="callout-dot" cx="476" cy="108" r="2.6" />
             <text class="callout-title" x="412" y="89" text-anchor="end" onclick="toggleMuscleFilter('traps')">TRAPS</text>
 
-            <polyline class="callout-line" points="402,164 434,164 470,182" />
-            <circle class="callout-dot" cx="470" cy="182" r="2.6" />
-            <text class="callout-title" x="398" y="162" text-anchor="end" onclick="toggleMuscleFilter('lats')">LATS</text>
-            <text class="callout-sub" x="398" y="172" text-anchor="end">(LATISSIMUS DORSI)</text>
+            <polyline class="callout-line" points="398,164 432,164 468,182" />
+            <circle class="callout-dot" cx="468" cy="182" r="2.6" />
+            <text class="callout-title" x="394" y="162" text-anchor="end" onclick="toggleMuscleFilter('lats')">LATS</text>
+            <text class="callout-sub" x="394" y="172" text-anchor="end">(LATISSIMUS DORSI)</text>
 
-            <polyline class="callout-line" points="596,168 574,168 558,176" />
-            <circle class="callout-dot" cx="558" cy="176" r="2.6" />
-            <text class="callout-title" x="600" y="171" text-anchor="start" onclick="toggleMuscleFilter('triceps')">TRICEPS</text>
+            <polyline class="callout-line" points="602,168 580,168 568,176" />
+            <circle class="callout-dot" cx="568" cy="176" r="2.6" />
+            <text class="callout-title" x="606" y="171" text-anchor="start" onclick="toggleMuscleFilter('triceps')">TRICEPS</text>
 
             <polyline class="callout-line" points="396,216 446,216 492,216" />
             <circle class="callout-dot" cx="492" cy="216" r="2.6" />
@@ -886,8 +910,8 @@
             <circle class="callout-dot" cx="468" cy="322" r="2.6" />
             <text class="callout-title" x="400" y="335" text-anchor="end" onclick="toggleMuscleFilter('hamstrings')">HAMSTRINGS</text>
 
-            <polyline class="callout-line" points="586,416 556,416 526,412" />
-            <circle class="callout-dot" cx="526" cy="412" r="2.6" />
+            <polyline class="callout-line" points="586,416 556,416 528,412" />
+            <circle class="callout-dot" cx="528" cy="412" r="2.6" />
             <text class="callout-title" x="590" y="419" text-anchor="start" onclick="toggleMuscleFilter('calves')">CALVES</text>
           </g>
         </svg>
@@ -1336,7 +1360,6 @@ function normalizeStartDate(val) {
     return `${val.getFullYear()}-${pad2(val.getMonth() + 1)}-${pad2(val.getDate())} ${pad2(val.getHours())}:${pad2(val.getMinutes())}:00`;
   }
   if (typeof val === "number" && val > 20000 && val < 80000) {
-    // Excel serial date
     const utcDays = Math.floor(val - 25569);
     const d = new Date(utcDays * 86400 * 1000);
     return `${d.getUTCFullYear()}-${pad2(d.getUTCMonth() + 1)}-${pad2(d.getUTCDate())} 09:00:00`;
@@ -1391,7 +1414,7 @@ function escapeHtml(s) {
   return String(s || "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
 }
 
-// ---------------- FIREBASE REALTIME DATABASE SYNC (NO ?auth= WEB API KEY) ----------------
+// ---------------- FIREBASE REALTIME DATABASE SYNC ----------------
 function getFirebaseEndpoint(cfg) {
   const base = cfg.databaseURL.trim().replace(/\/+$/, "");
   const room = encodeURIComponent(cfg.roomPassphrase.trim());
@@ -1479,7 +1502,7 @@ async function pullFromFirebase(showMsg = false) {
   }
 }
 
-// ---------------- INPUT MODE TABS (DAILY / BULK PASTE / EXCEL) ----------------
+// ---------------- INPUT MODE TABS ----------------
 window.setInputMode = function(mode) {
   document.getElementById("modeDailyBtn").classList.toggle("active", mode === "daily");
   document.getElementById("modeBulkPasteBtn").classList.toggle("active", mode === "bulk");
@@ -1902,7 +1925,6 @@ window.handleExcelUpload = function(ev) {
 
       const byDate = new Map();
       rows.forEach(rawRow => {
-        // Normalize column header lookup case-insensitively
         const norm = {};
         Object.entries(rawRow).forEach(([k, v]) => {
           norm[k.toLowerCase().replace(/[^a-z0-9]/g, "")] = v;
@@ -2005,7 +2027,6 @@ window.confirmSaveBatch = async function() {
     const clean = { ...item };
     delete clean._selected;
     const day = clean.start.slice(0, 10);
-    // Deduplicate if same date + same title + same volume already exists
     const isDup = workouts.some(w => w.start.slice(0, 10) === day && w.title === clean.title && Number(w.vol) === Number(clean.vol));
     if (!isDup) {
       workouts.push(clean);
@@ -2273,7 +2294,7 @@ function renderMuscleMap(current) {
     const workedCount = Object.values(recStatus).filter(v => v.state === "worked" || v.state === "recovering").length;
     const readyCount = Object.keys(MUSCLE_LABELS).length - workedCount;
     document.getElementById("mapLegend").innerHTML = `
-      <span class="hud-pill"><span class="hud-swatch" style="background:linear-gradient(135deg,#ff6b6b,#b91c1c)"></span>Worked / Recovery Needed (${workedCount})</span>
+      <span class="hud-pill"><span class="hud-swatch" style="background:linear-gradient(135deg,#ff7b7b,#b91c1c)"></span>Worked / Recovery Needed (${workedCount})</span>
       <span class="hud-pill"><span class="hud-swatch" style="background:linear-gradient(135deg,#86efac,#15803d)"></span>Recovered / Ready to Train (${readyCount})</span>
     `;
     Object.entries(MUSCLE_SVG_IDS).forEach(([key, ids]) => {
@@ -2284,9 +2305,9 @@ function renderMuscleMap(current) {
   } else if (mapMode === "session") {
     document.getElementById("mapHeading").textContent = "Selected Session Muscle Map";
     document.getElementById("mapLegend").innerHTML = `
-      <span class="hud-pill"><span class="hud-swatch" style="background:linear-gradient(135deg,#ff6b6b,#b91c1c)"></span>Primary Worked (${primSet.size})</span>
-      <span class="hud-pill"><span class="hud-swatch" style="background:linear-gradient(135deg,#fde68a,#b45309)"></span>Secondary (${secSet.size})</span>
-      <span class="hud-pill"><span class="hud-swatch" style="background:#a8554e"></span>Untargeted</span>
+      <span class="hud-pill"><span class="hud-swatch" style="background:linear-gradient(135deg,#ff7b7b,#b91c1c)"></span>Primary Worked (${primSet.size})</span>
+      <span class="hud-pill"><span class="hud-swatch" style="background:linear-gradient(135deg,#fef08a,#b45309)"></span>Secondary (${secSet.size})</span>
+      <span class="hud-pill"><span class="hud-swatch" style="background:#b55d54"></span>Untargeted</span>
     `;
     Object.entries(MUSCLE_SVG_IDS).forEach(([key, ids]) => {
       const cls = primSet.has(key) ? "is-primary" : (secSet.has(key) ? "is-secondary" : "");
