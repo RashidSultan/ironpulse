@@ -38,10 +38,13 @@ label{display:block;font-size:11px;color:var(--mu);font-weight:600;margin:0 0 3p
 #tip{position:absolute;left:12px;bottom:12px;right:12px;padding:10px 14px;border-radius:14px;background:rgba(7,11,22,.8);border:1px solid var(--bd);font-size:12px}
 .tbl{width:100%;border-collapse:collapse;font-size:12px}.tbl td,.tbl th{padding:6px 8px;border-bottom:1px solid var(--bd);text-align:left}.tbl th{color:var(--mu)}
 #toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--c5);color:#04130a;font-weight:800;padding:9px 16px;border-radius:99px;opacity:0;transition:.3s;z-index:99;pointer-events:none}#toast.on{opacity:1}
+#heat{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,16px);gap:4px;overflow-x:auto;padding-bottom:4px}#heat i{width:16px;height:16px;border-radius:4px}
+.modal{position:fixed;inset:0;z-index:80;background:rgba(3,6,14,.8);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;padding:14px}.modal.on{display:flex}.mc{background:#0e1424;border:1px solid var(--bd);border-radius:20px;max-width:560px;width:100%;max-height:92vh;overflow:auto;padding:18px}
+.msg{font-size:12px;color:var(--c5);margin-top:8px;min-height:16px}
 </style></head><body>
 <header>
  <div><h1 id="hi" title="Tap to change name"></h1><div class="sub" id="sub"></div></div>
- <div style="display:flex;gap:8px;align-items:center"><span class="pill" id="pill">Local</span><a class="btn" href="logger.html">＋ Open Logger</a></div>
+ <div style="display:flex;gap:8px;align-items:center"><span class="pill" id="pill">Local</span><button class="btn p" id="setBtn">⚙ API &amp; Sync</button><a class="btn" href="logger.html">＋ Logger</a></div>
 </header>
 <nav id="nav">
  <button data-p="dash" class="on"><b>▦</b>Dashboard</button><button data-p="body"><b>◉</b>Body 3D</button><button data-p="vault"><b>✚</b>Vault</button><button data-p="claude"><b>✦</b>Claude</button>
@@ -58,7 +61,17 @@ label{display:block;font-size:11px;color:var(--mu);font-weight:600;margin:0 0 3p
   <div class="g"><h3>Blood pressure</h3><div class="cv"><canvas id="cBP"></canvas></div></div>
   <div class="g"><h3>Training mix <small>sessions by movement pattern</small></h3><div class="cv"><canvas id="cMix"></canvas></div></div>
   <div class="g"><h3>Blood markers <small>pick any marker</small></h3><select id="bioSel" style="margin-bottom:8px"></select><div class="cv" style="height:170px"><canvas id="cBio"></canvas></div></div>
+  <div class="g"><h3>Calories burned vs eaten &amp; sleep</h3><div class="cv"><canvas id="cCal"></canvas></div></div>
+  <div class="g"><h3>Body composition scans <small>fat %, muscle, visceral, body age</small></h3><div class="cv"><canvas id="cComp"></canvas></div></div>
+  <div class="g"><h3>Strength progression <small>est. 1RM per exercise</small></h3><select id="exSel" style="margin-bottom:8px"></select><div class="cv" style="height:170px"><canvas id="cEx"></canvas></div></div>
+  <div class="g"><h3>Muscle load index <small>where your work actually goes</small></h3><div class="cv"><canvas id="cMus"></canvas></div></div>
+  <div class="g"><h3>Weekly volume &amp; cardio</h3><div class="cv"><canvas id="cWk"></canvas></div></div>
+  <div class="g"><h3>Session duration &amp; calories</h3><div class="cv"><canvas id="cDur"></canvas></div></div>
+  <div class="g"><h3>Training days <small>by weekday</small></h3><div class="cv"><canvas id="cDow"></canvas></div></div>
+  <div class="g"><h3>Balance radar <small>Push · Pull · Legs · Core · Cardio</small></h3><div class="cv"><canvas id="cRad"></canvas></div></div>
  </div>
+ <div class="g" style="margin-top:12px"><h3>Consistency heatmap <small>last 12 weeks · brighter = bigger day</small></h3><div id="heat"></div></div>
+ <div class="g" style="margin-top:12px"><h3>Latest blood panel <small>with change vs previous</small></h3><div id="labTbl" style="overflow-x:auto"></div></div>
 </section>
 
 <section id="p-body">
@@ -90,6 +103,16 @@ label{display:block;font-size:11px;color:var(--mu);font-weight:600;margin:0 0 3p
  <div class="g" style="margin-top:12px"><h3>Automatic mode <small>(higher Claude tiers)</small></h3><p class="sub" style="margin:0">Your hub lives at <code id="epPath">…/ironpulse_hub/&lt;your room&gt;.json</code>. Claude Code or Cowork can read it, analyze, and PUT the same JSON shape back with no copy/paste. <button class="btn" id="cpEp" style="padding:4px 10px">Copy endpoint</button></p></div>
 </section>
 </main>
+<div class="modal" id="modal"><div class="mc">
+ <div class="bar" style="margin-top:0"><h3 style="margin:0;font-size:16px">API &amp; Sync settings</h3><button class="btn" id="sClose">✕</button></div>
+ <p class="sub">Stored privately in this browser. The Hub and the Logger share the same settings.</p>
+ <h3 style="color:var(--c1)">1 · Google AI Studio (Gemini)</h3><label>Gemini API key</label><input type="password" id="sKey" placeholder="AIzaSy…">
+ <label style="margin-top:8px">Preferred model</label><select id="sMod"><option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (default)</option><option value="gemini-3.8-flash">gemini-3.8-flash</option><option value="gemini-3.1-flash-lite">gemini-3.1-flash-lite</option><option value="gemini-4-hydrogen">gemini-4-hydrogen</option><option value="gemini-4-neon">gemini-4-neon</option></select>
+ <h3 style="color:var(--c5);margin-top:16px">2 · Firebase Realtime Database</h3>
+ <div class="f"><div><label>Firebase API key</label><input id="sFA"></div><div><label>Project ID</label><input id="sFP"></div></div>
+ <div class="f"><div><label>Database URL</label><input id="sFU" placeholder="https://…firebaseio.com"></div><div><label>Sync room passphrase</label><input id="sFR"></div></div>
+ <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn p" id="sSave">Connect &amp; sync</button><button class="btn" id="sPull">Pull latest</button><button class="btn" id="sPush">Push now</button></div>
+ <div class="msg" id="sMsg"></div></div></div>
 <div id="toast"></div>
 
 <script>
@@ -168,7 +191,7 @@ function renderDash(){
  const names=[...new Set(panels.flatMap(p=>Object.keys(p.vals)))].sort(),sel=$("bioSel"),pv=sel.value;
  sel.innerHTML=names.length?names.map(n=>`<option>${esc(n)}</option>`).join(""):"<option>No blood reports yet</option>";if(names.includes(pv))sel.value=pv;
  const pts=panels.map(p=>({d:p.d,v:num(p.vals[sel.value])})).filter(p=>p.v!=null);
- mk("cBio","line",{labels:pts.map(p=>p.d),datasets:[ln(sel.value+" ("+((panels.at(-1)?.vals[sel.value]||"").replace(/^[\d.\-\s]+/,""))+")",pts.map(p=>p.v),C.c5,{fill:true,pointRadius:5})]})}
+ mk("cBio","line",{labels:pts.map(p=>p.d),datasets:[ln(sel.value+" ("+((panels.at(-1)?.vals[sel.value]||"").replace(/^[\d.\-\s]+/,""))+")",pts.map(p=>p.v),C.c5,{fill:true,pointRadius:5})]});renderMore(S,ss,panels,comp,mix)}
 $("bioSel").onchange=renderDash;
 
 /* ---------- recovery + board ---------- */
@@ -213,29 +236,69 @@ $("nav").onclick=e=>{const b=e.target.closest("button");if(b)go(b.dataset.p)};
 $("rng").onclick=e=>{const b=e.target.closest("button");if(!b)return;range=b.dataset.r;$("rng").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));renderDash()};
 function hi(){const h=new Date().getHours();$("hi").textContent=`Good ${h<12?"morning":h<18?"afternoon":"evening"}, ${localStorage.getItem(NK)||"Rashid"}`}
 $("hi").onclick=()=>{const n=prompt("Your name?");if(n){localStorage.setItem(NK,n);hi()}};
+function renderMore(S,ss,panels,comp,mix){
+ const byD=a=>{const o={};a.forEach(p=>o[p.d]=p.v);return o},ax2={...ax,position:"right",grid:{drawOnChartArea:false}},A=c=>c+"aa";
+ const burn={},eat={};ss.forEach(w=>burn[D(w.start)]=(burn[D(w.start)]||0)+(w.cal||0));W.forEach(w=>w.intakeCal&&(eat[D(w.start)]=w.intakeCal));H.metrics.forEach(m=>m.intake&&(eat[D(m.ts)]=m.intake));const sl=byD(S.sleep);
+ const cd=[...new Set([...Object.keys(burn),...Object.keys(eat),...S.sleep.map(p=>p.d)])].sort();
+ mk("cCal","bar",{labels:cd.map(d=>d.slice(5)),datasets:[{label:"Burned (cal)",data:cd.map(d=>burn[d]??null),backgroundColor:A(C.c5),borderRadius:5},{label:"Eaten (cal)",data:cd.map(d=>eat[d]??null),backgroundColor:A(C.c4),borderRadius:5},ln("Sleep (h)",cd.map(d=>sl[d]??null),C.c2,{type:"line",yAxisID:"y1"})]},{scales:{x:ax,y:ax,y1:{...ax2,suggestedMin:3,suggestedMax:10}}});
+ mk("cComp","line",{labels:comp.map(c=>c.d.slice(5)),datasets:[ln("Body fat %",comp.map(c=>num(c.bodyFatPercent)),C.c3,{pointRadius:6}),ln("Skeletal muscle (lb)",comp.map(c=>num(c.skeletalMuscleMassLbs)),C.c5,{yAxisID:"y1",pointRadius:6}),ln("Visceral fat",comp.map(c=>num(c.visceralFat)),C.c4,{pointRadius:6}),ln("Body age",comp.map(c=>num(c.bodyAge)),C.c2,{pointRadius:6})]},{scales:{x:ax,y:ax,y1:ax2}});
+ const ec={};W.forEach(w=>(w.sets||[]).forEach(x=>{if(x.weight>0)ec[x.exercise]=(ec[x.exercise]||0)+1}));const en=Object.keys(ec).sort((a,b)=>ec[b]-ec[a]),es=$("exSel"),pe=es.value;
+ es.innerHTML=en.length?en.map(n=>`<option>${esc(n)}</option>`).join(""):"<option>No weighted sets yet</option>";if(en.includes(pe))es.value=pe;
+ const px=[];[...W].sort((a,b)=>a.start.localeCompare(b.start)).forEach(w=>{const m=(w.sets||[]).filter(x=>x.exercise===es.value&&x.weight>0);if(m.length)px.push({d:D(w.start),e:Math.round(Math.max(...m.map(x=>x.weight*(1+(x.reps||1)/30)))),t:Math.max(...m.map(x=>x.weight))})});
+ mk("cEx","line",{labels:px.map(p=>p.d.slice(5)),datasets:[ln("Est. 1RM (lb)",px.map(p=>p.e),C.c5,{fill:true,pointRadius:5}),ln("Top weight (lb)",px.map(p=>p.t),C.c1,{pointRadius:5})]});
+ const ml={};ss.forEach(w=>{const p=w.prim||[],l=(w.vol||0)+(w.cardioMin||0)*120;p.forEach(m=>ml[m]=(ml[m]||0)+Math.round(l/p.length))});const me=Object.entries(ml).sort((a,b)=>b[1]-a[1]),pal=[C.c1,C.c2,C.c3,C.c4,C.c5];
+ mk("cMus","bar",{labels:me.map(([k])=>ML[k]),datasets:[{label:"Load index",data:me.map(([,v])=>v),backgroundColor:me.map((_,i)=>A(pal[i%5])),borderRadius:6}]},{indexAxis:"y"});
+ const wk={};ss.forEach(w=>{const t=Date.parse(D(w.start)),m=new Date(t-((new Date(t).getUTCDay()+6)%7)*864e5).toISOString().slice(5,10);wk[m]=wk[m]||{v:0,c:0};wk[m].v+=w.vol||0;wk[m].c+=w.cardioMin||0});const wks=Object.keys(wk).sort();
+ mk("cWk","bar",{labels:wks.map(d=>"wk "+d),datasets:[{label:"Volume (lb)",data:wks.map(d=>wk[d].v),backgroundColor:A(C.c1),borderRadius:6},ln("Cardio min",wks.map(d=>wk[d].c),C.c5,{type:"line",yAxisID:"y1"})]},{scales:{x:ax,y:ax,y1:ax2}});
+ mk("cDur","bar",{labels:ss.map(w=>w.start.slice(5,10)),datasets:[{label:"Duration (min)",data:ss.map(w=>w.dur||0),backgroundColor:A(C.c3),borderRadius:5},ln("Active cal",ss.map(w=>w.cal||0),C.c4,{type:"line",yAxisID:"y1"})]},{scales:{x:ax,y:ax,y1:ax2}});
+ const dw=[0,0,0,0,0,0,0];ss.forEach(w=>dw[new Date(Date.parse(D(w.start))).getUTCDay()]++);
+ mk("cDow","bar",{labels:["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],datasets:[{label:"Sessions",data:dw,backgroundColor:A(C.c2),borderRadius:6}]});
+ mk("cRad","radar",{labels:Object.keys(mix),datasets:[{label:"Sessions",data:Object.values(mix),backgroundColor:C.c2+"44",borderColor:C.c2,pointBackgroundColor:C.c1}]},{scales:{r:{angleLines:{color:"rgba(255,255,255,.1)"},grid:{color:"rgba(255,255,255,.1)"},pointLabels:{color:"#f4f7ff"},ticks:{display:false}}}});
+ const ld={};W.forEach(w=>{const d=D(w.start);ld[d]=(ld[d]||0)+(w.vol||0)/800+(w.cardioMin||0)/6});
+ const td=Date.parse(new Date().toISOString().slice(0,10)),st0=td-((new Date(td).getUTCDay()+6)%7)*864e5-11*7*864e5;let hh="";
+ for(let i=0;i<84;i++){const d=new Date(st0+i*864e5).toISOString().slice(0,10),v=ld[d]||0;hh+=`<i title="${d}: ${Math.round(v*10)/10}" style="background:${v?`rgba(34,211,238,${.25+Math.min(1,v/12)*.75})`:"rgba(255,255,255,.06)"}"></i>`}
+ $("heat").innerHTML=hh;
+ const lp=panels.at(-1),pp=panels.at(-2);$("labTbl").innerHTML=lp?`<table class="tbl"><tr><th>Marker (${esc(lp.d)})</th><th>Value</th>${pp?`<th>Previous (${esc(pp.d)})</th><th>Change</th>`:""}</tr>${Object.entries(lp.vals).map(([k,v])=>{const a=num(v),b=pp?num(pp.vals[k]):null;return`<tr><td>${esc(k)}</td><td><b>${esc(v)}</b></td>${pp?`<td>${esc(pp.vals[k]??"—")}</td><td>${a!=null&&b!=null?(a-b>0?"+":"")+(a-b).toFixed(2).replace(/\.00$/,""):"—"}</td>`:""}</tr>`}).join("")}</table>`:'<div class="sub">Add a blood report in the Vault page.</div>'}
+$("exSel").onchange=renderDash;
+const GK="ironpulse_gemini_api_key",GM="ironpulse_gemini_model";
+function openSet(){$("sKey").value=localStorage.getItem(GK)||"";$("sMod").value=localStorage.getItem(GM)||"gemini-3.5-flash-lite";const c=jp(FK,{});$("sFA").value=c.apiKey||"";$("sFP").value=c.projectId||"";$("sFU").value=c.databaseURL||"";$("sFR").value=c.roomPassphrase||"";$("sMsg").textContent="";$("modal").classList.add("on")}
+async function saveSet(){localStorage.setItem(GK,$("sKey").value.trim());localStorage.setItem(GM,$("sMod").value);const c={apiKey:$("sFA").value.trim(),projectId:$("sFP").value.trim(),databaseURL:$("sFU").value.trim().replace(/\/+$/,""),roomPassphrase:$("sFR").value.trim()};
+ if(c.databaseURL&&c.roomPassphrase){localStorage.setItem(FK,JSON.stringify(c));$("sMsg").textContent="Saved. Syncing…";await pull();await push();$("sMsg").textContent="Connected ✓ shared with the Logger"}else{localStorage.removeItem(FK);pill("Local");$("sMsg").textContent="Key saved. Add Database URL + passphrase for cloud sync."}}
+$("setBtn").onclick=openSet;$("pill").onclick=openSet;$("pill").style.cursor="pointer";$("sClose").onclick=()=>$("modal").classList.remove("on");$("sSave").onclick=saveSet;
+$("sPull").onclick=async()=>{await pull();$("sMsg").textContent="Pulled latest ✓"};$("sPush").onclick=async()=>{await push();$("sMsg").textContent="Pushed ✓"};
 load();hi();go(["dash","body","vault","claude"].includes(location.hash.slice(1))?location.hash.slice(1):"dash");pull();
 </script>
 
 <script type="module">
-import*as T from "three";import{OrbitControls}from "three/addons/controls/OrbitControls.js";
+import*as T from "three";import{OrbitControls}from "three/addons/controls/OrbitControls.js";import{GLTFLoader}from "three/addons/loaders/GLTFLoader.js";import{DRACOLoader}from "three/addons/loaders/DRACOLoader.js";
+const FLESH=new T.Color(0xb04e3c);
+function fiber(g){const p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),a=Math.atan2(z,x),f=1+.06*Math.sin(a*9)*(1-Math.abs(y))+.05*Math.sin(y*5+a*2);p.setXYZ(i,x*f,y*(1+.04*Math.cos(a*3)),z*f)}g.computeVertexNormals();return g}
 const SP=[["chest",.085,1.40,.12,.085,.065,.04,1],["shoulders",.235,1.47,0,.06,.07,.065,1],["traps",0,1.50,-.10,.12,.08,.04,0],["lats",.12,1.30,-.12,.08,.13,.04,1,.2],["lowerback",0,1.08,-.12,.07,.08,.035,0],["biceps",.31,1.34,.045,.035,.10,.035,1],["triceps",.31,1.34,-.045,.035,.10,.035,1],["abs",0,1.22,.13,.065,.12,.03,0],["obliques",.135,1.18,.09,.035,.09,.04,1],["quads",.105,.72,.06,.065,.18,.06,1],["hamstrings",.105,.72,-.06,.065,.18,.06,1],["glutes",.09,.92,-.14,.08,.075,.07,1],["adductors",.05,.75,0,.03,.12,.04,1],["abductors",.16,.90,.02,.03,.07,.05,1],["calves",.10,.33,-.04,.05,.13,.05,1]];
-let sc,cam,ren,ctl,ray=new T.Raycaster(),ms={},tmp=new T.Vector2(),ok=false,rec=null,down=null;
+let proc,sc,cam,ren,ctl,ray=new T.Raycaster(),ms={},tmp=new T.Vector2(),ok=false,rec=null,down=null;
 function init(){const st=document.getElementById("stage");sc=new T.Scene();cam=new T.PerspectiveCamera(38,1,.1,50);cam.position.set(0,1.25,3.1);
  ren=new T.WebGLRenderer({antialias:true,alpha:true});ren.setPixelRatio(Math.min(devicePixelRatio,2));st.prepend(ren.domElement);
  ctl=new OrbitControls(cam,ren.domElement);ctl.target.set(0,.95,0);ctl.enableDamping=true;ctl.minDistance=1;ctl.maxDistance=5;ctl.autoRotateSpeed=1.4;
  sc.add(new T.HemisphereLight(0x9fd8ff,0x1a1030,1.1));const d=new T.DirectionalLight(0xffffff,1.6);d.position.set(2,3,3);sc.add(d);const r=new T.PointLight(0xf472b6,2.2,8);r.position.set(-2,2,-2);sc.add(r);const r2=new T.PointLight(0x22d3ee,1.8,8);r2.position.set(2,1,-2);sc.add(r2);
- const sk=new T.MeshPhysicalMaterial({color:0x1b2c52,roughness:.3,metalness:.25,transparent:true,opacity:.7,clearcoat:.6});
- const cap=(r,l,x,y,z,sx=1,sz=1,rz=0)=>{const m=new T.Mesh(new T.CapsuleGeometry(r,l,8,20),sk);m.position.set(x,y,z);m.scale.set(sx,1,sz);m.rotation.z=rz;sc.add(m)};
- const sph=(r,x,y,z,sx=1,sy=1,sz=1)=>{const m=new T.Mesh(new T.SphereGeometry(r,24,18),sk);m.position.set(x,y,z);m.scale.set(sx,sy,sz);sc.add(m)};
+ const sk=new T.MeshStandardMaterial({color:0xd9ccb6,roughness:.62,metalness:.02});proc=new T.Group();sc.add(proc);
+ const cap=(r,l,x,y,z,sx=1,sz=1,rz=0)=>{const m=new T.Mesh(new T.CapsuleGeometry(r,l,8,20),sk);m.position.set(x,y,z);m.scale.set(sx,1,sz);m.rotation.z=rz;proc.add(m)};
+ const sph=(r,x,y,z,sx=1,sy=1,sz=1)=>{const m=new T.Mesh(new T.SphereGeometry(r,24,18),sk);m.position.set(x,y,z);m.scale.set(sx,sy,sz);proc.add(m)};
  sph(.105,0,1.71,0,1,1.15,1.05);cap(.045,.08,0,1.58,0);cap(.15,.34,0,1.27,0,1.4,.78);sph(.17,0,.95,0,1.25,.85,.85);
  for(const s of[-1,1]){cap(.048,.24,s*.30,1.36,0,1,1,s*.1);cap(.04,.26,s*.355,1.07,0,1,1,s*.08);sph(.042,s*.39,.9,0,1,1.3,.8);cap(.08,.36,s*.105,.68,0,1,1);cap(.058,.34,s*.10,.28,0);sph(.05,s*.10,.04,.05,1,.6,1.8)}
- const fl=new T.Mesh(new T.RingGeometry(.55,.58,64),new T.MeshBasicMaterial({color:0x22d3ee,side:2,transparent:true,opacity:.7}));fl.rotation.x=-Math.PI/2;fl.position.y=.005;sc.add(fl);
- SP.forEach(([k,x,y,z,rx,ry,rz,mir,rot=0])=>{ms[k]=[];(mir?[-1,1]:[1]).forEach(s=>{const m=new T.Mesh(new T.SphereGeometry(1,28,20),new T.MeshStandardMaterial({color:0x3b4f78,emissive:0x3b4f78,emissiveIntensity:.35,roughness:.38,metalness:.1}));m.userData.b=[rx,ry,rz];m.scale.set(rx,ry,rz);m.position.set(x*s,y,z);m.rotation.z=-rot*s;m.userData.k=k;sc.add(m);ms[k].push(m)})});
+ const fl=new T.Mesh(new T.RingGeometry(.55,.58,64),new T.MeshBasicMaterial({color:0x22d3ee,side:2,transparent:true,opacity:.7}));fl.rotation.x=-Math.PI/2;fl.position.y=.005;sc.add(fl);const pf=new T.Mesh(new T.CylinderGeometry(.62,.66,.05,56),new T.MeshStandardMaterial({color:0x14181f,roughness:.5,metalness:.6}));pf.position.y=-.025;sc.add(pf);
+ SP.forEach(([k,x,y,z,rx,ry,rz,mir,rot=0])=>{ms[k]=[];(mir?[-1,1]:[1]).forEach(s=>{const m=new T.Mesh(fiber(new T.SphereGeometry(1,40,28)),new T.MeshStandardMaterial({color:FLESH.clone(),emissive:0x3a0f08,emissiveIntensity:.2,roughness:.55,metalness:.02}));m.userData.b=[rx,ry,rz];m.scale.set(rx,ry,rz);m.position.set(x*s,y,z);m.rotation.z=-rot*s;m.userData.k=k;proc.add(m);ms[k].push(m)})});
+ const fm=new T.MeshStandardMaterial({color:0xa24534,roughness:.6}),fill=(x,y,z,rx,ry,rz,rot=0)=>{const m=new T.Mesh(fiber(new T.SphereGeometry(1,28,20)),fm);m.scale.set(rx,ry,rz);m.position.set(x,y,z);m.rotation.z=rot;proc.add(m)};
+ [-1,1].forEach(s=>{fill(s*.355,1.08,.01,.045,.13,.045,s*.08);fill(s*.15,1.30,.06,.03,.08,.05);fill(s*.04,1.57,.04,.018,.06,.02,s*.4);fill(s*.10,.33,.05,.03,.13,.035);fill(s*.07,1.12,.12,.03,.05,.025)});
  const rs=()=>{const w=st.clientWidth,h=st.clientHeight;if(!w||!h)return;ren.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix()};new ResizeObserver(rs).observe(st);rs();
  const c=ren.domElement;c.addEventListener("pointerdown",e=>down=[e.clientX,e.clientY]);c.addEventListener("pointerup",e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6)return;const b=c.getBoundingClientRect();tmp.set((e.clientX-b.left)/b.width*2-1,-(e.clientY-b.top)/b.height*2+1);ray.setFromCamera(tmp,cam);const h=ray.intersectObjects(Object.values(ms).flat())[0];if(h&&window.R3){const k=h.object.userData.k,s=window.R3[k];document.getElementById("tip").innerHTML=`<b>${ML[k]}</b> — ${stat(s)}`;sel=k}});
  document.getElementById("spin").onclick=()=>ctl.autoRotate=!ctl.autoRotate;
- let sel=null;const clock=new T.Clock();(function loop(){requestAnimationFrame(loop);if(document.getElementById("p-body").classList.contains("on")){const t=clock.getElapsedTime();if(rec)for(const k in ms)ms[k].forEach(m=>{const s=rec[k],hot=!s.u&&s.pct<.35;m.material.emissiveIntensity=(s.u?.25:.55)+(hot?.35*Math.sin(t*3.2):0);m.scale.set(...m.userData.b.map(v=>v*(k===sel?1.12:1)))});ctl.update();ren.render(sc,cam)}})();ok=true}
-window.update3D=R=>{rec=R;if(!ok)init();for(const k in ms){const s=R[k],col=new T.Color(s.u?0x3b4f78:rc(s.pct));ms[k].forEach(m=>{m.material.color.copy(col);m.material.emissive.copy(col)})}
+ let sel=null;const clock=new T.Clock();(function loop(){requestAnimationFrame(loop);if(document.getElementById("p-body").classList.contains("on")){const t=clock.getElapsedTime();if(rec)for(const k in ms)ms[k].forEach(m=>{const s=rec[k],hot=!s.u&&s.pct<.35;m.material.emissiveIntensity=(s.u?.2:.45)+(hot?.35*Math.sin(t*3.2):0);if(m.userData.b)m.scale.set(...m.userData.b.map(v=>v*(k===sel?1.12:1)))});ctl.update();ren.render(sc,cam)}})();ok=true;loadGLB()}
+function loadGLB(){const L=new GLTFLoader(),dr=new DRACOLoader();dr.setDecoderPath("https://www.gstatic.com/draco/v1/decoders/");L.setDRACOLoader(dr);
+ L.load("anatomy.glb",g=>{const o=g.scene,b=new T.Box3().setFromObject(o),sc2=1.8/(b.max.y-b.min.y);o.scale.setScalar(sc2);b.setFromObject(o);o.position.y-=b.min.y;o.position.x-=(b.max.x+b.min.x)/2;o.position.z-=(b.max.z+b.min.z)/2;
+  const MAP=[["hamstrings",/hamstr|biceps.?femoris|semiten|semimem/],["biceps",/bicep|brachialis/],["triceps",/tricep/],["quads",/quadric|rectus.?femoris|vastus/],["calves",/gastroc|soleus|calf|calves/],["glutes",/glut/],["adductors",/adduct|gracilis|pectineus/],["abductors",/abduct|tensor|tfl/],["chest",/pect/],["shoulders",/delt/],["traps",/trap/],["lats",/latiss|\blat/],["lowerback",/erector|lumbar|spinae/],["abs",/abdominis|rectus.?abd|\babs\b/],["obliques",/oblique|serratus/]];
+  const bone=new T.MeshStandardMaterial({color:0xd9ccb6,roughness:.6}),tmp2={};let n=0;
+  o.traverse(m=>{if(!m.isMesh)return;const nm=(m.name+" "+(m.parent?m.parent.name:"")).toLowerCase(),h=MAP.find(([,re])=>re.test(nm));if(h){m.material=new T.MeshStandardMaterial({color:FLESH.clone(),emissive:0x3a0f08,emissiveIntensity:.2,roughness:.55});m.userData.k=h[0];(tmp2[h[0]]=tmp2[h[0]]||[]).push(m);n++}else m.material=bone});
+  if(!n)return;proc.visible=false;sc.add(o);for(const k in ms)ms[k]=tmp2[k]||[];if(rec)window.update3D(rec);document.getElementById("tip").textContent="Loaded anatomy.glb — "+n+" muscle meshes mapped. Tap a muscle."},undefined,()=>{})}
+window.update3D=R=>{rec=R;if(!ok)init();for(const k in ms){const s=R[k],col=s.u?FLESH.clone():FLESH.clone().lerp(new T.Color(rc(s.pct)),.8);ms[k].forEach(m=>{m.material.color.copy(col);m.material.emissive.copy(s.u?new T.Color(0x3a0f08):col)})}
  const tip=document.getElementById("tip");if(!tip.dataset.s){tip.dataset.s=1;tip.textContent="Tap any muscle for its recovery status."}};
 if(window.pend3D&&window.R3)window.update3D(window.R3);
 </script>
