@@ -26,7 +26,7 @@ section{display:none}section.on{display:block}
 .kv{font-size:24px;font-weight:800;letter-spacing:-.02em}.kl{font-size:11px;color:var(--mu);font-weight:600}.kd{font-size:11px;font-weight:700;margin-top:2px}
 h3{margin:0 0 8px;font-size:13px}h3 small{color:var(--mu);font-weight:500}
 .cv{position:relative;height:230px}
-.seg{display:inline-flex;background:rgba(0,0,0,.3);border:1px solid var(--bd);border-radius:99px;padding:2px}.seg button{border:0;background:none;color:var(--mu);font-weight:700;font-size:11px;padding:5px 12px;border-radius:99px;cursor:pointer}.seg button.on{background:linear-gradient(90deg,var(--c1),var(--c2));color:#06101e}
+.seg{display:inline-flex;background:rgba(0,0,0,.3);border:1px solid var(--bd);border-radius:99px;padding:2px}.seg button{border:0;background:none;color:var(--mu);font-weight:700;font-size:11px;padding:5px 10px;border-radius:99px;cursor:pointer}.seg button.on{background:linear-gradient(90deg,var(--c1),var(--c2));color:#06101e}
 .bar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:6px 0 12px;flex-wrap:wrap}
 input,select,textarea{width:100%;background:rgba(0,0,0,.35);color:var(--tx);border:1px solid var(--bd);border-radius:12px;padding:9px 11px;font:inherit;font-size:13px}textarea{min-height:100px;resize:vertical}
 label{display:block;font-size:11px;color:var(--mu);font-weight:600;margin:0 0 3px}
@@ -44,7 +44,23 @@ label{display:block;font-size:11px;color:var(--mu);font-weight:600;margin:0 0 3p
 iframe#lg{width:100%;height:calc(100vh - 280px);min-height:560px;border:0;border-radius:16px;background:#080d17}
 .tbl{width:100%;border-collapse:collapse;font-size:12px}.tbl td,.tbl th{padding:6px 8px;border-bottom:1px solid var(--bd);text-align:left}.tbl th{color:var(--mu)}
 #toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--c5);color:#04130a;font-weight:800;padding:9px 16px;border-radius:99px;opacity:0;transition:.3s;z-index:99;pointer-events:none}#toast.on{opacity:1}
-#heat{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,16px);gap:4px;overflow-x:auto;padding-bottom:4px}#heat i{width:16px;height:16px;border-radius:4px}
+#heatWrap{overflow-x:auto;padding:2px 0 8px;-webkit-overflow-scrolling:touch}
+#heat{display:grid;gap:3px;width:max-content;--cs:14px}
+#heat i{border-radius:4px;background:rgba(255,255,255,.07);cursor:pointer;transition:transform .12s}#heat i:hover{transform:scale(1.25)}
+#heat i.h1{background:#0e4f5c}#heat i.h2{background:#0f8197}#heat i.h3{background:#22b8d3}#heat i.h4{background:#8bf3ff;box-shadow:0 0 9px rgba(139,243,255,.55)}
+#heat i.o{opacity:.18;pointer-events:none}#heat i.td{outline:1.5px solid #fff;outline-offset:1px}
+#heat .wd{position:sticky;left:0;background:#12182a;z-index:2;padding-right:4px}#heat .hl{font-size:10px;color:var(--mu);align-self:center;white-space:nowrap;pointer-events:none}
+.hleg{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--mu);margin-top:6px;flex-wrap:wrap}.hleg i{width:14px;height:14px;border-radius:4px;display:inline-block;background:rgba(255,255,255,.07)}
+.hleg i.h1{background:#0e4f5c}.hleg i.h2{background:#0f8197}.hleg i.h3{background:#22b8d3}.hleg i.h4{background:#8bf3ff}
+#htip{position:fixed;z-index:90;pointer-events:none;display:none;transform:translate(-50%,-100%);background:#0e1424;border:1px solid var(--bd);border-radius:12px;padding:8px 11px;font-size:12px;max-width:230px;box-shadow:0 10px 28px rgba(0,0,0,.55)}
+.sc{display:none;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px;align-content:center;min-height:170px}
+.st{background:rgba(0,0,0,.28);border:1px solid var(--bd);border-radius:16px;padding:12px 12px 12px 15px;position:relative;overflow:hidden}.st:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--a)}
+.st .sl{font-size:11px;color:var(--mu);font-weight:600}.st .sv{font-size:27px;font-weight:800;letter-spacing:-.02em}.st .sv small{font-size:12px;color:var(--mu);font-weight:600}.st .sd{font-size:11px;color:var(--mu)}
+.sx{font-size:11px;font-weight:700;margin-top:4px}.sx.ok,td.ok{color:var(--c5)}.sx.bad,td.bad{color:#f87171}.sx.warn{color:var(--c4)}.sx.neu{color:var(--mu)}.scn{grid-column:1/-1;font-size:11px;color:var(--mu)}
+.rb{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.rb select{width:auto;padding:6px 10px;font-size:12px}
+.since{background:rgba(167,139,250,.14);border:1px solid rgba(167,139,250,.35);border-radius:12px;padding:9px 12px;font-size:13px;margin:6px 0}
+.hrow{display:flex;gap:10px;width:100%;text-align:left;background:rgba(0,0,0,.25);border:1px solid transparent;border-radius:12px;color:var(--tx);padding:8px 10px;margin-top:6px;font:inherit;font-size:12px;cursor:pointer}.hrow.on{border-color:var(--c2)}.hrow span{color:var(--mu);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.hrow b{flex:none}
+.cmpsel{display:flex;gap:6px;align-items:center}.cmpsel select{width:auto;padding:6px 8px;font-size:12px}
 .modal{position:fixed;inset:0;z-index:80;background:rgba(3,6,14,.8);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;padding:14px}.modal.on{display:flex}.mc{background:#0e1424;border:1px solid var(--bd);border-radius:20px;max-width:560px;width:100%;max-height:92vh;overflow:auto;padding:18px}
 .msg{font-size:12px;color:var(--c5);margin-top:8px;min-height:16px}
 </style></head><body>
@@ -55,26 +71,28 @@ iframe#lg{width:100%;height:calc(100vh - 280px);min-height:560px;border:0;border
 </header>
 <main>
 <section id="p-dash" class="on">
- <div class="bar"><div class="seg" id="rng"><button data-r="30">30D</button><button data-r="90">90D</button><button data-r="all" class="on">All</button></div><span class="sub">Power-BI-style slicer: every tile and chart follows it</span></div>
+ <div class="bar"><div class="rb"><div class="seg" id="rng"><button data-r="30">30D</button><button data-r="90">90D</button><button data-r="ytd">YTD</button><button data-r="month">Month</button><button data-r="year">Year</button><button data-r="all" class="on">All</button></div><select id="rsel" style="display:none"></select></div><div class="rb"><span class="sub">Group by</span><div class="seg" id="grp"><button data-g="day">Day</button><button data-g="week" class="on">Week</button><button data-g="month">Month</button></div></div></div>
+ <div class="sub" id="rlab" style="margin:-4px 0 10px"></div>
  <div class="grid k" id="kpis"></div>
  <div class="g" style="margin-top:12px"><h3>Body scorecard <small id="compDate"></small></h3><div class="grid k" id="comp"></div></div>
  <div class="grid c2" style="margin-top:12px">
-  <div class="g"><h3>Training load <small>strength volume + cardio minutes</small></h3><div class="cv"><canvas id="cLoad"></canvas></div></div>
-  <div class="g"><h3>Weight, body fat &amp; forecast <small>dashed = trend / Claude prediction</small></h3><div class="cv"><canvas id="cW"></canvas></div></div>
-  <div class="g"><h3>Heart rate <small>resting &amp; workout</small></h3><div class="cv"><canvas id="cHR"></canvas></div></div>
-  <div class="g"><h3>Blood pressure</h3><div class="cv"><canvas id="cBP"></canvas></div></div>
+  <div class="g"><h3>Training load <small>strength volume + cardio minutes <span id="tLoad"></span></small></h3><div class="cv"><canvas id="cLoad"></canvas></div></div>
+  <div class="g"><h3>Weight, body fat &amp; forecast <small>dashed = trend / AI prediction</small></h3><div class="cv"><canvas id="cW"></canvas></div></div>
+  <div class="g"><h3>Heart rate <small>resting &amp; workout</small></h3><div class="cv"><canvas id="cHR"></canvas></div><div class="sc" id="sc-cHR"></div></div>
+  <div class="g"><h3>Blood pressure</h3><div class="cv"><canvas id="cBP"></canvas></div><div class="sc" id="sc-cBP"></div></div>
   <div class="g"><h3>Training mix <small>sessions by movement pattern</small></h3><div class="cv"><canvas id="cMix"></canvas></div></div>
-  <div class="g"><h3>Blood markers <small>pick any marker</small></h3><select id="bioSel" style="margin-bottom:8px"></select><div class="cv" style="height:170px"><canvas id="cBio"></canvas></div></div>
+  <div class="g"><h3>Blood markers <small>pick any marker</small></h3><select id="bioSel" style="margin-bottom:8px"></select><div class="cv" style="height:170px"><canvas id="cBio"></canvas></div><div class="sc" id="sc-cBio"></div></div>
   <div class="g"><h3>Calories burned vs eaten &amp; sleep</h3><div class="cv"><canvas id="cCal"></canvas></div></div>
-  <div class="g"><h3>Body composition scans <small>fat %, muscle, visceral, body age</small></h3><div class="cv"><canvas id="cComp"></canvas></div></div>
+  <div class="g"><h3>Body composition scans <small>fat %, muscle, visceral, body age</small></h3><div class="cv"><canvas id="cComp"></canvas></div><div class="sc" id="sc-cComp"></div></div>
   <div class="g"><h3>Strength progression <small>est. 1RM per exercise</small></h3><select id="exSel" style="margin-bottom:8px"></select><div class="cv" style="height:170px"><canvas id="cEx"></canvas></div></div>
   <div class="g"><h3>Muscle load index <small>where your work actually goes</small></h3><div class="cv"><canvas id="cMus"></canvas></div></div>
-  <div class="g"><h3>Weekly volume &amp; cardio</h3><div class="cv"><canvas id="cWk"></canvas></div></div>
-  <div class="g"><h3>Session duration &amp; calories</h3><div class="cv"><canvas id="cDur"></canvas></div></div>
+  <div class="g"><h3>Sessions &amp; sets <small id="tWk"></small></h3><div class="cv"><canvas id="cWk"></canvas></div></div>
+  <div class="g"><h3>Duration &amp; calories <small id="tDur"></small></h3><div class="cv"><canvas id="cDur"></canvas></div></div>
   <div class="g"><h3>Training days <small>by weekday</small></h3><div class="cv"><canvas id="cDow"></canvas></div></div>
   <div class="g"><h3>Balance radar <small>Push · Pull · Legs · Core · Cardio</small></h3><div class="cv"><canvas id="cRad"></canvas></div></div>
  </div>
- <div class="g" style="margin-top:12px"><h3>Consistency heatmap <small>last 12 weeks · brighter = bigger day</small></h3><div id="heat"></div></div>
+ <div class="g" style="margin-top:12px"><h3>Consistency calendar <small id="heatSub"></small></h3><div class="grid k" id="heatStats" style="margin-bottom:10px"></div><div id="heatWrap"><div id="heat"></div></div>
+  <div class="hleg">Rest <i></i><i class="h1"></i><i class="h2"></i><i class="h3"></i><i class="h4"></i> Big day <span style="margin-left:8px">· today is outlined · tap or hover a day for details</span></div></div>
  <div class="g" style="margin-top:12px"><h3>Latest blood panel <small>with change vs previous</small></h3><div id="labTbl" style="overflow-x:auto"></div></div>
 </section>
 
@@ -93,25 +111,34 @@ iframe#lg{width:100%;height:calc(100vh - 280px);min-height:560px;border:0;border
    <label>Note</label><input id="cNote" placeholder="How you felt, soreness, food, anything…" style="margin-bottom:10px"><button class="btn p" id="saveCap">Save to vault</button></div>
   <div class="g"><h3>Add blood report <small>one "Marker: value unit" per line</small></h3>
    <div class="f"><div><label>Report date</label><input type="date" id="lDate"></div></div>
-   <textarea id="lTxt" placeholder="Glucose: 91 mg/dL&#10;LDL: 104 mg/dL&#10;Creatinine: 0.97 mg/dL"></textarea><div style="margin-top:10px"><button class="btn p" id="saveLab">Save blood report</button></div></div>
+   <textarea id="lTxt" placeholder="Glucose: 91 mg/dL&#10;LDL: 104 mg/dL&#10;Creatinine: 0.97 mg/dL"></textarea><div style="margin-top:10px"><button class="btn p" id="saveLab">Save blood report</button></div>
+   <hr style="border:0;border-top:1px solid var(--bd);margin:14px 0">
+   <h3>Bulk import <small>many dates at once — years of results</small></h3>
+   <p class="sub" style="margin:0 0 8px">Paste or upload everything. Understands: date headings followed by <code>Marker: value unit</code> lines · rows like <code>2023-04-12, Glucose, 98 mg/dL</code> · one line per date like <code>2023-04-12 | Sodium 142 mmol/L, Glucose 98 mg/dL</code> · a lab JSON file · a table with a Date column and one column per marker (CSV, TSV or Excel).</p>
+   <textarea id="lBulk" placeholder="2022-04-12&#10;Glucose: 98 mg/dL&#10;Creatinine: 0.9 mg/dL&#10;&#10;2023-10-03&#10;Glucose: 104 mg/dL&#10;Creatinine: 1.0 mg/dL"></textarea>
+   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center"><button class="btn p" id="bulkGo">Import all reports</button><label class="btn" style="margin:0;cursor:pointer">Upload file<input type="file" id="lFile" accept=".csv,.tsv,.txt,.json,.xlsx,.xls" style="display:none"></label></div>
+   <div class="msg" id="bulkMsg"></div></div>
  </div>
- <div class="g" style="margin-top:12px"><div class="bar" style="margin:0 0 8px"><h3 style="margin:0">Health journal <small>workouts · vitals · labs · Claude</small></h3><button class="btn" id="exp">Export vault</button></div><div class="tl" id="tl"></div></div>
+ <div class="g" style="margin-top:12px"><div class="bar" style="margin:0 0 8px"><h3 style="margin:0">Health journal <small>workouts · vitals · labs · AI</small></h3><button class="btn" id="exp">Export vault</button></div><div class="tl" id="tl"></div></div>
 </section>
 
-<section id="p-claude">
+<section id="p-ai">
  <div class="grid c2">
-  <div class="g"><h3>① Send to Claude</h3><p class="sub">Builds a compact packet of your data with instructions. Paste it into a Claude chat; Claude answers with one JSON block.</p>
-   <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn p" id="mkPack">Copy Claude packet</button><a class="btn" href="https://claude.ai/new" target="_blank" rel="noopener">Open Claude ↗</a></div><p class="sub" id="packInfo"></p></div>
-  <div class="g"><h3>② Bring the analysis back</h3><p class="sub">Paste Claude's JSON reply. It is saved to your vault, synced, and drawn on your charts.</p>
+  <div class="g"><h3>① Send to AI</h3><p class="sub">Builds a compact packet of your data with instructions. Paste it into any AI chat; it answers with one JSON block. From the second analysis on, the packet also carries your previous analysis and everything that changed since.</p>
+   <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn p" id="mkPack">Copy AI packet</button></div><p class="sub" id="packInfo"></p></div>
+  <div class="g"><h3>② Bring the analysis back</h3><p class="sub">Paste the AI's JSON reply. It is saved to your vault with a snapshot of your key metrics, synced, and drawn on your charts.</p>
    <textarea id="cIn2" placeholder='{"summary": "...", "insights": [...], "predictions": [...]}'></textarea><div style="margin-top:10px"><button class="btn h" id="impC">Save analysis to vault</button></div></div>
  </div>
  <div class="g" style="margin-top:12px" id="cl"></div>
- <div class="g" style="margin-top:12px"><h3>Automatic mode <small>(higher Claude tiers)</small></h3><p class="sub" style="margin:0">Your hub lives at <code id="epPath">…/ironpulse_hub/&lt;your room&gt;.json</code>. Claude Code or Cowork can read it, analyze, and PUT the same JSON shape back with no copy/paste. <button class="btn" id="cpEp" style="padding:4px 10px">Copy endpoint</button></p></div>
+ <div class="g" style="margin-top:12px;display:none" id="hist"></div>
+ <div class="g" style="margin-top:12px;display:none" id="cmpCard"><div class="bar" style="margin:0 0 8px"><h3 style="margin:0">Compare <small>how your numbers moved</small></h3><div class="cmpsel"><select id="cmpA"></select><span>→</span><select id="cmpB"></select></div></div>
+  <div class="sub" id="cmpTxt" style="margin-bottom:8px"></div><div class="cv" id="cmpCv" style="height:300px"><canvas id="cCmp"></canvas></div><div id="cmpTbl" style="overflow-x:auto;margin-top:10px"></div></div>
+ <div class="g" style="margin-top:12px"><h3>Automatic mode <small>(AI agents with database access)</small></h3><p class="sub" style="margin:0">Your hub lives at <code id="epPath">…/ironpulse_hub/&lt;your room&gt;.json</code>. An AI agent that can reach your database can read it, analyze, and PUT the same JSON shape back with no copy/paste. <button class="btn" id="cpEp" style="padding:4px 10px">Copy endpoint</button></p></div>
 </section>
 </main>
 </div>
 <nav id="nav">
- <button data-p="dash" class="on"><b>▦</b>Dashboard</button><button data-p="body"><b>◉</b>Body</button><button data-p="vault"><b>✚</b>Vault</button><button data-p="claude"><b>✦</b>Claude</button>
+ <button data-p="dash" class="on"><b>▦</b>Dashboard</button><button data-p="body"><b>◉</b>Body</button><button data-p="vault"><b>✚</b>Vault</button><button data-p="ai"><b>✦</b>AI</button>
 </nav>
 
 <div class="modal" id="modal"><div class="mc">
@@ -124,6 +151,7 @@ iframe#lg{width:100%;height:calc(100vh - 280px);min-height:560px;border:0;border
  <div class="f"><div><label>Database URL</label><input id="sFU" placeholder="https://…firebaseio.com"></div><div><label>Sync room passphrase</label><input id="sFR"></div></div>
  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn p" id="sSave">Connect &amp; sync</button><button class="btn" id="sPull">Pull latest</button><button class="btn" id="sPush">Push now</button></div>
  <div class="msg" id="sMsg"></div></div></div>
+<div id="htip"></div>
 <div id="toast"></div>
 
 <script>
@@ -133,10 +161,16 @@ const jp=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch{return 
 const C={c1:"#22d3ee",c2:"#a78bfa",c3:"#f472b6",c4:"#fbbf24",c5:"#34d399"};
 const ML={chest:"Chest",shoulders:"Shoulders",traps:"Traps",lats:"Lats",lowerback:"Lower back",biceps:"Biceps",triceps:"Triceps",abs:"Abs",obliques:"Obliques",quads:"Quads",hamstrings:"Hamstrings",glutes:"Glutes",abductors:"Abductors",adductors:"Adductors",calves:"Calves"};
 const BASE={chest:72,lats:72,quads:72,hamstrings:72,glutes:72,lowerback:72,shoulders:48,traps:48,biceps:48,triceps:48,abductors:48,adductors:48,abs:36,obliques:36,calves:36};
-let W=[],H={metrics:[],labs:[],claude:[]},range="all",charts={},page="dash";
+let W=[],H={metrics:[],labs:[],claude:[]},range="all",rsel=null,grp="week",grpAuto=true,charts={},page="dash",viewId=null;
+const VK="ironpulse_hub_view",PK="ironpulse_hub_packsnap",MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const p2=n=>String(n).padStart(2,"0"),TD=()=>{const d=new Date();return d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate())};
 const D=s=>String(s||"").slice(0,10),num=v=>{const n=parseFloat(String(v??"").replace(/[^\d.\-]/g,""));return isFinite(n)?n:null};
 const addDays=(d,n)=>new Date(Date.parse(d)+n*864e5).toISOString().slice(0,10),avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
-function load(){W=jp(LK,[]);H=Object.assign({metrics:[],labs:[],claude:[]},jp(HK,{}))}
+/* numbers can arrive as text ("N/A", "1,200") from imports and AI parsing: coerce once so sums add instead of joining strings */
+const N0=v=>{const n=typeof v==="number"?v:num(v);return n==null||!isFinite(n)?0:n};
+const nW=w=>({...w,vol:N0(w.vol),cal:N0(w.cal),cardioMin:N0(w.cardioMin),dur:N0(w.dur),intakeCal:num(w.intakeCal),sets:(Array.isArray(w.sets)?w.sets:[]).map(x=>({...x,weight:N0(x.weight),reps:N0(x.reps)}))});
+const isS=w=>w.vol>0||w.cardioMin>0||w.dur>0;
+function load(){W=jp(LK,[]).map(nW);H=Object.assign({metrics:[],labs:[],claude:[]},jp(HK,{}))}
 const saveH=()=>{localStorage.setItem(HK,JSON.stringify(H));push()};
 function toast(t){const e=$("toast");e.textContent=t;e.classList.add("on");setTimeout(()=>e.classList.remove("on"),1800)}
 function pill(t,bad){const p=$("pill");p.textContent=t;p.className="pill "+(bad?"bad":t==="Local"?"":"ok")}
@@ -146,64 +180,205 @@ const cfg=()=>{const c=jp(FK,null);return c&&c.databaseURL&&c.roomPassphrase?c:n
 const ep=(c,p)=>`${c.databaseURL.trim().replace(/\/+$/,"")}/${p}/${encodeURIComponent(c.roomPassphrase.trim())}.json`;
 async function pull(){const c=cfg();if(!c){pill("Local");return}
  try{const [a,b]=await Promise.all([fetch(ep(c,"ironpulse_rooms")).then(r=>r.json()),fetch(ep(c,"ironpulse_hub")).then(r=>r.json())]);
-  if(a&&Array.isArray(a.workouts)){const m=new Map(W.map(w=>[w.id,w]));a.workouts.forEach(w=>m.set(w.id,w));W=[...m.values()];localStorage.setItem(LK,JSON.stringify(W))}
+  if(a&&Array.isArray(a.workouts)){const m=new Map(W.map(w=>[w.id,w]));a.workouts.forEach(w=>m.set(w.id,w));W=[...m.values()];localStorage.setItem(LK,JSON.stringify(W));W=W.map(nW)}
   if(b)for(const k of["metrics","labs","claude"]){const m=new Map((H[k]||[]).map(x=>[x.id,x]));(b[k]||[]).forEach(x=>m.set(x.id,x));H[k]=[...m.values()]}
   localStorage.setItem(HK,JSON.stringify(H));pill("Cloud live")}catch{pill("Sync error",1)}go(page)}
 async function push(){const c=cfg();if(!c)return;try{await fetch(ep(c,"ironpulse_hub"),{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({...H,updatedAt:Date.now()})});pill("Cloud live")}catch{pill("Sync error",1)}}
 
 /* ---------- normalize everything into series ---------- */
-function build(){
+function build(end){
+ const Wb=end?W.filter(w=>D(w.start)<=end):W,Hm=end?H.metrics.filter(m=>D(m.ts)<=end):H.metrics,Hl=end?H.labs.filter(l=>D(l.date)<=end):H.labs;
  const S={weight:[],bf:[],muscle:[],hrR:[],hrW:[],sys:[],dia:[],sleep:[]},panels=[],comp=[];
- const add=(k,d,v)=>{if(v!=null)S[k].push({d:D(d),v})};
+ const add=(k,d,v)=>{v=num(v);if(v!=null)S[k].push({d:D(d),v})};
  const bp=(d,s)=>{const m=/^(\d{2,3})\s*\/\s*(\d{2,3})$/.exec(s||"");if(m){add("sys",d,+m[1]);add("dia",d,+m[2])}};
- W.forEach(w=>{add("weight",w.start,w.weightLbs);add("sleep",w.start,w.sleepHours);bp(w.start,w.bp);
+ Wb.forEach(w=>{add("weight",w.start,w.weightLbs);add("sleep",w.start,w.sleepHours);bp(w.start,w.bp);
   const L=w.labs;if(L&&typeof L==="object"){const flat={};
    for(const[k,v]of Object.entries(L)){if(v&&typeof v==="object")panels.push({d:D(k),vals:v});else flat[k]=v}
    if(Object.keys(flat).length){comp.push({d:D(w.start),...flat});add("hrR",w.start,num(flat.heartRateBpm));add("bf",w.start,num(flat.bodyFatPercent));add("muscle",w.start,num(flat.skeletalMuscleMassLbs))}}});
- H.metrics.forEach(m=>{add("weight",m.ts,m.weightLbs);add("hrR",m.ts,m.hrRest);add("hrW",m.ts,m.hrWorkout);add("sleep",m.ts,m.sleep);bp(m.ts,m.bp)});
- H.labs.forEach(l=>panels.push({d:l.date,vals:l.values}));
- Object.values(S).forEach(a=>a.sort((x,y)=>x.d.localeCompare(y.d)));panels.sort((a,b)=>a.d.localeCompare(b.d));comp.sort((a,b)=>a.d.localeCompare(b.d));
+ Hm.forEach(m=>{add("weight",m.ts,m.weightLbs);add("hrR",m.ts,m.hrRest);add("hrW",m.ts,m.hrWorkout);add("sleep",m.ts,m.sleep);bp(m.ts,m.bp)});
+ Hl.forEach(l=>panels.push({d:l.date,vals:l.values}));
+ Object.values(S).forEach(a=>a.sort((x,y)=>x.d.localeCompare(y.d)));panels.sort((a,b)=>a.d.localeCompare(b.d));{const mp=new Map();panels.splice(0).forEach(p=>{const o=mp.get(p.d);if(o)o.vals={...o.vals,...p.vals};else mp.set(p.d,{d:p.d,vals:{...p.vals}})});panels.push(...mp.values())}comp.sort((a,b)=>a.d.localeCompare(b.d));
  return{S,panels,comp}}
-const inR=a=>range==="all"?a:a.filter(p=>Date.parse(p.d||D(p.start))>=Date.now()-range*864e5);
-const sess=()=>inR(W.filter(w=>w.vol>0||w.cardioMin>0||w.dur>0)).sort((a,b)=>a.start.localeCompare(b.start));
+function bounds(){const t=TD();
+ if(range==="30")return[addDays(t,-29),t];if(range==="90")return[addDays(t,-89),t];if(range==="ytd")return[t.slice(0,4)+"-01-01",t];
+ if(range==="month"){const m=rsel||t.slice(0,7),e=new Date(Date.UTC(+m.slice(0,4),+m.slice(5,7),0)).toISOString().slice(0,10);return[m+"-01",e]}
+ if(range==="year"){const y=rsel||t.slice(0,4);return[y+"-01-01",y+"-12-31"]}
+ return["0000-00-00","9999-99-99"]}
+const inR=a=>{const[f,t]=bounds();return a.filter(p=>{const d=D(p.d||p.start);return d>=f&&d<=t})};
+const sess=()=>inR(W.filter(isS)).sort((a,b)=>a.start.localeCompare(b.start));
+function periodOpts(){const t=TD(),ds=[...W.map(w=>D(w.start)),...H.metrics.map(m=>D(m.ts)),...H.labs.map(l=>D(l.date))].filter(d=>/^\d{4}-\d\d-\d\d$/.test(d));
+ return{month:[...new Set([...ds.map(d=>d.slice(0,7)),t.slice(0,7)])].sort().reverse(),year:[...new Set([...ds.map(d=>d.slice(0,4)),t.slice(0,4)])].sort().reverse()}}
+function autoGrp(){if(range==="30"||range==="month")return"day";if(range==="all"){const ds=W.map(w=>D(w.start)).filter(Boolean).sort();return ds.length&&(Date.parse(TD())-Date.parse(ds[0]))/864e5>500?"month":"week"}return"week"}
+function syncBar(){$("rng").querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.r===range));$("grp").querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.g===grp));
+ const sel=$("rsel"),pick=range==="month"||range==="year";sel.style.display=pick?"":"none";
+ if(pick){const o=periodOpts()[range];if(!rsel||!o.includes(rsel))rsel=o[0];sel.innerHTML=o.map(v=>`<option value="${v}">${range==="month"?MON[+v.slice(5,7)-1]+" "+v.slice(0,4):v}</option>`).join("");sel.value=rsel}
+ const[f,t]=bounds();$("rlab").textContent=(range==="all"?"All time":fmtDate(f)+" → "+fmtDate(t<TD()?t:TD()))+" · charts grouped by "+grp+" · every tile and chart follows this"}
+const saveView=()=>{try{localStorage.setItem(VK,JSON.stringify({range,rsel,grp:grpAuto?null:grp}))}catch{}};
+(()=>{const v=jp(VK,null);if(v){range=v.range||"all";rsel=v.rsel||null;if(v.grp){grp=v.grp;grpAuto=false}else grp=autoGrp()}else grp=autoGrp()})();
 function fit(a){if(a.length<3)return null;const t0=Date.parse(a[0].d)/864e5,xs=a.map(p=>Date.parse(p.d)/864e5-t0);if(xs[xs.length-1]<7)return null;const ys=a.map(p=>p.v),mx=avg(xs),my=avg(ys);let n=0,d=0;xs.forEach((x,i)=>{n+=(x-mx)*(ys[i]-my);d+=(x-mx)**2});if(!d)return null;const s=n/d;return{at:d2=>my+s*(Date.parse(d2)/864e5-t0-mx),slope:s}}
 const lastC=()=>[...H.claude].sort((a,b)=>b.ts.localeCompare(a.ts))[0];
 
 /* ---------- charts ---------- */
-const ax={ticks:{color:"#9aa8c7",font:{size:10}},grid:{color:"rgba(255,255,255,.06)"}};
-function mk(id,type,data,extra={}){if(charts[id])charts[id].destroy();charts[id]=new Chart($(id),{type,data,options:{responsive:true,maintainAspectRatio:false,interaction:{mode:"index",intersect:false},plugins:{legend:{labels:{color:"#cbd5e1",boxWidth:10,font:{size:11}}}},scales:type==="doughnut"?{}:{x:ax,y:ax},...extra}})}
-const ln=(label,data,c,o={})=>({label,data,borderColor:c,backgroundColor:c+"33",tension:.35,pointRadius:3,spanGaps:true,borderWidth:2.5,...o});
-function grad(){return"rgba(34,211,238,.65)"}
+const axX={ticks:{color:"#9aa8c7",font:{size:10},autoSkip:true,maxTicksLimit:8,maxRotation:0,minRotation:0},grid:{display:false}};
+const ax={ticks:{color:"#9aa8c7",font:{size:10},maxTicksLimit:7},grid:{color:"rgba(255,255,255,.06)"}};
+const TT={tooltip:{callbacks:{title:i=>(grp==="week"?"Week of ":"")+(i[0]?i[0].label:"")}}};
+function mk(id,type,data,extra={}){if(charts[id])charts[id].destroy();const{plugins:xp,...rest}=extra;
+ charts[id]=new Chart($(id),{type,data,options:{responsive:true,maintainAspectRatio:false,interaction:{mode:"index",intersect:false},plugins:{legend:{labels:{color:"#cbd5e1",boxWidth:10,font:{size:11}}},...(xp||{})},scales:type==="doughnut"||type==="radar"?{}:{x:axX,y:ax},...rest}})}
+const ln=(label,data,c,o={})=>({label,data,borderColor:c,backgroundColor:c+"33",tension:.35,pointRadius:ctx=>ctx.chart.data.labels.length>30?0:3,pointHoverRadius:5,spanGaps:true,borderWidth:2.5,...o});
+const grad=()=>"rgba(34,211,238,.65)",AL=c=>c+"aa";
+const fmt=(v,d=1)=>v==null?"—":(+v).toLocaleString(undefined,{maximumFractionDigits:d});
+const fmtDate=d=>MON[+d.slice(5,7)-1]+" "+(+d.slice(8,10))+", "+d.slice(0,4);
+const kp=(l,v,s,a)=>`<div class="g kpi" style="--a:${a}"><div class="kl">${l}</div><div class="kv">${v}</div><div class="kd" style="color:${a}">${s||"&nbsp;"}</div></div>`;
+
+/* ----- grouping (Day / Week / Month) ----- */
+const wkS=d=>{const t=Date.parse(d);return new Date(t-((new Date(t).getUTCDay()+6)%7)*864e5).toISOString().slice(0,10)};
+const nextM=k=>{let y=+k.slice(0,4),m=+k.slice(5,7)+1;if(m>12){m=1;y++}return y+"-"+p2(m)};
+function bk(d){return grp==="day"?d:grp==="month"?d.slice(0,7):wkS(d)}
+function lab(k,y){const m=MON[+k.slice(5,7)-1];return k.length===7?m+" '"+k.slice(2,4):m+" "+(+k.slice(8,10))+(y?" '"+k.slice(2,4):"")}
+const labsOf=ks=>{const y=ks.length&&ks[0].slice(0,4)!==ks[ks.length-1].slice(0,4);return ks.map(k=>lab(k,y))};
+function spanKeys(first){ /* every bucket from the start of the range (or first data) to today */
+ const[f,t]=bounds(),hi=bk(t<TD()?t:TD());let lo=range==="all"?(first?bk(first):hi):bk(f);if(lo>hi)lo=hi;
+ const o=[];let k=lo,g=0;while(k<=hi&&g++<4000){o.push(k);k=grp==="day"?addDays(k,1):grp==="week"?addDays(k,7):nextM(k)}return o}
+function aggr(rows,spec){const m=new Map();rows.forEach(r=>{const k=bk(r.d);let o=m.get(k);if(!o)m.set(k,o={});for(const f in spec){if(r[f]==null)continue;(o[f]=o[f]||[]).push(r[f])}});
+ const red=(a,how)=>!a?null:how==="sum"?a.reduce((x,y)=>x+y,0):how==="max"?Math.max(...a):+(a.reduce((x,y)=>x+y,0)/a.length).toFixed(2);
+ return{m,val:(keys,f,zero)=>keys.map(k=>{const o=m.get(k),v=o?red(o[f],spec[f]):null;return v==null&&zero?0:v})}}
+
+/* ----- stat cards for charts with 1-2 readings ----- */
+function showCards(id,html){const cv=$(id).closest(".cv"),sc=$("sc-"+id);
+ if(html==null){cv.style.display="";sc.style.display="none";return false}
+ if(charts[id]){charts[id].destroy();delete charts[id]}cv.style.display="none";sc.style.display="grid";sc.innerHTML=html;return true}
+function dl(cur,prev,unit,good,d=1){if(prev==null||cur==null)return"";const c=cur-prev;if(Math.abs(c)<1e-9)return`<div class="sx neu">● no change vs previous</div>`;const up=c>0,tone=!good?"neu":(up===(good==="up")?"ok":"bad");return`<div class="sx ${tone}">${up?"▲ +":"▼ "}${fmt(c,d)}${unit?" "+esc(unit):""} vs previous</div>`}
+function stat1(label,pts,unit,color,o={}){if(!pts.length)return"";const a=pts[pts.length-1],b=pts[pts.length-2];
+ return`<div class="st" style="--a:${color}"><div class="sl">${esc(label)}</div><div class="sv">${fmt(a.v,o.d??1)}<small> ${esc(unit||"")}</small></div><div class="sd">${fmtDate(a.d)} · ${pts.length} reading${pts.length>1?"s":""}</div>${dl(a.v,b&&b.v,unit,o.good,o.d??1)}</div>`}
+const note=t=>`<div class="scn">${t}</div>`,NOTE="A trend line appears once there are 3+ readings.",OUT="Latest on record — nothing logged in the selected range.";
+function pickR(a){const r=inR(a);return r.length||!a.length?{pts:r,out:false}:{pts:a.slice(-2),out:true}}
+const bpCat=(s,d)=>s>=180||d>=120?["Crisis range","bad"]:s>=140||d>=90?["Stage 2 range","bad"]:s>=130||d>=80?["Stage 1 range","warn"]:s>=120?["Elevated","warn"]:["Normal","ok"];
+
 function renderDash(){
- const{S,panels,comp}=build(),ss=sess();
- const vol=ss.reduce((a,w)=>a+(w.vol||0),0),car=ss.reduce((a,w)=>a+(w.cardioMin||0),0),cal=ss.reduce((a,w)=>a+(w.cal||0),0);
- const L=a=>a.length?a[a.length-1]:null,wl=L(S.weight),w0=S.weight.length>1?S.weight[0]:null;
- const dl=wl&&w0?(wl.v-w0.v):null;
- const kp=(l,v,s,a)=>`<div class="g kpi" style="--a:${a}"><div class="kl">${l}</div><div class="kv">${v}</div><div class="kd" style="color:${a}">${s||"&nbsp;"}</div></div>`;
- $("kpis").innerHTML=kp("Sessions",ss.length,"in range",C.c1)+kp("Strength volume",vol.toLocaleString()+" lb","",C.c2)+kp("Cardio",car+" min",cal+" active cal",C.c5)+
-  kp("Weight",wl?wl.v+" lb":"—",dl!=null?(dl>0?"+":"")+dl.toFixed(1)+" lb since first":"log weight to track",C.c4)+
+ syncBar();
+ const{S,panels,comp}=build(),ss=sess(),[bf,bt]=bounds();
+ const vol=ss.reduce((a,w)=>a+w.vol,0),car=ss.reduce((a,w)=>a+w.cardioMin,0),cal=ss.reduce((a,w)=>a+w.cal,0);
+ const L=a=>a.length?a[a.length-1]:null,wr=inR(S.weight),wl=L(wr)||L(S.weight),w0=wr.length>1?wr[0]:null,dlt=wl&&w0?(wl.v-w0.v):null,slp=inR(S.sleep);
+ $("kpis").innerHTML=kp("Sessions",ss.length,"in range",C.c1)+kp("Strength volume",(vol>=1e6?(vol/1e6).toFixed(2)+"M":vol.toLocaleString())+" lb",vol>=1e6?vol.toLocaleString()+" lb total":"",C.c2)+kp("Cardio",car.toLocaleString()+" min",ss.filter(w=>w.cardioMin>0).length+" cardio sessions",C.c5)+kp("Active calories",cal.toLocaleString(),"burned in sessions",C.c4)+
+  kp("Weight",wl?wl.v+" lb":"—",dlt!=null?(dlt>0?"+":"")+dlt.toFixed(1)+" lb since first in range":"log weight to track",C.c4)+
   kp("Blood pressure",L(S.sys)?L(S.sys).v+"/"+L(S.dia).v:"—","latest",C.c3)+kp("Heart rate",L(S.hrR)?L(S.hrR).v+" bpm":(L(S.hrW)?L(S.hrW).v+" bpm":"—"),"latest",C.c3)+
-  kp("Sleep",S.sleep.length?avg(S.sleep.map(p=>p.v)).toFixed(1)+" h":"—","average",C.c2)+kp("Blood panels",panels.length,panels.length?"latest "+L(panels).d:"add one in Vault",C.c1);
+  kp("Sleep",slp.length?avg(slp.map(p=>p.v)).toFixed(1)+" h":"—","average",C.c2)+kp("Blood panels",panels.length,panels.length?"latest "+L(panels).d:"add one in Vault",C.c1);
  const cp=L(comp);$("compDate").textContent=cp?"· from "+cp.d:"";
  const tile=(l,v,u,a)=>v==null?"":`<div class="g kpi" style="--a:${a}"><div class="kl">${l}</div><div class="kv">${v}<small style="font-size:12px;color:var(--mu)"> ${u}</small></div></div>`;
  $("comp").innerHTML=cp?tile("Body fat",cp.bodyFatPercent,"%",C.c3)+tile("Skeletal muscle",cp.skeletalMuscleMassLbs,"lb",C.c5)+tile("Lean mass",cp.leanBodyMassLbs,"lb",C.c1)+tile("Visceral fat",cp.visceralFat,"level",C.c4)+tile("Water",cp.waterPercent,"%",C.c1)+tile("Protein",cp.proteinPercent,"%",C.c2)+tile("BMR",cp.bmrKcal,"kcal",C.c4)+tile("Body age",cp.bodyAge,"yrs",C.c2)+tile("BMI",cp.bmi,"",C.c3):`<div class="sub">Log a body-composition scan in the Logger and it shows up here.</div>`;
- mk("cLoad","bar",{labels:ss.map(w=>w.start.slice(5,10)),datasets:[{label:"Strength volume (lb)",data:ss.map(w=>w.vol||0),backgroundColor:grad(),borderRadius:6,yAxisID:"y"},ln("Cardio min",ss.map(w=>w.cardioMin||0),C.c5,{type:"line",yAxisID:"y1"})]},{scales:{x:ax,y:ax,y1:{...ax,position:"right",grid:{drawOnChartArea:false}}}});
- const f=fit(S.weight),pr=((lastC()||{}).data||{}).predictions||[],pw=pr.filter(p=>p.metric==="weightLbs"),pb=pr.filter(p=>p.metric==="bodyFatPercent");
- const fut=[];if(f&&wl)for(let i=7;i<=28;i+=7)fut.push(addDays(wl.d,i));
- const labs=[...new Set([...inR(S.weight).map(p=>p.d),...inR(S.bf).map(p=>p.d),...fut,...pw.map(p=>p.date),...pb.map(p=>p.date)])].sort(),mp=(a,k="d",v="v")=>{const o={};a.forEach(p=>o[p[k]]=p[v]);return labs.map(x=>o[x]??null)};
- const proj={};if(f&&wl){proj[wl.d]=wl.v;fut.forEach(d=>proj[d]=+f.at(d).toFixed(1))}
- mk("cW","line",{labels:labs.map(d=>d.slice(5)),datasets:[ln("Weight (lb)",mp(S.weight),C.c1,{fill:true}),ln("Trend projection",labs.map(x=>proj[x]??null),C.c4,{borderDash:[6,5],pointStyle:"triangle"}),ln("Claude forecast",mp(pw,"date","value"),C.c3,{borderDash:[2,4]}),ln("Body fat %",mp(S.bf),C.c2,{yAxisID:"y1"})]},{scales:{x:ax,y:{...ax,title:{display:true,text:"lb",color:"#9aa8c7"}},y1:{...ax,position:"right",grid:{drawOnChartArea:false}}}});
- const hl=[...new Set([...S.hrR,...S.hrW].map(p=>p.d))].sort();const mh=a=>{const o={};a.forEach(p=>o[p.d]=p.v);return hl.map(x=>o[x]??null)};
- mk("cHR","line",{labels:hl.map(d=>d.slice(5)),datasets:[ln("Resting / scan HR",mh(S.hrR),C.c3,{fill:true}),ln("Workout avg HR",mh(S.hrW),C.c4)]});
- const bl=[...new Set(S.sys.map(p=>p.d))].sort(),mb=a=>{const o={};a.forEach(p=>o[p.d]=p.v);return bl.map(x=>o[x]??null)};
- mk("cBP","line",{labels:bl.map(d=>d.slice(5)),datasets:[ln("Systolic",mb(S.sys),C.c3),ln("Diastolic",mb(S.dia),C.c1)]});
+ const G={day:"day",week:"week",month:"month"}[grp];
+ $("tLoad").textContent="per "+G;$("tDur").textContent="per "+G;$("tWk").textContent="per "+G;
+
+ /* training load */
+ {const rows=ss.map(w=>({d:D(w.start),vol:w.vol,car:w.cardioMin})),a=aggr(rows,{vol:"sum",car:"sum"}),ks=spanKeys(rows.length?rows[0].d:null);
+  mk("cLoad","bar",{labels:labsOf(ks),datasets:[{label:"Strength volume (lb)",data:a.val(ks,"vol",1),backgroundColor:grad(),borderRadius:4,maxBarThickness:22},ln("Cardio min",a.val(ks,"car",1),C.c5,{type:"line",yAxisID:"y1",tension:.2,pointRadius:c=>c.raw>0&&c.chart.data.labels.length<=40?3:0})]},{plugins:TT,scales:{x:axX,y:ax,y1:{...ax,position:"right",grid:{drawOnChartArea:false}}}})}
+
+ /* weight / body fat / AI forecast */
+ {const f=fit(S.weight),pr=((lastC()||{}).data||{}).predictions||[],pw=pr.filter(p=>p.metric==="weightLbs"),pb=pr.filter(p=>p.metric==="bodyFatPercent");
+  const fut=[];if(f&&wl)for(let i=7;i<=28;i+=7)fut.push(addDays(wl.d,i));
+  const wA=aggr(inR(S.weight),{v:"avg"}),bA=aggr(inR(S.bf),{v:"avg"}),pA=aggr(pw.map(p=>({d:p.date,v:p.value})),{v:"avg"}),pbA=aggr(pb.map(p=>({d:p.date,v:p.value})),{v:"avg"}),jA=aggr(fut.map(d=>({d,v:+f.at(d).toFixed(1)})),{v:"avg"});
+  const ks=[...new Set([...wA.m.keys(),...bA.m.keys(),...pA.m.keys(),...pbA.m.keys(),...jA.m.keys()])].sort();
+  const pj=ks.map(k=>jA.m.has(k)?jA.val([k],"v")[0]:null);if(f&&wl){const i=ks.indexOf(bk(wl.d));if(i>=0)pj[i]=wl.v}
+  mk("cW","line",{labels:labsOf(ks),datasets:[ln("Weight (lb)",wA.val(ks,"v"),C.c1,{fill:true}),ln("Trend projection",pj,C.c4,{borderDash:[6,5],pointStyle:"triangle"}),ln("AI forecast",pA.val(ks,"v"),C.c3,{borderDash:[2,4]}),ln("Body fat %",bA.val(ks,"v"),C.c2,{yAxisID:"y1"}),...(pb.length?[ln("AI body-fat forecast",pbA.val(ks,"v"),C.c3,{yAxisID:"y1",borderDash:[2,4]})]:[])]},{plugins:TT,scales:{x:axX,y:{...ax,title:{display:true,text:"lb",color:"#9aa8c7"}},y1:{...ax,position:"right",grid:{drawOnChartArea:false}}}})}
+
+ /* heart rate -> stat cards when 1-2 readings */
+ {const a=pickR(S.hrR),b=pickR(S.hrW),n=Math.max(a.pts.length,b.pts.length);
+  if(!a.pts.length&&!b.pts.length)showCards("cHR",`<div class="scn" style="font-size:12px">No heart-rate readings yet. Add one in Vault → Quick capture.</div>`);
+  else if(n<=2||a.out||b.out)showCards("cHR",stat1("Resting / scan HR",a.pts,"bpm",C.c3,{good:"down",d:0})+stat1("Workout avg HR",b.pts,"bpm",C.c4,{d:0})+note(a.out||b.out?OUT:NOTE));
+  else{showCards("cHR",null);const x=aggr(a.pts,{v:"avg"}),y=aggr(b.pts,{v:"avg"}),ks=[...new Set([...x.m.keys(),...y.m.keys()])].sort();
+   mk("cHR","line",{labels:labsOf(ks),datasets:[ln("Resting / scan HR",x.val(ks,"v"),C.c3,{fill:true}),ln("Workout avg HR",y.val(ks,"v"),C.c4)]},{plugins:TT})}}
+
+ /* blood pressure */
+ {const sy=pickR(S.sys),di=S.dia.filter(p=>sy.pts.some(q=>q.d===p.d)),n=sy.pts.length;
+  if(!n)showCards("cBP",`<div class="scn" style="font-size:12px">No blood-pressure readings yet. Add one in Vault → Quick capture.</div>`);
+  else if(n<=2||sy.out){const a=sy.pts[n-1],b=sy.pts[n-2],da=di.find(p=>p.d===a.d),db=b&&di.find(p=>p.d===b.d),cat=da?bpCat(a.v,da.v):null;
+   showCards("cBP",`<div class="st" style="--a:${C.c3}"><div class="sl">Blood pressure</div><div class="sv">${a.v}/${da?da.v:"—"}<small> mmHg</small></div><div class="sd">${fmtDate(a.d)} · ${n} reading${n>1?"s":""}</div>${b&&db&&da?dl(a.v,b.v,"sys","down",0)+dl(da.v,db.v,"dia","down",0):""}</div>`+(cat?`<div class="st" style="--a:${cat[1]==="ok"?C.c5:cat[1]==="warn"?C.c4:"#f87171"}"><div class="sl">AHA category</div><div class="sv" style="font-size:20px">${cat[0]}</div><div class="sd">for this single reading — not a diagnosis</div></div>`:"")+note(sy.out?OUT:NOTE))}
+  else{showCards("cBP",null);const x=aggr(sy.pts,{v:"avg"}),y=aggr(di,{v:"avg"}),ks=[...x.m.keys()].sort();mk("cBP","line",{labels:labsOf(ks),datasets:[ln("Systolic",x.val(ks,"v"),C.c3),ln("Diastolic",y.val(ks,"v"),C.c1)]},{plugins:TT})}}
+
+ /* training mix */
  const mix={Push:0,Pull:0,Legs:0,Core:0,Cardio:0};ss.forEach(w=>{const p=w.prim||[];if(p.some(m=>["chest","shoulders","triceps"].includes(m)))mix.Push++;if(p.some(m=>["lats","traps","biceps","lowerback"].includes(m)))mix.Pull++;if(p.some(m=>["quads","hamstrings","glutes","calves","abductors","adductors"].includes(m)))mix.Legs++;if(p.some(m=>["abs","obliques"].includes(m)))mix.Core++;if(w.cardioMin>0)mix.Cardio++});
  mk("cMix","doughnut",{labels:Object.keys(mix),datasets:[{data:Object.values(mix),backgroundColor:[C.c1,C.c2,C.c3,C.c4,C.c5],borderWidth:0}]},{cutout:"62%"});
- const names=[...new Set(panels.flatMap(p=>Object.keys(p.vals)))].sort(),sel=$("bioSel"),pv=sel.value;
- sel.innerHTML=names.length?names.map(n=>`<option>${esc(n)}</option>`).join(""):"<option>No blood reports yet</option>";if(names.includes(pv))sel.value=pv;
- const pts=panels.map(p=>({d:p.d,v:num(p.vals[sel.value])})).filter(p=>p.v!=null);
- mk("cBio","line",{labels:pts.map(p=>p.d),datasets:[ln(sel.value+" ("+((panels.at(-1)?.vals[sel.value]||"").replace(/^[\d.\-\s]+/,""))+")",pts.map(p=>p.v),C.c5,{fill:true,pointRadius:5})]});renderMore(S,ss,panels,comp,mix)}
-$("bioSel").onchange=renderDash;
+
+ /* blood markers */
+ {const names=[...new Set(panels.flatMap(p=>Object.keys(p.vals)))].sort(),sel=$("bioSel"),pv=sel.value;
+  sel.innerHTML=names.length?names.map(n=>`<option>${esc(n)}</option>`).join(""):"<option>No blood reports yet</option>";if(names.includes(pv))sel.value=pv;
+  const all=panels.map(p=>({d:p.d,v:num(p.vals[sel.value]),raw:p.vals[sel.value]})).filter(p=>p.v!=null),r=inR(all),out=!r.length&&all.length,pts=out?all.slice(-2):r;
+  const unit=((all.at(-1)||{}).raw||"").toString().replace(/^[\d.\-\s]+/,"");
+  if(!all.length)showCards("cBio",`<div class="scn" style="font-size:12px">No blood reports yet. Add one in Vault → Add blood report.</div>`);
+  else if(pts.length<=2)showCards("cBio",stat1(sel.value,pts,unit,C.c5,{d:2})+note(out?OUT:NOTE));
+  else{showCards("cBio",null);const x=aggr(pts,{v:"avg"}),ks=[...x.m.keys()].sort();mk("cBio","line",{labels:labsOf(ks),datasets:[ln(sel.value+" ("+unit+")",x.val(ks,"v"),C.c5,{fill:true})]},{plugins:TT})}}
+
+ /* calories burned vs eaten & sleep */
+ {const day={};const get=d=>day[d]||(day[d]={d});ss.forEach(w=>{const o=get(D(w.start));o.burn=(o.burn||0)+w.cal});
+  inR(W.filter(w=>w.intakeCal)).forEach(w=>get(D(w.start)).eat=w.intakeCal);inR(H.metrics.filter(m=>m.intake)).forEach(m=>get(D(m.ts)).eat=+m.intake);inR(S.sleep).forEach(p=>get(p.d).sleep=p.v);
+  const a=aggr(Object.values(day),{burn:"avg",eat:"avg",sleep:"avg"}),ks=[...a.m.keys()].sort(),pre=grp==="day"?"":" · daily avg";
+  mk("cCal","bar",{labels:labsOf(ks),datasets:[{label:"Burned (cal)"+pre,data:a.val(ks,"burn"),backgroundColor:AL(C.c5),borderRadius:4,maxBarThickness:22},{label:"Eaten (cal)"+pre,data:a.val(ks,"eat"),backgroundColor:AL(C.c4),borderRadius:4,maxBarThickness:22},ln("Sleep (h)",a.val(ks,"sleep"),C.c2,{type:"line",yAxisID:"y1"})]},{plugins:TT,scales:{x:axX,y:ax,y1:{...ax,position:"right",grid:{drawOnChartArea:false},suggestedMin:3,suggestedMax:10}}})}
+
+ /* body composition scans -> stat cards when 1-2 scans */
+ {const all=comp,r=inR(all),out=!r.length&&all.length,sc=out?all.slice(-2):r,ser=k=>sc.map(c=>({d:c.d,v:num(c[k])})).filter(p=>p.v!=null);
+  if(!all.length)showCards("cComp",`<div class="scn" style="font-size:12px">No body-composition scans yet. Log one in the Logger.</div>`);
+  else if(sc.length<=2)showCards("cComp",stat1("Body fat",ser("bodyFatPercent"),"%",C.c3,{good:"down"})+stat1("Skeletal muscle",ser("skeletalMuscleMassLbs"),"lb",C.c5,{good:"up"})+stat1("Visceral fat",ser("visceralFat"),"",C.c4,{good:"down",d:0})+stat1("Body age",ser("bodyAge"),"yrs",C.c2,{good:"down",d:0})+note(out?OUT:NOTE));
+  else{showCards("cComp",null);const ks=sc.map(c=>c.d);mk("cComp","line",{labels:labsOf(ks),datasets:[ln("Body fat %",sc.map(c=>num(c.bodyFatPercent)),C.c3,{pointRadius:5}),ln("Skeletal muscle (lb)",sc.map(c=>num(c.skeletalMuscleMassLbs)),C.c5,{yAxisID:"y1",pointRadius:5}),ln("Visceral fat",sc.map(c=>num(c.visceralFat)),C.c4,{pointRadius:5}),ln("Body age",sc.map(c=>num(c.bodyAge)),C.c2,{pointRadius:5})]},{scales:{x:axX,y:ax,y1:{...ax,position:"right",grid:{drawOnChartArea:false}}}})}}
+
+ /* strength progression (picker lists every exercise ever logged, chart follows the range) */
+ {const ec={};W.forEach(w=>w.sets.forEach(x=>{if(x.weight>0)ec[x.exercise]=(ec[x.exercise]||0)+1}));const en=Object.keys(ec).sort((a,b)=>ec[b]-ec[a]),es=$("exSel"),pe=es.value;
+  es.innerHTML=en.length?en.map(n=>`<option>${esc(n)}</option>`).join(""):"<option>No weighted sets yet</option>";if(en.includes(pe))es.value=pe;
+  const rows=[];inR(W).forEach(w=>{const m=w.sets.filter(x=>x.exercise===es.value&&x.weight>0);if(m.length)rows.push({d:D(w.start),e:Math.round(Math.max(...m.map(x=>x.weight*(1+(x.reps||1)/30)))),t:Math.max(...m.map(x=>x.weight))})});
+  const a=aggr(rows,{e:"max",t:"max"}),ks=[...a.m.keys()].sort();
+  mk("cEx","line",{labels:labsOf(ks),datasets:[ln("Est. 1RM (lb)",a.val(ks,"e"),C.c5,{fill:true}),ln("Top weight (lb)",a.val(ks,"t"),C.c1)]},{plugins:TT})}
+
+ /* muscle load index: every muscle gets a label */
+ {const ml={};Object.keys(ML).forEach(k=>ml[k]=0);ss.forEach(w=>{const p=w.prim||[],l=w.vol+w.cardioMin*120;p.forEach(m=>{if(m in ml)ml[m]+=Math.round(l/p.length)})});
+  const me=Object.entries(ml).sort((a,b)=>b[1]-a[1]),pal=[C.c1,C.c2,C.c3,C.c4,C.c5];
+  $("cMus").parentElement.style.height=Math.max(260,me.length*27+30)+"px";
+  mk("cMus","bar",{labels:me.map(([k])=>ML[k]),datasets:[{label:"Load index",data:me.map(([,v])=>v),backgroundColor:me.map((_,i)=>AL(pal[i%5])),borderRadius:5,barThickness:15}]},{indexAxis:"y",plugins:{legend:{display:false}},scales:{x:ax,y:{ticks:{color:"#dbe4f7",font:{size:11},autoSkip:false},grid:{display:false}}}})}
+
+ /* sessions & sets per period */
+ {const rows=ss.map(w=>({d:D(w.start),n:1,sets:w.sets.length})),a=aggr(rows,{n:"sum",sets:"sum"}),ks=spanKeys(rows.length?rows[0].d:null);
+  mk("cWk","bar",{labels:labsOf(ks),datasets:[{label:"Sessions",data:a.val(ks,"n",1),backgroundColor:AL(C.c1),borderRadius:4,maxBarThickness:22},ln("Sets",a.val(ks,"sets",1),C.c5,{type:"line",yAxisID:"y1",tension:.2,pointRadius:c=>c.raw>0&&c.chart.data.labels.length<=40?3:0})]},{plugins:TT,scales:{x:axX,y:{...ax,ticks:{...ax.ticks,precision:0}},y1:{...ax,position:"right",grid:{drawOnChartArea:false}}}})}
+
+ /* duration & calories per period */
+ {const rows=ss.map(w=>({d:D(w.start),dur:w.dur,cal:w.cal})),a=aggr(rows,{dur:"sum",cal:"sum"}),ks=spanKeys(rows.length?rows[0].d:null);
+  mk("cDur","bar",{labels:labsOf(ks),datasets:[{label:"Duration (min)",data:a.val(ks,"dur",1),backgroundColor:AL(C.c3),borderRadius:4,maxBarThickness:22},ln("Active cal",a.val(ks,"cal",1),C.c4,{type:"line",yAxisID:"y1",tension:.2,pointRadius:c=>c.raw>0&&c.chart.data.labels.length<=40?3:0})]},{plugins:TT,scales:{x:axX,y:ax,y1:{...ax,position:"right",grid:{drawOnChartArea:false}}}})}
+
+ const dw=[0,0,0,0,0,0,0];ss.forEach(w=>dw[new Date(Date.parse(D(w.start))).getUTCDay()]++);
+ mk("cDow","bar",{labels:["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],datasets:[{label:"Sessions",data:dw,backgroundColor:AL(C.c2),borderRadius:6}]},{scales:{x:{...axX,ticks:{...axX.ticks,maxTicksLimit:7}},y:{...ax,ticks:{...ax.ticks,precision:0}}}});
+ mk("cRad","radar",{labels:Object.keys(mix),datasets:[{label:"Sessions",data:Object.values(mix),backgroundColor:C.c2+"44",borderColor:C.c2,pointBackgroundColor:C.c1}]},{scales:{r:{angleLines:{color:"rgba(255,255,255,.1)"},grid:{color:"rgba(255,255,255,.1)"},pointLabels:{color:"#f4f7ff"},ticks:{display:false}}}});
+ renderHeat();
+ const lp=panels.at(-1),pp=panels.at(-2);$("labTbl").innerHTML=lp?`<table class="tbl"><tr><th>Marker (${esc(lp.d)})</th><th>Value</th>${pp?`<th>Previous (${esc(pp.d)})</th><th>Change</th>`:""}</tr>${Object.entries(lp.vals).map(([k,v])=>{const a=num(v),b=pp?num(pp.vals[k]):null;return`<tr><td>${esc(k)}</td><td><b>${esc(v)}</b></td>${pp?`<td>${esc(pp.vals[k]??"—")}</td><td>${a!=null&&b!=null?(a-b>0?"+":"")+(a-b).toFixed(2).replace(/\.00$/,""):"—"}</td>`:""}</tr>`}).join("")}</table>`:'<div class="sub">Add a blood report in the Vault page.</div>'}
+$("bioSel").onchange=renderDash;$("exSel").onchange=renderDash;
+
+/* ----- consistency calendar ----- */
+const WK_GOAL=2;let HD={};
+function trainedDays(){const d={};W.filter(isS).forEach(w=>{const k=D(w.start),o=d[k]||(d[k]={n:0,vol:0,car:0,cal:0,t:[]});o.n++;o.vol+=w.vol;o.car+=w.cardioMin;o.cal+=w.cal;o.t.push(w.title)});return d}
+function streakAt(e,days){days=days||trainedDays();let d=e;if(!days[d])d=addDays(d,-1);let c=0;while(days[d]){c++;d=addDays(d,-1)}return c}
+function renderHeat(){
+ const days=trainedDays();HD=days;const keys=Object.keys(days).sort(),t=TD();let[f,to]=bounds();if(to>t)to=t;if(range==="all"){f=keys[0]||addDays(t,-83);const cap=addDays(t,-3*365);if(f<cap)f=cap}
+ const ws=wkS(f),we=addDays(wkS(to),6),weeks=Math.round((Date.parse(we)-Date.parse(ws))/864e5/7)+1,cs=weeks<=14?24:weeks<=30?17:14;
+ const lo=n=>n.vol/800+n.car/6||.5,loads=Object.values(days).map(lo).sort((a,b)=>a-b),q=p=>loads.length?loads[Math.min(loads.length-1,Math.floor(p*loads.length))]:0,q1=q(.25),q2=q(.5),q3=q(.75);
+ const lv=n=>{if(!n)return 0;const v=lo(n);return v<=q1?1:v<=q2?2:v<=q3?3:4};
+ let h="",lastM="";
+ for(let w=0;w<weeks;w++){const m=addDays(ws,w*7+3).slice(0,7);if(m!==lastM){h+=`<span class="hl" style="grid-column:${w+2}/span 3;grid-row:1">${MON[+m.slice(5,7)-1]}${m.slice(5,7)==="01"||w===0?" '"+m.slice(2,4):""}</span>`;lastM=m}}
+ ["Mon","","Wed","","Fri","",""].forEach((s,i)=>{if(s)h+=`<span class="hl wd" style="grid-column:1;grid-row:${i+2}">${s}</span>`});
+ for(let w=0;w<weeks;w++)for(let r=0;r<7;r++){const d=addDays(ws,w*7+r),out=d<f||d>to,n=days[d];h+=`<i data-d="${d}" class="h${out?0:lv(n)}${out?" o":""}${d===t?" td":""}" style="grid-column:${w+2};grid-row:${r+2}"></i>`}
+ const H_=$("heat");H_.style.cssText=`--cs:${cs}px;grid-template-columns:30px repeat(${weeks},${cs}px);grid-template-rows:16px repeat(7,${cs}px)`;H_.innerHTML=h;
+ const wrap=$("heatWrap");wrap.scrollLeft=wrap.scrollWidth;
+ /* streak stats */
+ const cur=streakAt(t,days);let best=0,run=0,prev=null;keys.forEach(d=>{run=prev&&addDays(prev,1)===d?run+1:1;if(run>best)best=run;prev=d});
+ const wc={};keys.forEach(d=>wc[wkS(d)]=(wc[wkS(d)]||0)+days[d].n);let k=wkS(t);if((wc[k]||0)<WK_GOAL)k=addDays(k,-7);let wst=0;while((wc[k]||0)>=WK_GOAL){wst++;k=addDays(k,-7)}
+ let bw=0,rw=0,pw=null;Object.keys(wc).sort().forEach(x=>{if(wc[x]>=WK_GOAL){rw=pw&&addDays(pw,7)===x?rw+1:1;if(rw>bw)bw=rw}else rw=0;pw=x});
+ const inv=keys.filter(d=>d>=f&&d<=to),nIn=inv.reduce((a,d)=>a+days[d].n,0),span=Math.max(7,(Date.parse(to)-Date.parse(keys.find(d=>d>=f)||f))/864e5+1),last=keys[keys.length-1],ago=last?Math.round((Date.parse(t)-Date.parse(last))/864e5):null;
+ $("heatStats").innerHTML=kp("Current streak",cur+" day"+(cur===1?"":"s"),"best ever "+best,C.c5)+kp("Week streak",wst+" wk"+(wst===1?"":"s"),WK_GOAL+"+ sessions/wk · best "+bw,C.c1)+kp("Active days",inv.length,"in this view",C.c2)+kp("Avg per week",(nIn/(span/7)).toFixed(1),"sessions in this view",C.c4)+kp("Last workout",ago==null?"—":ago===0?"Today":ago===1?"Yesterday":ago+" days ago",last?fmtDate(last):"",C.c3);
+ $("heatSub").textContent=`· ${fmtDate(f)} → ${fmtDate(to)}`}
+const ht=$("htip");
+function showHT(i){const d=i.dataset.d,n=HD[d],r=i.getBoundingClientRect();
+ ht.innerHTML=`<b>${new Date(d+"T12:00:00").toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric",year:"numeric"})}</b><br>`+(n?`${n.n} session${n.n>1?"s":""} · ${n.vol.toLocaleString()} lb${n.car?" · "+n.car+" min cardio":""}${n.cal?" · "+n.cal+" cal":""}<div class="sub" style="margin-top:3px">${n.t.slice(0,2).map(esc).join("<br>")}</div>`:`<span class="sub">Rest day</span>`);
+ ht.style.display="block";const x=Math.min(innerWidth-110,Math.max(110,r.left+r.width/2));ht.style.left=x+"px";ht.style.top=Math.max(8,r.top-8)+"px"}
+$("heat").addEventListener("mouseover",e=>{const i=e.target.closest("i[data-d]");if(i&&!i.classList.contains("o"))showHT(i)});
+$("heat").addEventListener("mouseleave",()=>ht.style.display="none");
+$("heat").addEventListener("click",e=>{const i=e.target.closest("i[data-d]");if(i&&!i.classList.contains("o")){showHT(i);e.stopPropagation()}});
+document.addEventListener("click",e=>{if(!e.target.closest("#heat"))ht.style.display="none"});
+$("scroll").addEventListener("scroll",()=>ht.style.display="none",{passive:true});
 
 /* ---------- recovery + board ---------- */
 function recovery(){const now=Date.now(),g={};
@@ -230,63 +405,141 @@ function renderVault(){if(!$("cDate").value)$("cDate").value=nowL();if(!$("lDate
  const it=[];W.forEach(w=>it.push({d:w.start,c:C.c1,t:w.title,s:(w.vol?w.vol.toLocaleString()+" lb · ":"")+(w.cardioMin?w.cardioMin+" min cardio · ":"")+(w.weightLbs?w.weightLbs+" lb":"")}));
  H.metrics.forEach(m=>it.push({d:m.ts,c:C.c4,t:"Vitals logged",s:[m.weightLbs&&m.weightLbs+" lb",m.hrRest&&"rest HR "+m.hrRest,m.hrWorkout&&"workout HR "+m.hrWorkout,m.bp&&"BP "+m.bp,m.sleep&&m.sleep+" h sleep",m.intake&&m.intake+" cal",m.note].filter(Boolean).join(" · ")}));
  H.labs.forEach(l=>it.push({d:l.date,c:C.c5,t:"Blood report",s:Object.keys(l.values).length+" markers"}));
- H.claude.forEach(c=>it.push({d:c.ts,c:C.c3,t:"Claude analysis",s:(c.data.summary||"").slice(0,140)}));
+ H.claude.forEach(c=>it.push({d:c.ts,c:C.c3,t:"AI analysis",s:(c.data.summary||"").slice(0,140)}));
  $("tl").innerHTML=it.sort((a,b)=>b.d.localeCompare(a.d)).slice(0,40).map(i=>`<div class="ti" style="--d:${i.c}"><span class="dot"></span><div><b>${esc(i.t)}</b> <span class="sub">${esc(D(i.d))}</span><div class="sub">${esc(i.s)}</div></div></div>`).join("")||'<div class="sub">Nothing yet.</div>'}
 $("saveCap").onclick=()=>{const v=id=>$(id).value.trim(),e={id:"m_"+Date.now(),ts:(v("cDate")||nowL()).replace("T"," ")+":00",weightLbs:num(v("cW1")),hrRest:num(v("cHR1")),hrWorkout:num(v("cHR2")),bp:v("cBP1"),sleep:num(v("cSl")),intake:num(v("cIn")),note:v("cNote")};
  if(!e.weightLbs&&!e.hrRest&&!e.hrWorkout&&!e.bp&&!e.sleep&&!e.intake&&!e.note)return toast("Nothing to save");
  H.metrics.push(e);saveH();["cW1","cHR1","cHR2","cBP1","cSl","cIn","cNote"].forEach(i=>$(i).value="");toast("Saved to vault ✓");renderVault()};
 $("saveLab").onclick=()=>{const vals={};$("lTxt").value.split("\n").forEach(l=>{const m=/^(.+?)\s*[:=\t]\s*(.+)$/.exec(l.trim());if(m)vals[m[1].trim()]=m[2].trim()});
  if(!Object.keys(vals).length)return toast("Add lines like Glucose: 91 mg/dL");H.labs.push({id:"l_"+Date.now(),date:$("lDate").value||nowL().slice(0,10),values:vals});saveH();$("lTxt").value="";toast("Blood report saved ✓");renderVault()};
+
+/* ---------- bulk blood-report import ---------- */
+function toISO(t){t=String(t||"").trim().replace(/^(date|report date|collected|collection date|drawn)\s*[:\-–]\s*/i,"").replace(/[#*_]/g,"").trim();let m;
+ const ok=(y,mo,d)=>{y=+y;if(y<100)y+=y<70?2000:1900;mo=+mo;d=+d;return y>=1990&&y<=2100&&mo>=1&&mo<=12&&d>=1&&d<=31?`${y}-${p2(mo)}-${p2(d)}`:null};
+ if(m=/^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})(?:[ T].*)?$/.exec(t))return ok(m[1],m[2],m[3]);
+ if(m=/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{2,4})(?:[ T].*)?$/.exec(t))return ok(m[3],m[1],m[2]);
+ const MN="jan feb mar apr may jun jul aug sep oct nov dec".split(" ");
+ if(m=/^([A-Za-z]{3,9})\.?\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(\d{4})$/.exec(t)){const i=MN.indexOf(m[1].slice(0,3).toLowerCase());return i>=0?ok(m[3],i+1,m[2]):null}
+ if(m=/^(\d{1,2})\s+([A-Za-z]{3,9})\.?,?\s+(\d{4})$/.exec(t)){const i=MN.indexOf(m[2].slice(0,3).toLowerCase());return i>=0?ok(m[3],i+1,m[1]):null}
+ if(m=/^([A-Za-z]{3,9})\.?\s+(\d{4})$/.exec(t)){const i=MN.indexOf(m[1].slice(0,3).toLowerCase());return i>=0?ok(m[2],i+1,1):null}
+ return null}
+function parseLabs(text,fallback){const out={};let n=0;const put=(d,k,v)=>{k=String(k||"").trim();v=String(v??"").trim();if(!d||!k||!v)return;(out[d]=out[d]||{})[k]=v;n++};
+ const lines=String(text||"").split(/\r?\n/).map(l=>l.replace(/\s+$/,"")).filter(l=>l.trim());if(!lines.length)return{out,n};
+ const split=l=>(l.includes("\t")?l.split("\t"):(l.match(/,/g)||[]).length>=2?l.split(","):[l]).map(c=>c.trim().replace(/^"|"$/g,""));
+ const head=split(lines[0]),hl=head.map(c=>c.toLowerCase());
+ const di=hl.findIndex(c=>/^(date|report date|collected|collection date|drawn|result date)$/.test(c));
+ if(di>=0&&head.length>=3){
+  const mi=hl.findIndex(c=>/^(marker|test|analyte|component|name|biomarker|lab test)$/.test(c)),vi=hl.findIndex(c=>/^(value|result|results)$/.test(c)),ui=hl.findIndex(c=>/^(unit|units)$/.test(c));
+  lines.slice(1).forEach(l=>{const c=split(l),d=toISO(c[di]);if(!d)return;
+   if(mi>=0&&vi>=0)put(d,c[mi],(c[vi]||"")+(ui>=0&&c[ui]?" "+c[ui]:""));
+   else head.forEach((h,i)=>{if(i!==di&&c[i]!==undefined&&c[i]!=="")put(d,h,c[i])})});
+  return{out,n}}
+ let cur=null;
+ lines.forEach(l=>{
+  const bar=l.indexOf("|");if(bar>0){const d0=toISO(l.slice(0,bar));if(d0){let body=l.slice(bar+1).trim();const ci=body.indexOf(":");if(ci>=0&&!/\d/.test(body.slice(0,ci)))body=body.slice(ci+1);
+   body.split(/,\s*(?=[A-Za-z])/).forEach(it=>{const m=/^(.+?)\s+(-?\d+(?:\.\d+)?)\s*(.*)$/.exec(it.trim());if(m)put(d0,m[1],m[2]+(m[3]?" "+m[3]:""))});return}}
+  const c=split(l);
+  if(c.length>=3&&toISO(c[0])){put(toISO(c[0]),c[1],c[2]+(c[3]?" "+c[3]:""));return}
+  const d=toISO(l.replace(/[:\-–—]+\s*$/,""));if(d){cur=d;return}
+  const hm=/^(?:report|results?|labs?|panel|collected|drawn|date)[^:\d]*[:\-–]?\s*(.+)$/i.exec(l);if(hm&&toISO(hm[1])&&!/:\s*\d+(\.\d+)?\s*[a-zA-Z%\/]/.test(l)){cur=toISO(hm[1]);return}
+  const m=/^(.+?)\s*[:=\t]\s*(.+)$/.exec(l.trim());if(m)put(cur||fallback,m[1],m[2])});
+ return{out,n}}
+function parseLabJSON(t){try{const j=JSON.parse(t),a=Array.isArray(j)?j:j.labs;if(!Array.isArray(a))return null;const out={};let n=0;a.forEach(r=>{const d=toISO(r.date);if(d&&r.values&&typeof r.values==="object"){out[d]={...(out[d]||{}),...r.values};n+=Object.keys(r.values).length}});return{out,n}}catch{return null}}
+function bulkSave(text){const tt=String(text).trim(),{out,n}=(/^[\[{]/.test(tt)&&parseLabJSON(tt))||parseLabs(text,null),ds=Object.keys(out).sort();
+ if(!ds.length){$("bulkMsg").textContent="Couldn't find any dated results. Put a date line (2023-04-12) above each group of “Marker: value” lines, or use a table with a Date column.";return}
+ ds.forEach(d=>{const ex=H.labs.find(l=>D(l.date)===d);if(ex)ex.values={...ex.values,...out[d]};else H.labs.push({id:"l_"+d.replace(/-/g,"")+"_"+Math.random().toString(36).slice(2,6),date:d,values:out[d]})});
+ saveH();$("bulkMsg").textContent=`Imported ${ds.length} report${ds.length>1?"s":""} (${ds[0]} → ${ds[ds.length-1]}) with ${n} results.`;$("lBulk").value="";toast("Blood reports imported ✓");renderVault()}
+$("bulkGo").onclick=()=>bulkSave($("lBulk").value);
+$("lFile").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
+ try{if(/\.xlsx?$/i.test(f.name)){if(!window.XLSX)await new Promise((ok,no)=>{const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js";s.onload=ok;s.onerror=no;document.head.appendChild(s)});
+   const wb=XLSX.read(await f.arrayBuffer(),{type:"array",cellDates:true});bulkSave(wb.SheetNames.map(n=>XLSX.utils.sheet_to_csv(wb.Sheets[n],{FS:"\t",dateNF:"yyyy-mm-dd"})).join("\n"))}
+  else bulkSave(await f.text())}catch{$("bulkMsg").textContent="Couldn't read that file."}};
 $("exp").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify({exportedAt:new Date().toISOString(),workouts:W,hub:H},null,2)],{type:"application/json"}));a.download="ironpulse_vault_"+D(new Date().toISOString())+".json";a.click()};
 
-/* ---------- Claude bridge ---------- */
-const SCHEMA='{"summary":"3-4 sentence overview","insights":[{"title":"","detail":"","tone":"good|watch|info"}],"predictions":[{"metric":"weightLbs|bodyFatPercent","date":"YYYY-MM-DD","value":0,"basis":""}],"goals":[""],"nextWeek":[{"day":"Mon","focus":"","note":""}],"labFlags":[{"marker":"","note":""}]}';
-$("mkPack").onclick=async()=>{const{S,panels,comp}=build(),pk={sessions:W.filter(w=>w.vol>0||w.cardioMin>0||w.dur>0).sort((a,b)=>b.start.localeCompare(a.start)).slice(0,60).map(w=>({d:D(w.start),title:w.title,vol:w.vol,cardioMin:w.cardioMin,dur:w.dur,cal:w.cal,prim:w.prim,sec:w.sec,sets:(w.sets||[]).length})),series:S,bodyComp:comp.slice(-4),bloodPanels:panels.slice(-6),priorAnalysis:H.claude.slice(-2).map(c=>c.data.summary)};
- const txt=`You are my personal health-data analyst. Below is my IronPulse data (weights in lb). Analyze trends in training load, weight and body composition, heart rate, blood pressure, sleep and blood markers. Give practical coaching and projections. This is not a diagnosis: flag anything worth raising with my doctor.\nReply with ONLY one JSON object (no prose, no markdown) in exactly this shape:\n${SCHEMA}\n\nDATA:\n${JSON.stringify(pk)}`;
- try{await navigator.clipboard.writeText(txt);toast("Packet copied — paste it into Claude")}catch{$("cIn2").value=txt;toast("Copy blocked — packet placed in the box")}$("packInfo").textContent=`${pk.sessions.length} sessions, ${panels.length} blood panels, ${Math.round(txt.length/1000)}k characters.`};
-$("impC").onclick=()=>{let t=$("cIn2").value.replace(/```json|```/g,"");const a=t.indexOf("{"),b=t.lastIndexOf("}");try{const d=JSON.parse(t.slice(a,b+1));if(!d.summary&&!d.insights)throw 0;H.claude.push({id:"c_"+Date.now(),ts:new Date().toISOString().slice(0,19).replace("T"," "),data:d});saveH();$("cIn2").value="";toast("Claude analysis saved ✓");renderClaude()}catch{toast("That doesn't look like the JSON reply")}};
-function renderClaude(){const l=lastC(),d=l&&l.data;$("cl").innerHTML=d?`<h3>Latest analysis <small>${esc(l.ts)}</small></h3><p>${esc(d.summary)}</p>${(d.insights||[]).map(i=>`<span class="chip ${esc(i.tone)}" title="${esc(i.detail)}">${esc(i.title)}</span><div class="sub" style="margin:2px 0 6px">${esc(i.detail)}</div>`).join("")}${(d.goals||[]).length?`<h3 style="margin-top:10px">Goals</h3>${d.goals.map(g=>`<span class="chip">${esc(g)}</span>`).join("")}`:""}${(d.nextWeek||[]).length?`<h3 style="margin-top:10px">Next week</h3><table class="tbl">${d.nextWeek.map(n=>`<tr><th>${esc(n.day)}</th><td><b>${esc(n.focus)}</b> ${esc(n.note)}</td></tr>`).join("")}</table>`:""}${(d.labFlags||[]).length?`<h3 style="margin-top:10px">Lab notes</h3>${d.labFlags.map(f=>`<div class="sub"><b>${esc(f.marker)}</b> — ${esc(f.note)}</div>`).join("")}`:""}`:`<h3>No Claude analysis yet</h3><div class="sub">Copy the packet, paste it into Claude, then paste the JSON reply back here. Predictions will appear as dashed lines on the Dashboard.</div>`;
+/* ---------- AI bridge (packet out, analysis back, snapshots, compare) ---------- */
+const SCHEMA='{"summary":"3-4 sentence overview","sinceLast":"2-3 sentences: what changed since the previous analysis and whether its goals/predictions held (empty string if there is no previous analysis)","insights":[{"title":"","detail":"","tone":"good|watch|info"}],"predictions":[{"metric":"weightLbs|bodyFatPercent","date":"YYYY-MM-DD","value":0,"basis":""}],"goals":[""],"nextWeek":[{"day":"Mon","focus":"","note":""}],"labFlags":[{"marker":"","note":""}]}';
+/* the key metrics saved with every analysis (g = which direction is an improvement) */
+const MET=[
+ {k:"weight",l:"Weight",u:"lb",g:"down",d:1},{k:"bf",l:"Body fat",u:"%",g:"down",d:1},{k:"muscle",l:"Skeletal muscle",u:"lb",g:"up",d:1},
+ {k:"visc",l:"Visceral fat",u:"",g:"down",d:0},{k:"bage",l:"Body age",u:"yrs",g:"down",d:0},{k:"rhr",l:"Resting HR",u:"bpm",g:"down",d:0},
+ {k:"sys",l:"Systolic BP",u:"",g:"down",d:0},{k:"dia",l:"Diastolic BP",u:"",g:"down",d:0},{k:"sleep",l:"Sleep (30d avg)",u:"h",g:"up",d:1},
+ {k:"intake",l:"Calories eaten (30d avg)",u:"cal",g:null,d:0},{k:"ses",l:"Sessions (30d)",u:"",g:"up",d:0},{k:"vol",l:"Strength volume (30d)",u:"lb",g:"up",d:0},
+ {k:"car",l:"Cardio (30d)",u:"min",g:"up",d:0},{k:"burn",l:"Active calories (30d)",u:"cal",g:"up",d:0},{k:"streak",l:"Day streak",u:"d",g:"up",d:0},{k:"total",l:"Workouts logged (all time)",u:"",g:"up",d:0}];
+function snap(end){const e=end||TD(),st=addDays(e,-29),{S,comp}=build(e),days=trainedDays(),last=a=>a.length?a[a.length-1].v:null,A=a=>a.length?avg(a):null,r=(v,n)=>v==null?null:+(+v).toFixed(n);
+ const s30=W.filter(w=>isS(w)&&D(w.start)<=e&&D(w.start)>=st),eat=[];W.forEach(w=>{const d=D(w.start);if(w.intakeCal&&d<=e&&d>=st)eat.push(w.intakeCal)});H.metrics.forEach(m=>{const d=D(m.ts);if(m.intake&&d<=e&&d>=st)eat.push(+m.intake)});
+ const lc=comp.length?comp[comp.length-1]:{},sum=f=>s30.reduce((a,w)=>a+w[f],0);
+ return{asOf:e,weight:last(S.weight),bf:last(S.bf),muscle:last(S.muscle),visc:num(lc.visceralFat),bage:num(lc.bodyAge),rhr:last(S.hrR),sys:last(S.sys),dia:last(S.dia),
+  sleep:r(A(S.sleep.filter(p=>p.d>=st).map(p=>p.v)),2),intake:r(A(eat),0),ses:s30.length,vol:Math.round(sum("vol")),car:Math.round(sum("cardioMin")),burn:Math.round(sum("cal")),
+  streak:streakAt(e,days),total:W.filter(w=>isS(w)&&D(w.start)<=e).length}}
+const snapOf=c=>c==="live"?snap():(c.snap||{...snap(D(c.ts)),est:true});
+function cmpRows(a,b){return MET.map(m=>{const x=a[m.k],y=b[m.k];if(x==null&&y==null)return null;const ch=x!=null&&y!=null?y-x:null,pct=ch!=null&&x?ch/Math.abs(x)*100:null;let tone="n";if(ch!=null&&Math.abs(ch)>1e-9&&m.g)tone=(ch>0)===(m.g==="up")?"g":"b";return{...m,x,y,ch,pct,tone}}).filter(Boolean)}
+const fv=(m,v)=>v==null?"—":fmt(v,m.d)+(m.u?" "+m.u:"");
+function predCheck(prev){const{S}=build(),out=[];(((prev||{}).data||{}).predictions||[]).forEach(p=>{if(!p.date||p.date>TD())return;const src=p.metric==="weightLbs"?S.weight:p.metric==="bodyFatPercent"?S.bf:null;if(!src||!src.length)return;
+ let best=null;src.forEach(q=>{const dd=Math.abs(Date.parse(q.d)-Date.parse(p.date));if(!best||dd<best.dd)best={...q,dd}});if(best&&best.dd<=10*864e5)out.push({metric:p.metric,date:p.date,predicted:p.value,actual:best.v,actualDate:best.d,diff:+(best.v-p.value).toFixed(1)})});return out}
+
+$("mkPack").onclick=async()=>{const{S,panels,comp}=build(),now=snap(),prev=lastC(),then=prev?snapOf(prev):null;
+ const pk={sessions:W.filter(isS).sort((a,b)=>b.start.localeCompare(a.start)).slice(0,60).map(w=>({d:D(w.start),title:w.title,vol:w.vol,cardioMin:w.cardioMin,dur:w.dur,cal:w.cal,prim:w.prim,sec:w.sec,sets:(w.sets||[]).length})),series:S,bodyComp:comp.slice(-4),bloodPanels:panels.slice(-6),snapshotNow:now,
+  previousAnalysis:prev?{savedAt:prev.ts,summary:prev.data.summary,insights:(prev.data.insights||[]).map(i=>({title:i.title,detail:i.detail})),goals:prev.data.goals||[],predictions:prev.data.predictions||[],nextWeek:prev.data.nextWeek||[],labFlags:prev.data.labFlags||[]}:null,
+  snapshotThen:then,changesSinceThen:then?cmpRows(then,now).filter(r=>r.ch!=null).map(r=>({metric:r.l,unit:r.u,then:r.x,now:r.y,change:+r.ch.toFixed(2),pctChange:r.pct==null?null:+r.pct.toFixed(1),verdict:r.tone==="g"?"better":r.tone==="b"?"worse":"neutral"})):[],
+  predictionCheck:prev?predCheck(prev):[]};
+ const txt=`You are my personal health-data analyst. Below is my IronPulse data (weights in lb). Analyze trends in training load, weight and body composition, heart rate, blood pressure, sleep and blood markers. Give practical coaching and projections. This is not a diagnosis: flag anything worth raising with my doctor.\n${prev?"I have analyzed this before. previousAnalysis is your last report, snapshotThen/snapshotNow are my key metrics then and now, changesSinceThen lists what moved (verdict = better/worse for my health), and predictionCheck compares your earlier predictions with what actually happened. Start from that: say what improved, what slipped, whether the goals and predictions held, and adjust the plan instead of repeating old advice. Put that in \"sinceLast\".":"This is my first analysis, so previousAnalysis is null: leave \"sinceLast\" as an empty string."}\nReply with ONLY one JSON object (no prose, no markdown) in exactly this shape:\n${SCHEMA}\n\nDATA:\n${JSON.stringify(pk)}`;
+ try{localStorage.setItem(PK,JSON.stringify({ts:Date.now(),snap:now}))}catch{}
+ try{await navigator.clipboard.writeText(txt);toast("Packet copied — paste it into your AI chat")}catch{$("cIn2").value=txt;toast("Copy blocked — packet placed in the box")}
+ $("packInfo").textContent=`${pk.sessions.length} sessions, ${panels.length} blood panels${prev?", your previous analysis and "+pk.changesSinceThen.length+" changes since then":""} · ${Math.round(txt.length/1000)}k characters.`};
+$("impC").onclick=()=>{let t=$("cIn2").value.replace(/```json|```/g,"");const a=t.indexOf("{"),b=t.lastIndexOf("}");
+ try{const d=JSON.parse(t.slice(a,b+1));if(!d.summary&&!d.insights)throw 0;
+  let sn=null;try{const p=JSON.parse(localStorage.getItem(PK));if(p&&Date.now()-p.ts<3*864e5)sn=p.snap}catch{}
+  const c={id:"c_"+Date.now(),ts:new Date().toISOString().slice(0,19).replace("T"," "),data:d,snap:sn||snap()};
+  H.claude.push(c);viewId=c.id;saveH();$("cIn2").value="";toast("AI analysis saved ✓");renderAI()}catch{toast("That doesn't look like the JSON reply")}};
+
+function analysisHTML(c){const d=c.data||{},sn=c.snap||null;
+ const chips=sn?`<div style="margin:8px 0">${MET.filter(m=>sn[m.k]!=null).slice(0,10).map(m=>`<span class="chip" title="${esc(m.l)}">${esc(m.l)}: <b>${fv(m,sn[m.k])}</b></span>`).join("")}</div><div class="sub">Key metrics saved with this analysis (${esc(sn.asOf)}).</div>`:`<div class="sub">No metrics were saved with this older analysis — Compare reconstructs them from your logs.</div>`;
+ const pr=(d.predictions||[]).length?`<h3 style="margin-top:10px">Predictions</h3><table class="tbl">${d.predictions.map(p=>`<tr><th>${esc(p.date)}</th><td><b>${esc(p.metric)}</b> → ${esc(p.value)} <span class="sub">${esc(p.basis||"")}</span></td></tr>`).join("")}</table>`:"";
+ return`<h3>${c.id===(lastC()||{}).id?"Latest analysis":"Analysis"} <small>${esc(c.ts)}</small></h3><p>${esc(d.summary)}</p>${d.sinceLast?`<div class="since"><b>Since the previous analysis</b><br>${esc(d.sinceLast)}</div>`:""}${chips}
+ ${(d.insights||[]).map(i=>`<span class="chip ${esc(i.tone)}" title="${esc(i.detail)}">${esc(i.title)}</span><div class="sub" style="margin:2px 0 6px">${esc(i.detail)}</div>`).join("")}${(d.goals||[]).length?`<h3 style="margin-top:10px">Goals</h3>${d.goals.map(g=>`<span class="chip">${esc(g)}</span>`).join("")}`:""}${pr}${(d.nextWeek||[]).length?`<h3 style="margin-top:10px">Next week</h3><table class="tbl">${d.nextWeek.map(n=>`<tr><th>${esc(n.day)}</th><td><b>${esc(n.focus)}</b> ${esc(n.note)}</td></tr>`).join("")}</table>`:""}${(d.labFlags||[]).length?`<h3 style="margin-top:10px">Lab notes</h3>${d.labFlags.map(f=>`<div class="sub"><b>${esc(f.marker)}</b> — ${esc(f.note)}</div>`).join("")}`:""}`}
+
+function renderAI(){const list=[...H.claude].sort((a,b)=>b.ts.localeCompare(a.ts)),cur=list.find(c=>c.id===viewId)||list[0];
+ $("cl").innerHTML=cur?analysisHTML(cur):`<h3>No AI analysis yet</h3><div class="sub">Copy the packet, paste it into your AI chat, then paste the JSON reply back here. Predictions will appear as dashed lines on the Dashboard, and every analysis keeps a snapshot of your key metrics so you can compare them later.</div>`;
+ $("hist").innerHTML=list.length>1?`<h3>Analysis history <small>tap to open</small></h3>`+list.map(c=>`<button class="hrow${c===cur?" on":""}" data-id="${esc(c.id)}"><b>${esc(c.ts.slice(0,16))}</b><span>${esc((c.data.summary||"").slice(0,110))}</span></button>`).join(""):"";
+ $("hist").style.display=list.length>1?"":"none";
+ renderCompare(list);
  const c=cfg();$("epPath").textContent=c?ep(c,"ironpulse_hub").replace(encodeURIComponent(c.roomPassphrase.trim()),"<your room>"):"…/ironpulse_hub/<your room>.json"}
+$("hist").onclick=e=>{const b=e.target.closest("button[data-id]");if(b){viewId=b.dataset.id;renderAI();$("cl").scrollIntoView({behavior:"smooth",block:"start"})}};
+
+/* ----- compare two snapshots + change chart ----- */
+function renderCompare(list){const A=$("cmpA"),B=$("cmpB"),has=list.length>0;$("cmpCard").style.display=has?"":"none";if(!has)return;
+ const opt=c=>`<option value="${esc(c.id)}">${esc(c.ts.slice(0,16))}</option>`,html=list.map(opt).join("")+`<option value="live">Live data (today)</option>`;
+ const keep=(el,def)=>{const v=el.value;el.innerHTML=html;el.value=[...el.options].some(o=>o.value===v)&&v?v:def};
+ const dA=list.length>1?list[1].id:list[0].id,dB=list.length>1?list[0].id:"live";
+ if(A.dataset.n!==String(list.length)){A.innerHTML=html;B.innerHTML=html;A.value=dA;B.value=dB;A.dataset.n=String(list.length)}else{keep(A,dA);keep(B,dB)}
+ const get=v=>v==="live"?"live":list.find(c=>c.id===v),ca=get(A.value),cb=get(B.value),sa=snapOf(ca),sb=snapOf(cb),rows=cmpRows(sa,sb),est=(sa.est||sb.est);
+ const better=rows.filter(r=>r.tone==="g").length,worse=rows.filter(r=>r.tone==="b").length;
+ $("cmpTxt").innerHTML=`<b>${esc(sa.asOf)}</b> → <b>${esc(sb.asOf)}</b> · <span style="color:var(--c5)">${better} better</span> · <span style="color:#f87171">${worse} worse</span>${est?` · <span title="Reconstructed from your logs as of that date">~ some values reconstructed from your logged data</span>`:""}`;
+ const cr=rows.filter(r=>r.pct!=null);$("cmpCv").style.height=Math.max(180,cr.length*27+36)+"px";
+ const col={g:"#34d399",b:"#f87171",n:"#94a3b8"};
+ mk("cCmp","bar",{labels:cr.map(r=>r.l),datasets:[{label:"% change",data:cr.map(r=>Math.max(-100,Math.min(100,+r.pct.toFixed(1)))),backgroundColor:cr.map(r=>col[r.tone]),borderRadius:4,barThickness:14}]},
+  {indexAxis:"y",interaction:{mode:"nearest",intersect:true},plugins:{legend:{display:false},tooltip:{callbacks:{label:i=>{const r=cr[i.dataIndex];return`${fv(r,r.x)} → ${fv(r,r.y)} (${r.pct>0?"+":""}${r.pct.toFixed(1)}%)`}}}},scales:{x:{...ax,title:{display:true,text:"% change (bars capped at ±100%) · green = better, red = worse",color:"#9aa8c7",font:{size:10}}},y:{ticks:{color:"#dbe4f7",font:{size:11},autoSkip:false},grid:{display:false}}}});
+ $("cmpTbl").innerHTML=`<table class="tbl"><tr><th>Metric</th><th>${esc(sa.asOf)}</th><th>${esc(sb.asOf)}</th><th>Change</th></tr>${rows.map(r=>`<tr><td>${esc(r.l)}</td><td>${fv(r,r.x)}</td><td>${fv(r,r.y)}</td><td class="${r.tone==="g"?"ok":r.tone==="b"?"bad":""}">${r.ch==null?"—":(r.ch>0?"+":"")+fmt(r.ch,r.d)+(r.u&&r.u.length<=3?" "+r.u:"")+(r.pct!=null?` (${r.pct>0?"+":""}${r.pct.toFixed(1)}%)`:"")}</td></tr>`).join("")}</table>`}
+$("cmpA").onchange=$("cmpB").onchange=()=>renderCompare([...H.claude].sort((a,b)=>b.ts.localeCompare(a.ts)));
 $("cpEp").onclick=()=>{const c=cfg();if(!c)return toast("Connect Firebase in the Logger first");navigator.clipboard.writeText(ep(c,"ironpulse_hub"));toast("Endpoint copied (it contains your room name — keep it private)")};
 
 /* ---------- shell ---------- */
 function go(p){page=p;$("scroll").scrollTop=0;document.querySelectorAll("section").forEach(s=>s.classList.toggle("on",s.id==="p-"+p));document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.p===p));history.replaceState(0,0,"#"+p);
- ({dash:renderDash,body:renderBody,vault:renderVault,claude:renderClaude})[p]();$("sub").textContent=`${W.length} workouts · ${H.metrics.length} vitals · ${build().panels.length} blood reports · ${H.claude.length} Claude analyses`}
+ ({dash:renderDash,body:renderBody,vault:renderVault,ai:renderAI})[p]();$("sub").textContent=`${W.length} workouts · ${H.metrics.length} vitals · ${build().panels.length} blood reports · ${H.claude.length} AI analyses`}
 $("nav").onclick=e=>{const b=e.target.closest("button");if(b)go(b.dataset.p)};
-$("rng").onclick=e=>{const b=e.target.closest("button");if(!b)return;range=b.dataset.r;$("rng").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));renderDash()};
+$("rng").onclick=e=>{const b=e.target.closest("button");if(!b)return;range=b.dataset.r;rsel=null;if(grpAuto)grp=autoGrp();saveView();renderDash()};
+$("rsel").onchange=()=>{rsel=$("rsel").value;saveView();renderDash()};
+$("grp").onclick=e=>{const b=e.target.closest("button");if(!b)return;grp=b.dataset.g;grpAuto=false;saveView();renderDash()};
 function hi(){const h=new Date().getHours();$("hi").textContent=`Good ${h<12?"morning":h<18?"afternoon":"evening"}, ${localStorage.getItem(NK)||"Rashid"}`}
 $("hi").onclick=()=>{const n=prompt("Your name?");if(n){localStorage.setItem(NK,n);hi()}};
-function renderMore(S,ss,panels,comp,mix){
- const byD=a=>{const o={};a.forEach(p=>o[p.d]=p.v);return o},ax2={...ax,position:"right",grid:{drawOnChartArea:false}},A=c=>c+"aa";
- const burn={},eat={};ss.forEach(w=>burn[D(w.start)]=(burn[D(w.start)]||0)+(w.cal||0));W.forEach(w=>w.intakeCal&&(eat[D(w.start)]=w.intakeCal));H.metrics.forEach(m=>m.intake&&(eat[D(m.ts)]=m.intake));const sl=byD(S.sleep);
- const cd=[...new Set([...Object.keys(burn),...Object.keys(eat),...S.sleep.map(p=>p.d)])].sort();
- mk("cCal","bar",{labels:cd.map(d=>d.slice(5)),datasets:[{label:"Burned (cal)",data:cd.map(d=>burn[d]??null),backgroundColor:A(C.c5),borderRadius:5},{label:"Eaten (cal)",data:cd.map(d=>eat[d]??null),backgroundColor:A(C.c4),borderRadius:5},ln("Sleep (h)",cd.map(d=>sl[d]??null),C.c2,{type:"line",yAxisID:"y1"})]},{scales:{x:ax,y:ax,y1:{...ax2,suggestedMin:3,suggestedMax:10}}});
- mk("cComp","line",{labels:comp.map(c=>c.d.slice(5)),datasets:[ln("Body fat %",comp.map(c=>num(c.bodyFatPercent)),C.c3,{pointRadius:6}),ln("Skeletal muscle (lb)",comp.map(c=>num(c.skeletalMuscleMassLbs)),C.c5,{yAxisID:"y1",pointRadius:6}),ln("Visceral fat",comp.map(c=>num(c.visceralFat)),C.c4,{pointRadius:6}),ln("Body age",comp.map(c=>num(c.bodyAge)),C.c2,{pointRadius:6})]},{scales:{x:ax,y:ax,y1:ax2}});
- const ec={};W.forEach(w=>(w.sets||[]).forEach(x=>{if(x.weight>0)ec[x.exercise]=(ec[x.exercise]||0)+1}));const en=Object.keys(ec).sort((a,b)=>ec[b]-ec[a]),es=$("exSel"),pe=es.value;
- es.innerHTML=en.length?en.map(n=>`<option>${esc(n)}</option>`).join(""):"<option>No weighted sets yet</option>";if(en.includes(pe))es.value=pe;
- const px=[];[...W].sort((a,b)=>a.start.localeCompare(b.start)).forEach(w=>{const m=(w.sets||[]).filter(x=>x.exercise===es.value&&x.weight>0);if(m.length)px.push({d:D(w.start),e:Math.round(Math.max(...m.map(x=>x.weight*(1+(x.reps||1)/30)))),t:Math.max(...m.map(x=>x.weight))})});
- mk("cEx","line",{labels:px.map(p=>p.d.slice(5)),datasets:[ln("Est. 1RM (lb)",px.map(p=>p.e),C.c5,{fill:true,pointRadius:5}),ln("Top weight (lb)",px.map(p=>p.t),C.c1,{pointRadius:5})]});
- const ml={};ss.forEach(w=>{const p=w.prim||[],l=(w.vol||0)+(w.cardioMin||0)*120;p.forEach(m=>ml[m]=(ml[m]||0)+Math.round(l/p.length))});const me=Object.entries(ml).sort((a,b)=>b[1]-a[1]),pal=[C.c1,C.c2,C.c3,C.c4,C.c5];
- mk("cMus","bar",{labels:me.map(([k])=>ML[k]),datasets:[{label:"Load index",data:me.map(([,v])=>v),backgroundColor:me.map((_,i)=>A(pal[i%5])),borderRadius:6}]},{indexAxis:"y"});
- const wk={};ss.forEach(w=>{const t=Date.parse(D(w.start)),m=new Date(t-((new Date(t).getUTCDay()+6)%7)*864e5).toISOString().slice(5,10);wk[m]=wk[m]||{v:0,c:0};wk[m].v+=w.vol||0;wk[m].c+=w.cardioMin||0});const wks=Object.keys(wk).sort();
- mk("cWk","bar",{labels:wks.map(d=>"wk "+d),datasets:[{label:"Volume (lb)",data:wks.map(d=>wk[d].v),backgroundColor:A(C.c1),borderRadius:6},ln("Cardio min",wks.map(d=>wk[d].c),C.c5,{type:"line",yAxisID:"y1"})]},{scales:{x:ax,y:ax,y1:ax2}});
- mk("cDur","bar",{labels:ss.map(w=>w.start.slice(5,10)),datasets:[{label:"Duration (min)",data:ss.map(w=>w.dur||0),backgroundColor:A(C.c3),borderRadius:5},ln("Active cal",ss.map(w=>w.cal||0),C.c4,{type:"line",yAxisID:"y1"})]},{scales:{x:ax,y:ax,y1:ax2}});
- const dw=[0,0,0,0,0,0,0];ss.forEach(w=>dw[new Date(Date.parse(D(w.start))).getUTCDay()]++);
- mk("cDow","bar",{labels:["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],datasets:[{label:"Sessions",data:dw,backgroundColor:A(C.c2),borderRadius:6}]});
- mk("cRad","radar",{labels:Object.keys(mix),datasets:[{label:"Sessions",data:Object.values(mix),backgroundColor:C.c2+"44",borderColor:C.c2,pointBackgroundColor:C.c1}]},{scales:{r:{angleLines:{color:"rgba(255,255,255,.1)"},grid:{color:"rgba(255,255,255,.1)"},pointLabels:{color:"#f4f7ff"},ticks:{display:false}}}});
- const ld={};W.forEach(w=>{const d=D(w.start);ld[d]=(ld[d]||0)+(w.vol||0)/800+(w.cardioMin||0)/6});
- const td=Date.parse(new Date().toISOString().slice(0,10)),st0=td-((new Date(td).getUTCDay()+6)%7)*864e5-11*7*864e5;let hh="";
- for(let i=0;i<84;i++){const d=new Date(st0+i*864e5).toISOString().slice(0,10),v=ld[d]||0;hh+=`<i title="${d}: ${Math.round(v*10)/10}" style="background:${v?`rgba(34,211,238,${.25+Math.min(1,v/12)*.75})`:"rgba(255,255,255,.06)"}"></i>`}
- $("heat").innerHTML=hh;
- const lp=panels.at(-1),pp=panels.at(-2);$("labTbl").innerHTML=lp?`<table class="tbl"><tr><th>Marker (${esc(lp.d)})</th><th>Value</th>${pp?`<th>Previous (${esc(pp.d)})</th><th>Change</th>`:""}</tr>${Object.entries(lp.vals).map(([k,v])=>{const a=num(v),b=pp?num(pp.vals[k]):null;return`<tr><td>${esc(k)}</td><td><b>${esc(v)}</b></td>${pp?`<td>${esc(pp.vals[k]??"—")}</td><td>${a!=null&&b!=null?(a-b>0?"+":"")+(a-b).toFixed(2).replace(/\.00$/,""):"—"}</td>`:""}</tr>`}).join("")}</table>`:'<div class="sub">Add a blood report in the Vault page.</div>'}
-$("exSel").onchange=renderDash;
+
 const GK="ironpulse_gemini_api_key",GM="ironpulse_gemini_model";
 function openSet(){$("sKey").value=localStorage.getItem(GK)||"";$("sMod").value=localStorage.getItem(GM)||"gemini-3.5-flash-lite";const c=jp(FK,{});$("sFA").value=c.apiKey||"";$("sFP").value=c.projectId||"";$("sFU").value=c.databaseURL||"";$("sFR").value=c.roomPassphrase||"";$("sMsg").textContent="";$("modal").classList.add("on")}
 async function saveSet(){localStorage.setItem(GK,$("sKey").value.trim());localStorage.setItem(GM,$("sMod").value);const c={apiKey:$("sFA").value.trim(),projectId:$("sFP").value.trim(),databaseURL:$("sFU").value.trim().replace(/\/+$/,""),roomPassphrase:$("sFR").value.trim()};
  if(c.databaseURL&&c.roomPassphrase){localStorage.setItem(FK,JSON.stringify(c));$("sMsg").textContent="Saved. Syncing…";await pull();await push();$("sMsg").textContent="Connected ✓ shared with the Logger"}else{localStorage.removeItem(FK);pill("Local");$("sMsg").textContent="Key saved. Add Database URL + passphrase for cloud sync."}}
 $("setBtn").onclick=openSet;$("pill").onclick=openSet;$("pill").style.cursor="pointer";$("sClose").onclick=()=>$("modal").classList.remove("on");$("sSave").onclick=saveSet;
 $("sPull").onclick=async()=>{await pull();$("sMsg").textContent="Pulled latest ✓"};$("sPush").onclick=async()=>{await push();$("sMsg").textContent="Pushed ✓"};
-load();hi();go(["dash","body","vault","claude"].includes(location.hash.slice(1))?location.hash.slice(1):"dash");pull();
+load();if(grpAuto)grp=autoGrp();hi();go((h=>["dash","body","vault","ai"].includes(h)?h:h==="claude"?"ai":"dash")(location.hash.slice(1)));pull();
 </script>
 
 
