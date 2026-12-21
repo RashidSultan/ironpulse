@@ -1,0 +1,1931 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<title>IronPulse AI — Unified Training, Vitals & Lab Analytics</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<style>
+:root{--bg:#080d17;--surface:#101827;--surface-2:#172236;--surface-3:#1f2e47;--border:rgba(255,255,255,.09);--text:#f3f6fc;--muted:#94a3b8;--accent:#38bdf8;--accent-2:#a855f7;--good:#22c55e;--warn:#f59e0b;--danger:#ef4444;--safe-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;overflow-x:hidden}
+body{padding-bottom:calc(78px + var(--safe-bottom))}
+@media(min-width:1024px){body{padding-bottom:32px}}
+.topbar{position:sticky;top:0;z-index:40;background:rgba(8,13,23,.92);backdrop-filter:blur(14px);border-bottom:1px solid var(--border);padding:10px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.brand{display:flex;flex-direction:column;min-width:0}
+.brand-title{font-size:16px;font-weight:800;letter-spacing:-.02em;display:flex;align-items:center;gap:8px}
+.sync-pill{font-size:10px;font-weight:700;padding:2px 8px;border-radius:999px;background:rgba(148,163,184,.16);color:var(--muted);border:1px solid var(--border)}
+.sync-pill.live{background:rgba(34,197,94,.16);color:var(--good);border-color:rgba(34,197,94,.35)}
+.sync-pill.err{background:rgba(239,68,68,.16);color:#fca5a5;border-color:rgba(239,68,68,.35)}
+.brand-sub{font-size:11px;color:var(--muted);margin-top:2px}
+.top-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.btn{background:var(--surface-2);color:var(--text);border:1px solid var(--border);border-radius:10px;padding:7px 12px;font-size:12px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:5px;transition:background .15s ease,transform .1s ease}
+.btn:hover{background:var(--surface-3)}.btn:active{transform:scale(.98)}
+.btn.primary{background:var(--accent);color:#041019;border-color:transparent;font-weight:700}
+.btn.ai{background:linear-gradient(135deg,#38bdf8,#a855f7);color:#050a14;border-color:transparent;font-weight:700}
+.btn.good{background:var(--good);color:#04130a;border-color:transparent;font-weight:700}
+.btn.danger{background:rgba(239,68,68,.16);color:#fca5a5;border-color:rgba(239,68,68,.3)}
+.btn.ghost{background:transparent}
+.session-strip-wrap{padding:10px 16px 2px;max-width:1580px;margin:0 auto}
+.session-strip{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:6px;scrollbar-width:none}
+.session-strip::-webkit-scrollbar{display:none}
+.session-chip{scroll-snap-align:start;flex:0 0 auto;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:8px 12px;text-align:left;color:var(--text);cursor:pointer;min-width:168px;max-width:235px}
+.session-chip.active{background:rgba(56,189,248,.14);border-color:var(--accent)}
+.chip-date{font-size:11px;color:var(--accent);font-weight:700;display:flex;justify-content:space-between;gap:6px}
+.chip-tag{font-size:10px;color:var(--accent-2);font-weight:700}
+.chip-name{font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.chip-meta{font-size:11px;color:var(--muted);margin-top:2px}
+.main-grid{display:grid;grid-template-columns:1fr;gap:14px;padding:10px 16px;max-width:1580px;margin:0 auto}
+@media(min-width:1024px){.main-grid{grid-template-columns:minmax(440px,515px) 1fr;align-items:start;gap:18px;padding:14px 20px}.left-col{position:sticky;top:68px}}
+@media(max-width:1023px){
+body[data-tab="ai"] .panel-muscles,body[data-tab="ai"] .panel-log,body[data-tab="ai"] .panel-trends{display:none}
+body[data-tab="muscles"] .panel-ai,body[data-tab="muscles"] .panel-log,body[data-tab="muscles"] .panel-trends{display:none}
+body[data-tab="log"] .panel-ai,body[data-tab="log"] .panel-muscles,body[data-tab="log"] .panel-trends{display:none}
+body[data-tab="trends"] .panel-ai,body[data-tab="trends"] .panel-muscles,body[data-tab="trends"] .panel-log{display:none}}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:15px;margin-bottom:14px}
+.card-header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.card-title{font-size:14px;font-weight:700;margin:0}
+.card-sub{font-size:11px;color:var(--muted)}
+.seg-group{display:inline-flex;background:var(--bg);border:1px solid var(--border);border-radius:9px;padding:2px}
+.seg-btn{background:transparent;border:0;color:var(--muted);font-size:11px;font-weight:600;padding:5px 8px;border-radius:7px;cursor:pointer}
+.seg-btn.active{background:var(--surface-2);color:var(--text)}
+
+/* Blueprint muscle map */
+.anatomy-hud{position:relative;background:#0a2150;border:1px solid rgba(147,197,253,.4);border-radius:14px;padding:6px;overflow:hidden}
+.hud-legend-bar{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;font-size:10px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;margin:4px 0 6px;position:relative;z-index:2}
+.hud-pill{display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border-radius:6px;background:rgba(15,23,42,.88);border:1px solid rgba(255,255,255,.14);color:#e2e8f0}
+.hud-swatch{width:11px;height:11px;border-radius:3px;display:inline-block}
+.side-seg{position:relative;z-index:3;display:flex;justify-content:center;margin-bottom:6px}
+.bp-svg{width:100%;height:auto;display:block;position:relative;z-index:2;border-radius:10px}
+.bp-svg .muscle-part{fill:#ef4444;opacity:0;stroke:none;filter:blur(3px);cursor:pointer;transition:fill .6s,opacity .6s}
+.bp-svg .muscle-part:hover{opacity:.95!important}
+@keyframes musclePulse{0%,100%{filter:blur(3px)}50%{filter:blur(5px) brightness(1.3)}}
+.bp-svg .muscle-part.pulse{animation:musclePulse 2.2s ease-in-out infinite}
+.bp-svg .is-primary{fill:#ef4444!important;opacity:.62!important}
+.bp-svg .is-secondary{fill:#f59e0b!important;opacity:.6!important}
+.bp-svg .heat-1{fill:#2563eb!important;opacity:.55!important}
+.bp-svg .heat-2{fill:#0ea5e9!important;opacity:.55!important}
+.bp-svg .heat-3{fill:#f59e0b!important;opacity:.6!important}
+.bp-svg .heat-4{fill:#ef4444!important;opacity:.65!important}
+.muscle-pills{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}
+.m-pill{font-size:11px;padding:4px 8px;border-radius:999px;background:var(--surface-2);border:1px solid var(--border);color:var(--text);cursor:pointer;display:inline-flex;align-items:center;gap:5px}
+.m-pill.active-filter{border-color:var(--accent);background:rgba(56,189,248,.22)}
+.recovery-board{margin-top:12px;display:flex;flex-direction:column;gap:6px}
+.rb-row{display:grid;grid-template-columns:92px 1fr 96px;gap:8px;align-items:center;background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:7px 10px;font-size:12px;cursor:pointer}
+.rb-row:hover{border-color:var(--accent)}.rb-name{font-weight:700}
+.rb-bar{height:8px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
+.rb-fill{height:100%;border-radius:99px;transition:width .6s ease}
+.rb-when{text-align:right;font-weight:700;font-size:11px;white-space:nowrap}
+.rb-head{font-size:11px;color:var(--muted);display:flex;justify-content:space-between;align-items:center;margin-top:12px}
+.legend-gradient{width:130px;height:9px;border-radius:99px;background:linear-gradient(90deg,hsl(0,80%,48%),hsl(60,80%,48%),hsl(125,80%,48%))}
+
+.ai-card{background:linear-gradient(165deg,rgba(56,189,248,.08),rgba(168,85,247,.07) 55%,var(--surface) 100%);border:1px solid rgba(56,189,248,.28)}
+.ai-controls-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+@media(max-width:560px){.ai-controls-row{grid-template-columns:1fr}}
+label.field-lbl{display:block;font-size:11px;font-weight:600;color:var(--muted);margin-bottom:4px}
+input[type=text],input[type=date],input[type=datetime-local],input[type=number],input[type=password],select,textarea{width:100%;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:10px;padding:8px 10px;font-size:12px;font-family:inherit}
+textarea{min-height:94px;resize:vertical;line-height:1.45}
+.excel-dropzone{border:1.5px dashed rgba(56,189,248,.42);background:rgba(8,13,23,.7);border-radius:12px;padding:14px;text-align:center;cursor:pointer;transition:border-color .15s ease,background .15s ease}
+.excel-dropzone:hover{border-color:var(--accent);background:rgba(56,189,248,.08)}
+.preview-box{margin-top:12px;background:var(--bg);border:1px solid rgba(56,189,248,.35);border-radius:12px;padding:12px}
+.preview-grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:8px}
+@media(max-width:640px){.preview-grid-4{grid-template-columns:repeat(2,1fr)}}
+.preview-table{width:100%;border-collapse:collapse;margin-top:8px;font-size:12px}
+.preview-table th{text-align:left;color:var(--muted);font-size:11px;padding:5px 4px;border-bottom:1px solid var(--border)}
+.preview-table td{padding:4px 3px}
+.preview-table input{padding:5px 6px;font-size:12px;border-radius:7px}
+.kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+@media(max-width:540px){.kpi-row{grid-template-columns:repeat(2,1fr)}}
+.kpi{background:var(--bg);border:1px solid var(--border);border-radius:11px;padding:9px 10px}
+.kpi-val{font-size:16px;font-weight:800}.kpi-lbl{font-size:11px;color:var(--muted);margin-top:2px}
+.vitals-strip{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.vital-pill{font-size:11px;padding:4px 9px;border-radius:999px;background:rgba(56,189,248,.12);border:1px solid rgba(56,189,248,.28);color:var(--text);font-weight:600}
+.vital-pill.lab{background:rgba(168,85,247,.14);border-color:rgba(168,85,247,.35)}
+.set-list{display:flex;flex-direction:column;gap:6px}
+.set-row{display:flex;justify-content:space-between;align-items:center;background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:8px 10px;font-size:12px;gap:8px}
+.set-ex{font-weight:600;min-width:0;flex:1}
+.set-spec{color:var(--accent);font-weight:600;white-space:nowrap}
+.coach-box{margin-top:14px;background:linear-gradient(135deg,rgba(56,189,248,.08),rgba(168,85,247,.08));border:1px solid rgba(56,189,248,.28);border-radius:14px;padding:12px 14px}
+.coach-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.coach-badge{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--accent)}
+.coach-text{font-size:13px;line-height:1.55;color:var(--text);margin:0;white-space:pre-wrap}
+.analytics-summary-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
+@media(max-width:640px){.analytics-summary-grid{grid-template-columns:repeat(2,1fr)}}
+.charts-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+@media(max-width:780px){.charts-grid{grid-template-columns:1fr}}
+.chart-card{background:var(--bg);border:1px solid var(--border);border-radius:14px;padding:12px}
+.chart-card.full-span{grid-column:1/-1}
+.chart-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.chart-title{font-size:12px;font-weight:700;color:var(--text)}
+.chart-canvas-wrap{position:relative;height:210px;width:100%}
+.lab-table{width:100%;border-collapse:collapse;font-size:12px;margin-top:8px}
+.lab-table th,.lab-table td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--border)}
+.lab-table th{color:var(--muted);font-size:11px}
+.insight-list{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.insight-item{background:var(--bg);border-left:3px solid var(--accent);border-top:1px solid var(--border);border-right:1px solid var(--border);border-bottom:1px solid var(--border);border-radius:10px;padding:9px 12px;font-size:12px;line-height:1.45}
+.insight-item.warn{border-left-color:var(--warn)}.insight-item.good{border-left-color:var(--good)}.insight-item.purple{border-left-color:var(--accent-2)}
+.modal-backdrop{position:fixed;inset:0;z-index:60;background:rgba(3,6,12,.8);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;padding:16px}
+.modal-backdrop.open{display:flex}
+.modal-card{background:var(--surface);border:1px solid var(--border);border-radius:18px;max-width:540px;width:100%;max-height:90vh;overflow-y:auto;padding:18px}
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;z-index:45;background:rgba(16,24,39,.96);backdrop-filter:blur(14px);border-top:1px solid var(--border);display:grid;grid-template-columns:repeat(4,1fr);padding-bottom:var(--safe-bottom)}
+@media(min-width:1024px){.bottom-nav{display:none}}
+.nav-btn{background:transparent;border:0;color:var(--muted);padding:10px 4px;font-size:11px;font-weight:700;cursor:pointer}
+body[data-tab="ai"] .nav-btn[data-t="ai"],body[data-tab="muscles"] .nav-btn[data-t="muscles"],body[data-tab="log"] .nav-btn[data-t="log"],body[data-tab="trends"] .nav-btn[data-t="trends"]{color:var(--accent)}
+.status-msg{font-size:12px;color:var(--good);margin-top:8px;min-height:16px}
+.status-msg.err{color:#fca5a5}
+</style>
+</head>
+<body data-tab="ai">
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-title">IronPulse AI <span class="sync-pill" id="cloudBadge">Local Mode</span></div>
+    <div class="brand-sub" id="datasetSub">0 entries • Ready to log</div>
+  </div>
+  <div class="top-actions">
+    <button class="btn ghost" id="clearFilterBtn" style="display:none" onclick="setMuscleFilter(null)">Clear Filter</button>
+    <a class="btn ai" href="index.html" style="text-decoration:none">◀ Vault Hub</a>
+    <button class="btn good" onclick="downloadCleanHtml()">Download index.html</button>
+    <button class="btn primary" onclick="openSettingsModal()">API &amp; Sync</button>
+  </div>
+</header>
+
+<div class="session-strip-wrap"><div class="session-strip" id="sessionStrip"></div></div>
+
+<main class="main-grid">
+  <section class="left-col panel-muscles">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title" id="mapHeading">Muscle Recovery Map</h2>
+          <div class="card-sub" id="recoveryWindowSub">72h recovery window • Tap any muscle to filter</div>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+          <div class="seg-group" id="windowGroup">
+            <button class="seg-btn" data-h="48" onclick="setRecoveryWindow(48, this)">48h</button>
+            <button class="seg-btn active" data-h="72" onclick="setRecoveryWindow(72, this)">72h</button>
+            <button class="seg-btn" data-h="168" onclick="setRecoveryWindow(168, this)">7d</button>
+          </div>
+          <div class="seg-group">
+            <button class="seg-btn active" id="modeRecoveryBtn" onclick="setMapMode('recovery')">Recovery</button>
+            <button class="seg-btn" id="modeSessionBtn" onclick="setMapMode('session')">Session</button>
+            <button class="seg-btn" id="modeHeatBtn" onclick="setMapMode('heatmap')">Heat</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="anatomy-hud">
+        <div class="hud-legend-bar" id="mapLegend"></div>
+<div class="side-seg"><div class="seg-group"><button class="seg-btn active" onclick="setMapSide('both',this)">Both</button><button class="seg-btn" onclick="setMapSide('front',this)">Front</button><button class="seg-btn" onclick="setMapSide('back',this)">Back</button></div></div>
+<svg id="bpSvg" class="bp-svg" viewBox="0 0 1400 1050" aria-label="Muscle recovery blueprint">
+<image href="muscle-blueprint.jpg" width="1400" height="1050"/>
+<ellipse id="m-front-chest-l" class="muscle-part" cx="341" cy="334" rx="33" ry="33" transform="rotate(0 341 334)" onclick="toggleMuscleFilter('chest')"/>
+<ellipse id="m-front-chest-r" class="muscle-part" cx="420" cy="334" rx="33" ry="33" transform="rotate(0 420 334)" onclick="toggleMuscleFilter('chest')"/>
+<ellipse id="m-front-shoulders-l" class="muscle-part" cx="290" cy="289" rx="21" ry="26" transform="rotate(-15 290 289)" onclick="toggleMuscleFilter('shoulders')"/>
+<ellipse id="m-front-shoulders-r" class="muscle-part" cx="471" cy="289" rx="21" ry="26" transform="rotate(15 471 289)" onclick="toggleMuscleFilter('shoulders')"/>
+<ellipse id="m-front-biceps-l" class="muscle-part" cx="276" cy="375" rx="12" ry="40" transform="rotate(12 276 375)" onclick="toggleMuscleFilter('biceps')"/>
+<ellipse id="m-front-biceps-r" class="muscle-part" cx="485" cy="375" rx="12" ry="40" transform="rotate(-12 485 375)" onclick="toggleMuscleFilter('biceps')"/>
+<ellipse id="m-front-abs" class="muscle-part" cx="381" cy="447" rx="23" ry="61" transform="rotate(0 381 447)" onclick="toggleMuscleFilter('abs')"/>
+<ellipse id="m-front-obliques-l" class="muscle-part" cx="336" cy="458" rx="11" ry="42" transform="rotate(-8 336 458)" onclick="toggleMuscleFilter('obliques')"/>
+<ellipse id="m-front-obliques-r" class="muscle-part" cx="425" cy="458" rx="11" ry="42" transform="rotate(8 425 458)" onclick="toggleMuscleFilter('obliques')"/>
+<ellipse id="m-front-abductors-l" class="muscle-part" cx="323" cy="590" rx="11" ry="26" transform="rotate(15 323 590)" onclick="toggleMuscleFilter('abductors')"/>
+<ellipse id="m-front-abductors-r" class="muscle-part" cx="438" cy="590" rx="11" ry="26" transform="rotate(-15 438 590)" onclick="toggleMuscleFilter('abductors')"/>
+<ellipse id="m-front-adductors-l" class="muscle-part" cx="365" cy="660" rx="10" ry="44" transform="rotate(10 365 660)" onclick="toggleMuscleFilter('adductors')"/>
+<ellipse id="m-front-adductors-r" class="muscle-part" cx="396" cy="660" rx="10" ry="44" transform="rotate(-10 396 660)" onclick="toggleMuscleFilter('adductors')"/>
+<ellipse id="m-front-quads-l" class="muscle-part" cx="339" cy="684" rx="26" ry="77" transform="rotate(5 339 684)" onclick="toggleMuscleFilter('quads')"/>
+<ellipse id="m-front-quads-r" class="muscle-part" cx="423" cy="684" rx="26" ry="77" transform="rotate(-5 423 684)" onclick="toggleMuscleFilter('quads')"/>
+<ellipse id="m-front-calves-l" class="muscle-part" cx="323" cy="855" rx="14" ry="57" transform="rotate(4 323 855)" onclick="toggleMuscleFilter('calves')"/>
+<ellipse id="m-front-calves-r" class="muscle-part" cx="438" cy="855" rx="14" ry="57" transform="rotate(-4 438 855)" onclick="toggleMuscleFilter('calves')"/>
+<ellipse id="m-back-traps" class="muscle-part" cx="1020" cy="289" rx="42" ry="49" transform="rotate(0 1020 289)" onclick="toggleMuscleFilter('traps')"/>
+<ellipse id="m-back-shoulders-l" class="muscle-part" cx="926" cy="309" rx="23" ry="28" transform="rotate(15 926 309)" onclick="toggleMuscleFilter('shoulders')"/>
+<ellipse id="m-back-shoulders-r" class="muscle-part" cx="1115" cy="309" rx="23" ry="28" transform="rotate(-15 1115 309)" onclick="toggleMuscleFilter('shoulders')"/>
+<ellipse id="m-back-triceps-l" class="muscle-part" cx="912" cy="381" rx="12" ry="44" transform="rotate(8 912 381)" onclick="toggleMuscleFilter('triceps')"/>
+<ellipse id="m-back-triceps-r" class="muscle-part" cx="1129" cy="381" rx="12" ry="44" transform="rotate(-8 1129 381)" onclick="toggleMuscleFilter('triceps')"/>
+<ellipse id="m-back-lats-l" class="muscle-part" cx="972" cy="430" rx="26" ry="51" transform="rotate(-20 972 430)" onclick="toggleMuscleFilter('lats')"/>
+<ellipse id="m-back-lats-r" class="muscle-part" cx="1069" cy="430" rx="26" ry="51" transform="rotate(20 1069 430)" onclick="toggleMuscleFilter('lats')"/>
+<ellipse id="m-back-lowerback" class="muscle-part" cx="1017" cy="513" rx="19" ry="35" transform="rotate(0 1017 513)" onclick="toggleMuscleFilter('lowerback')"/>
+<ellipse id="m-back-glutes-l" class="muscle-part" cx="970" cy="574" rx="42" ry="40" transform="rotate(0 970 574)" onclick="toggleMuscleFilter('glutes')"/>
+<ellipse id="m-back-glutes-r" class="muscle-part" cx="1071" cy="574" rx="42" ry="40" transform="rotate(0 1071 574)" onclick="toggleMuscleFilter('glutes')"/>
+<ellipse id="m-back-hamstrings-l" class="muscle-part" cx="972" cy="717" rx="26" ry="75" transform="rotate(0 972 717)" onclick="toggleMuscleFilter('hamstrings')"/>
+<ellipse id="m-back-hamstrings-r" class="muscle-part" cx="1069" cy="717" rx="26" ry="75" transform="rotate(0 1069 717)" onclick="toggleMuscleFilter('hamstrings')"/>
+<ellipse id="m-back-calves-l" class="muscle-part" cx="976" cy="844" rx="20" ry="53" transform="rotate(0 976 844)" onclick="toggleMuscleFilter('calves')"/>
+<ellipse id="m-back-calves-r" class="muscle-part" cx="1065" cy="844" rx="20" ry="53" transform="rotate(0 1065 844)" onclick="toggleMuscleFilter('calves')"/>
+</svg>
+      </div>
+
+      <div class="muscle-pills" id="musclePills"></div>
+      <div class="rb-head" id="rbHead" style="display:none"><span>RECOVERY BOARD <button class="btn ghost" style="padding:2px 8px;font-size:10px" onclick="redetectAllMuscles()">Re-detect muscles</button></span><span>Ready at</span></div>
+      <div class="recovery-board" id="recoveryBoard"></div>
+    </div>
+  </section>
+
+  <section class="right-col">
+
+    <div class="card ai-card panel-ai">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">Unified Health &amp; Workout Logger</h2>
+          <div class="card-sub">Log today's session with a date picker, paste multi-date history, or upload cleaned Excel/CSV files</div>
+        </div>
+        <div class="seg-group">
+          <button class="seg-btn active" id="modeDailyBtn" onclick="setInputMode('daily')">Daily Session</button>
+          <button class="seg-btn" id="modeBulkPasteBtn" onclick="setInputMode('bulk')">Multi-Date Paste</button>
+          <button class="seg-btn" id="modeExcelBtn" onclick="setInputMode('excel')">Excel / CSV Upload</button>
+        </div>
+      </div>
+
+      <div id="dailyInputPane">
+        <div style="display:flex;justify-content:flex-end;gap:6px;flex-wrap:wrap;margin-bottom:6px;">
+          <button class="btn ghost" onclick="loadSamplePrompt('hybrid')">Sample Hybrid</button>
+          <button class="btn ghost" onclick="loadSamplePrompt('vitals')">Sample Vitals</button>
+          <button class="btn ghost" onclick="loadSamplePrompt('lab')">Sample Lab</button>
+        </div>
+        <div class="ai-controls-row">
+          <div>
+            <label class="field-lbl" for="workoutDateInput">Entry Date &amp; Time (Daily Selector)</label>
+            <input type="datetime-local" id="workoutDateInput" />
+          </div>
+          <div>
+            <label class="field-lbl" for="sessionTypeOverride">Entry Category</label>
+            <select id="sessionTypeOverride">
+              <option value="auto">Auto-Detect (Workout / Vitals / Lab)</option>
+              <option value="Hybrid Cardio + Strength">Hybrid Cardio + Strength</option>
+              <option value="Upper Body Strength">Upper Body Strength</option>
+              <option value="Lower Body Strength">Lower Body Strength</option>
+              <option value="Cardio &amp; Conditioning">Cardio &amp; Conditioning</option>
+              <option value="Daily Vitals &amp; Nutrition">Daily Vitals, Sleep &amp; Calories</option>
+              <option value="Blood Lab Report">Blood Lab Report</option>
+            </select>
+          </div>
+        </div>
+        <label class="field-lbl" for="aiPromptInput">Describe your workout, vitals, calories, sleep, or blood test results</label>
+        <textarea id="aiPromptInput" placeholder="Example: Indoor Cycle 35 mins (220 cal, avg HR 114) + Machine Fly 80x15, 90x15, 95x13, 85x16 & Rear Delt Fly 70x15, 75x15, 75x15, 65x17 (144 cal). Weight 223.4 lbs, BP 121/78, Sleep 7.5h, Food intake 1950 cal."></textarea>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center;">
+          <button class="btn ai" id="parseBtn" onclick="parseWithGemini()">Parse with Gemini AI</button>
+          <button class="btn" onclick="parseLocallyFallback()">Quick Local Parse</button>
+          <button class="btn ghost" onclick="exportJsonBackup()">Export JSON</button>
+          <button class="btn ghost" onclick="exportCsvBackup()">Export CSV</button>
+        </div>
+      </div>
+
+      <div id="bulkPastePane" style="display:none;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap;">
+          <span class="card-sub">Paste multiple lines across different dates (put the date at the start of each line or block).</span>
+          <button class="btn ghost" onclick="loadSampleMultiDate()">Load Multi-Date Example</button>
+        </div>
+        <textarea id="bulkPasteInput" style="min-height:125px;" placeholder="2026-11-18 | Upper Push: Chest Press 110x12, 120x10, 120x10 | 32 mins | 190 cal | Weight 224.2 lbs | BP 122/79&#10;2026-11-21 | Leg & Cycle Focus: Indoor Cycle 30 mins (205 cal) + Leg Extension 130x15, 145x12, 145x12 + Prone Curl 95x12, 100x12&#10;2026-11-25 | Pull & Core: Lat Pulldown 115x12, 125x10, 125x10 + Seated Row 110x12, 120x12 | Sleep 7.4h | Intake 1920 cal"></textarea>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;">
+          <button class="btn ai" id="bulkAiBtn" onclick="parseMultiDateWithGemini()">Parse All Dates with Gemini AI</button>
+          <button class="btn" onclick="parseMultiDateLocally()">Quick Local Multi-Date Parse</button>
+        </div>
+      </div>
+
+      <div id="excelUploadPane" style="display:none;">
+        <div class="excel-dropzone" onclick="document.getElementById('excelFileInput').click()">
+          <strong style="font-size:13px;color:var(--accent);display:block;margin-bottom:4px;">Click to Select Cleaned Excel (.xlsx / .xls) or CSV File</strong>
+          <span style="font-size:11px;color:var(--muted);">Upload one file or multiple batches over time — rows with the same Date automatically group into one clean daily session and skip duplicates.</span>
+          <input type="file" id="excelFileInput" accept=".xlsx,.xls,.csv" style="display:none" onchange="handleExcelUpload(event)" />
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center;">
+          <button class="btn good" onclick="downloadExcelTemplate()">Download Clean Excel Template (.xlsx)</button>
+          <label class="btn ghost" style="cursor:pointer;">Import JSON Backup
+            <input type="file" accept=".json,application/json" style="display:none" onchange="importJsonFile(event)" />
+          </label>
+        </div>
+        <div style="font-size:11px;color:var(--muted);margin-top:8px;line-height:1.45;">
+          <strong>Supported Columns (any order):</strong> <code>Date</code>, <code>Title</code>, <code>Exercise</code>, <code>Weight</code>, <code>Reps</code>, <code>Rest</code>, <code>Duration</code>, <code>Calories</code>, <code>CardioMin</code>, <code>WeightLbs</code>, <code>BP</code>, <code>Sleep</code>, <code>IntakeCal</code>, <code>Notes</code>.
+        </div>
+      </div>
+
+      <div class="status-msg" id="aiStatus"></div>
+
+      <div class="preview-box" id="previewBox" style="display:none;">
+        <div class="card-header" style="margin-bottom:6px;">
+          <strong style="font-size:13px;color:var(--accent);">Review &amp; Edit Parsed Entry</strong>
+          <button class="btn ghost" style="padding:3px 8px;" onclick="closePreview()">Cancel</button>
+        </div>
+        <div class="ai-controls-row">
+          <div><label class="field-lbl">Entry Title</label><input type="text" id="prevTitle" /></div>
+          <div><label class="field-lbl">Date &amp; Time (YYYY-MM-DD HH:MM:SS)</label><input type="text" id="prevStart" /></div>
+        </div>
+        <div class="preview-grid-4">
+          <div><label class="field-lbl">Total Duration (min)</label><input type="number" id="prevDur" /></div>
+          <div><label class="field-lbl">Active Calories Burned</label><input type="number" id="prevCal" /></div>
+          <div><label class="field-lbl">Cardio Minutes</label><input type="number" id="prevCardioMin" /></div>
+          <div><label class="field-lbl">Primary Muscles (comma-sep)</label><input type="text" id="prevPrim" /></div>
+        </div>
+        <div class="preview-grid-4">
+          <div><label class="field-lbl">Body Weight (lbs)</label><input type="number" step="0.1" id="prevWeight" placeholder="e.g. 223.4" /></div>
+          <div><label class="field-lbl">BP Systolic / Diastolic</label><input type="text" id="prevBp" placeholder="e.g. 122/78" /></div>
+          <div><label class="field-lbl">Sleep Hours</label><input type="number" step="0.1" id="prevSleep" placeholder="e.g. 7.5" /></div>
+          <div><label class="field-lbl">Food Calories Intake</label><input type="number" id="prevIntake" placeholder="e.g. 1950" /></div>
+        </div>
+        <div style="margin-bottom:8px;">
+          <label class="field-lbl">Blood Lab Markers (JSON key:value, optional)</label>
+          <input type="text" id="prevLabs" placeholder="{}" />
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="preview-table">
+            <thead><tr><th>Exercise / Activity</th><th style="width:74px;">Weight</th><th style="width:74px;">Reps/Min</th><th style="width:64px;">Rest(s)</th><th style="width:34px;"></th></tr></thead>
+            <tbody id="prevSetsBody"></tbody>
+          </table>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;">
+          <button class="btn" onclick="addPreviewSetRow()">+ Add Row</button>
+          <button class="btn good" onclick="confirmSavePreview()">Save Entry to Database</button>
+        </div>
+      </div>
+
+      <div class="preview-box" id="batchPreviewBox" style="display:none;">
+        <div class="card-header" style="margin-bottom:6px;">
+          <strong style="font-size:13px;color:var(--accent);" id="batchPreviewHeading">Review Historical Batch</strong>
+          <button class="btn ghost" style="padding:3px 8px;" onclick="closeBatchPreview()">Cancel</button>
+        </div>
+        <div style="overflow-x:auto;max-height:280px;">
+          <table class="preview-table">
+            <thead><tr><th style="width:30px;">Keep</th><th style="width:105px;">Date</th><th>Session Title</th><th>Sets / Summary</th><th style="width:85px;">Volume</th></tr></thead>
+            <tbody id="batchPreviewBody"></tbody>
+          </table>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;">
+          <button class="btn good" onclick="confirmSaveBatch()">Import Selected Sessions &amp; Sync</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card panel-log">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title" id="workoutTitle">No Entries Yet</h2>
+          <div class="card-sub" id="workoutDate">Log your first workout, vitals, or lab report above</div>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="btn" onclick="stepSession(1)">← Older</button>
+          <button class="btn" onclick="stepSession(-1)">Newer →</button>
+          <button class="btn danger" id="deleteSessionBtn" style="display:none" onclick="deleteCurrentSession()">Delete</button>
+        </div>
+      </div>
+      <div class="kpi-row" id="kpiRow"></div>
+      <div class="vitals-strip" id="vitalsStrip"></div>
+      <div class="set-list" id="setList"></div>
+      <div class="coach-box">
+        <div class="coach-head">
+          <span class="coach-badge">Coach's Combined Session &amp; Health Analysis</span>
+          <button class="btn" style="padding:4px 9px;font-size:11px;" onclick="toggleEditNote()">Edit Note</button>
+        </div>
+        <p class="coach-text" id="coachAnalysisText"></p>
+        <div id="coachEditor" style="display:none;margin-top:8px;">
+          <textarea id="coachNoteInput" placeholder="Write your custom training, joint comfort, BP, or nutrition note..."></textarea>
+          <div style="display:flex;gap:8px;margin-top:6px;">
+            <button class="btn primary" onclick="saveCustomNote()">Save Note</button>
+            <button class="btn ghost" onclick="toggleEditNote(false)">Cancel</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card panel-trends">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">Unified Performance, Vitals &amp; Lab Analytics</h2>
+          <div class="card-sub">Combined hybrid workload, strength 1RM, weight, BP, calories, sleep &amp; blood report gaps</div>
+        </div>
+        <div class="seg-group">
+          <button class="seg-btn active" onclick="setRangeFilter('all', this)">All Time</button>
+          <button class="seg-btn" onclick="setRangeFilter('90', this)">90D</button>
+          <button class="seg-btn" onclick="setRangeFilter('30', this)">30D</button>
+        </div>
+      </div>
+      <div class="analytics-summary-grid" id="trendSummaryGrid"></div>
+      <div class="charts-grid">
+        <div class="chart-card full-span"><div class="chart-head"><span class="chart-title">1. Combined Workout Load: Strength Volume (lbs) &amp; Cardio Minutes</span></div><div class="chart-canvas-wrap"><canvas id="chartVolumeTrend"></canvas></div></div>
+        <div class="chart-card"><div class="chart-head"><span class="chart-title">2. Exercise Strength &amp; Est. 1RM Progression</span><select id="exerciseSelect" style="width:auto;max-width:190px;padding:4px 8px;font-size:11px;" onchange="renderAllCharts()"></select></div><div class="chart-canvas-wrap"><canvas id="chartExercise1RM"></canvas></div></div>
+        <div class="chart-card"><div class="chart-head"><span class="chart-title">3. Muscle Group Engagement &amp; Volume (lbs)</span></div><div class="chart-canvas-wrap"><canvas id="chartMuscleDist"></canvas></div></div>
+        <div class="chart-card"><div class="chart-head"><span class="chart-title">4. Body Weight (lbs) &amp; Blood Pressure (Sys / Dia)</span></div><div class="chart-canvas-wrap"><canvas id="chartVitalsTrend"></canvas></div></div>
+        <div class="chart-card"><div class="chart-head"><span class="chart-title">5. Calories (Burned vs Intake) &amp; Sleep (hrs)</span></div><div class="chart-canvas-wrap"><canvas id="chartCalSleepTrend"></canvas></div></div>
+        <div class="chart-card full-span"><div class="chart-head"><span class="chart-title">6. Movement &amp; Conditioning Balance (Push / Pull / Legs / Core)</span></div><div class="chart-canvas-wrap"><canvas id="chartSplitRadar"></canvas></div></div>
+      </div>
+      <div style="margin-top:16px;">
+        <div class="card-header" style="margin-bottom:6px;">
+          <span class="coach-badge">Blood Report Comparison &amp; Lifestyle Gap Diagnostics</span>
+          <button class="btn ai" style="padding:5px 10px;font-size:11px;" id="deepLabAiBtn" onclick="runAiHolisticAnalysis()">AI Holistic Report &amp; Gap Analysis</button>
+        </div>
+        <div id="labComparisonBox"></div>
+        <div id="aiHolisticOutput" class="coach-box" style="display:none;margin-top:10px;">
+          <div class="coach-head"><span class="coach-badge">Gemini Holistic Health &amp; Lab Correlation</span></div>
+          <p class="coach-text" id="aiHolisticText"></p>
+        </div>
+        <div class="insight-list" id="trendInsightsList"></div>
+      </div>
+    </div>
+
+  </section>
+</main>
+
+<div class="modal-backdrop" id="settingsModal">
+  <div class="modal-card">
+    <div class="card-header">
+      <h2 class="card-title">API &amp; Sync Settings</h2>
+      <button class="btn ghost" onclick="closeSettingsModal()">✕</button>
+    </div>
+    <p style="font-size:12px;color:var(--muted);margin:0 0 12px;line-height:1.45;">Keys are stored privately in your browser (<code>localStorage</code>) and never hardcoded into GitHub.</p>
+    <strong style="font-size:12px;color:var(--accent);display:block;margin-bottom:6px;">1. Google AI Studio Gemini API</strong>
+    <label class="field-lbl">Gemini API Key</label>
+    <input type="password" id="cfgGeminiKey" placeholder="AIzaSy..." />
+    <div style="margin-top:8px;">
+      <label class="field-lbl">Preferred Gemini Model (auto-falls back if unavailable)</label>
+      <select id="cfgGeminiModel">
+        <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Default — Fast &amp; Free-Tier Friendly)</option>
+        <option value="gemini-3.8-flash">gemini-3.8-flash (Balanced Everyday Model)</option>
+        <option value="gemini-3.1-flash-lite">gemini-3.1-flash-lite (Ultra-Fast)</option>
+        <option value="gemini-4-hydrogen">gemini-4-hydrogen (Fast Reasoning)</option>
+        <option value="gemini-4-neon">gemini-4-neon (Paid Tier — Deep Lab &amp; Code Analysis)</option>
+      </select>
+    </div>
+    <hr style="border:0;border-top:1px solid var(--border);margin:14px 0;" />
+    <strong style="font-size:12px;color:var(--good);display:block;margin-bottom:6px;">2. Firebase Realtime Database Cloud Sync (Same as PerkPulse)</strong>
+    <div class="ai-controls-row">
+      <div><label class="field-lbl">Firebase API Key</label><input type="text" id="fbApiKey" placeholder="AIzaSy..." /></div>
+      <div><label class="field-lbl">Project ID</label><input type="text" id="fbProjectId" placeholder="your-project-id" /></div>
+    </div>
+    <div class="ai-controls-row">
+      <div><label class="field-lbl">Database URL</label><input type="text" id="fbDatabaseUrl" placeholder="https://your-project-default-rtdb.firebaseio.com" /></div>
+      <div><label class="field-lbl">Secret Sync Room Passphrase</label><input type="text" id="fbRoomPassphrase" placeholder="same-passphrase-on-mac-and-iphone" /></div>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;">
+      <button class="btn primary" onclick="saveSettings()">Connect &amp; Sync</button>
+      <button class="btn" onclick="pullFromFirebase(true)">Pull Latest</button>
+      <button class="btn" onclick="pushToFirebase(true)">Push Now</button>
+      <button class="btn danger" onclick="clearAllLocalData()">Wipe Local Cache</button>
+    </div>
+    <div class="status-msg" id="settingsStatus"></div>
+  </div>
+</div>
+
+<nav class="bottom-nav" aria-label="Mobile Navigation">
+  <button class="nav-btn" data-t="ai" onclick="switchMobileTab('ai')">AI Log</button>
+  <button class="nav-btn" data-t="muscles" onclick="switchMobileTab('muscles')">Muscles</button>
+  <button class="nav-btn" data-t="log" onclick="switchMobileTab('log')">Session</button>
+  <button class="nav-btn" data-t="trends" onclick="switchMobileTab('trends')">Trends</button>
+</nav>
+
+<script>
+const WORKOUTS_KEY = "ironpulse_workouts_v2";
+const GEMINI_KEY_STORAGE = "ironpulse_gemini_api_key";
+const GEMINI_MODEL_STORAGE = "ironpulse_gemini_model";
+const FIREBASE_CFG_STORAGE = "ironpulse_firebase_config";
+
+const GEMINI_MODEL_FALLBACKS = ["gemini-3.5-flash-lite","gemini-3.8-flash","gemini-3.1-flash-lite","gemini-4-hydrogen","gemini-4-neon"];
+
+const MUSCLE_LABELS = {
+  chest: "Chest", shoulders: "Shoulders", traps: "Traps", lats: "Lats",
+  lowerback: "Lower Back", biceps: "Biceps", triceps: "Triceps",
+  abs: "Abs", obliques: "Obliques", quads: "Quads",
+  hamstrings: "Hamstrings", glutes: "Glutes", abductors: "Abductors",
+  adductors: "Adductors", calves: "Calves"
+};
+
+const MUSCLE_SVG_IDS = {
+  chest: ["m-front-chest-l", "m-front-chest-r"],
+  shoulders: ["m-front-shoulders-l", "m-front-shoulders-r", "m-back-shoulders-l", "m-back-shoulders-r"],
+  traps: ["m-back-traps"],
+  lats: ["m-back-lats-l", "m-back-lats-r"],
+  lowerback: ["m-back-lowerback"],
+  biceps: ["m-front-biceps-l", "m-front-biceps-r"],
+  triceps: ["m-back-triceps-l", "m-back-triceps-r"],
+  abs: ["m-front-abs"],
+  obliques: ["m-front-obliques-l", "m-front-obliques-r"],
+  quads: ["m-front-quads-l", "m-front-quads-r"],
+  hamstrings: ["m-back-hamstrings-l", "m-back-hamstrings-r"],
+  glutes: ["m-back-glutes-l", "m-back-glutes-r"],
+  abductors: ["m-front-abductors-l", "m-front-abductors-r"],
+  adductors: ["m-front-adductors-l", "m-front-adductors-r"],
+  calves: ["m-front-calves-l", "m-front-calves-r", "m-back-calves-l", "m-back-calves-r"]
+};
+
+let workouts = loadLocalWorkouts();
+let selectedId = workouts[0]?.id || null;
+let muscleFilter = null;
+let mapMode = "recovery";
+let recoveryWindowHours = 72;
+let rangeFilter = "all";
+let pendingParsed = null;
+let pendingBatch = [];
+let charts = {};
+
+function pad2(n) { return String(n).padStart(2, "0"); }
+
+function formatLocalNow() {
+  const d = new Date();
+  return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())} ${pad2(d.getHours())}:${pad2(d.getMinutes())}:00`;
+}
+
+function setDefaultDailyDateInput() {
+  const el = document.getElementById("workoutDateInput");
+  if (!el || el.value) return;
+  const d = new Date();
+  el.value = `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}T${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+}
+
+function normalizeStartDate(val) {
+  if (!val) return formatLocalNow();
+  if (val instanceof Date && !Number.isNaN(val.getTime())) {
+    return `${val.getFullYear()}-${pad2(val.getMonth() + 1)}-${pad2(val.getDate())} ${pad2(val.getHours())}:${pad2(val.getMinutes())}:00`;
+  }
+  if (typeof val === "number" && val > 20000 && val < 80000) {
+    const utcDays = Math.floor(val - 25569);
+    const d = new Date(utcDays * 86400 * 1000);
+    return `${d.getUTCFullYear()}-${pad2(d.getUTCMonth() + 1)}-${pad2(d.getUTCDate())} 09:00:00`;
+  }
+  const str = String(val).trim();
+  const iso = str.match(/^(\d{4})-(\d{1,2})-(\d{1,2})(?:[T\s]+(\d{1,2}):(\d{2})(?::(\d{2}))?)?$/);
+  if (iso) {
+    return `${iso[1]}-${pad2(iso[2])}-${pad2(iso[3])} ${pad2(iso[4] || "09")}:${pad2(iso[5] || "00")}:${pad2(iso[6] || "00")}`;
+  }
+  const us = str.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})(?:\s+(\d{1,2}):(\d{2}))?/);
+  if (us) {
+    const yr = us[3].length === 2 ? "20" + us[3] : us[3];
+    return `${yr}-${pad2(us[1])}-${pad2(us[2])} ${pad2(us[4] || "09")}:${pad2(us[5] || "00")}:00`;
+  }
+  const parsed = new Date(str);
+  if (!Number.isNaN(parsed.getTime())) {
+    return `${parsed.getFullYear()}-${pad2(parsed.getMonth() + 1)}-${pad2(parsed.getDate())} ${pad2(parsed.getHours())}:${pad2(parsed.getMinutes())}:00`;
+  }
+  return formatLocalNow();
+}
+
+function sortWorkoutsDesc() { workouts.sort((a, b) => (b.start || "").localeCompare(a.start || "")); }
+
+function loadLocalWorkouts() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(WORKOUTS_KEY) || localStorage.getItem("ironpulse_workouts_v1") || "[]");
+    return Array.isArray(raw) ? raw : [];
+  } catch { return []; }
+}
+
+function saveLocalWorkouts() {
+  sortWorkoutsDesc();
+  try { localStorage.setItem(WORKOUTS_KEY, JSON.stringify(workouts)); } catch {}
+}
+
+function getFirebaseConfig() {
+  try {
+    const cfg = JSON.parse(localStorage.getItem(FIREBASE_CFG_STORAGE) || "null");
+    if (cfg && cfg.databaseURL && cfg.roomPassphrase) return cfg;
+  } catch {}
+  return null;
+}
+
+function getModelChain() {
+  const saved = localStorage.getItem(GEMINI_MODEL_STORAGE) || "gemini-3.5-flash-lite";
+  return [saved, ...GEMINI_MODEL_FALLBACKS.filter((m) => m !== saved)];
+}
+
+function escapeHtml(s) {
+  return String(s || "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+}
+
+// ---------------- FIREBASE REALTIME DATABASE SYNC ----------------
+function getFirebaseEndpoint(cfg) {
+  const base = cfg.databaseURL.trim().replace(/\/+$/, "");
+  const room = encodeURIComponent(cfg.roomPassphrase.trim());
+  return `${base}/ironpulse_rooms/${room}.json`;
+}
+
+function setCloudBadge(text, stateClass) {
+  const badge = document.getElementById("cloudBadge");
+  badge.textContent = text;
+  badge.classList.remove("live", "err");
+  if (stateClass) badge.classList.add(stateClass);
+}
+
+async function pushToFirebase(showMsg = false) {
+  const cfg = getFirebaseConfig();
+  if (!cfg) { setCloudBadge("Local Mode", ""); return false; }
+  try {
+    const res = await fetch(getFirebaseEndpoint(cfg), {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ updatedAt: Date.now(), projectId: cfg.projectId || "", workouts })
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    setCloudBadge(`Firebase Live (${workouts.length})`, "live");
+    if (showMsg) {
+      const st = document.getElementById("settingsStatus");
+      st.textContent = `Pushed ${workouts.length} entries to Firebase!`;
+      st.className = "status-msg";
+    }
+    return true;
+  } catch (err) {
+    setCloudBadge("Sync Error", "err");
+    if (showMsg) {
+      const st = document.getElementById("settingsStatus");
+      st.textContent = "Push failed: " + err.message;
+      st.className = "status-msg err";
+    }
+    return false;
+  }
+}
+
+async function pullFromFirebase(showMsg = false) {
+  const cfg = getFirebaseConfig();
+  if (!cfg) { setCloudBadge("Local Mode", ""); return; }
+  try {
+    const res = await fetch(getFirebaseEndpoint(cfg));
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    if (data && Array.isArray(data.workouts)) {
+      const map = new Map();
+      workouts.forEach(w => map.set(w.id, w));
+      data.workouts.forEach(w => map.set(w.id, w));
+      workouts = Array.from(map.values());
+      saveLocalWorkouts();
+      if (!workouts.some(w => w.id === selectedId)) selectedId = workouts[0]?.id || null;
+      renderAll();
+      setCloudBadge(`Firebase Live (${workouts.length})`, "live");
+      if (showMsg) {
+        const st = document.getElementById("settingsStatus");
+        st.textContent = `Synced ${workouts.length} entries from Firebase.`;
+        st.className = "status-msg";
+      }
+    } else {
+      if (workouts.length) await pushToFirebase(false);
+      setCloudBadge(`Firebase Live (${workouts.length})`, "live");
+      if (showMsg) {
+        const st = document.getElementById("settingsStatus");
+        st.textContent = "Connected to Firebase room.";
+        st.className = "status-msg";
+      }
+    }
+  } catch (err) {
+    setCloudBadge("Sync Error", "err");
+    if (showMsg) {
+      const st = document.getElementById("settingsStatus");
+      st.textContent = "Firebase connection failed: " + err.message;
+      st.className = "status-msg err";
+    }
+  }
+}
+
+// ---------------- INPUT MODE TABS ----------------
+window.setInputMode = function(mode) {
+  document.getElementById("modeDailyBtn").classList.toggle("active", mode === "daily");
+  document.getElementById("modeBulkPasteBtn").classList.toggle("active", mode === "bulk");
+  document.getElementById("modeExcelBtn").classList.toggle("active", mode === "excel");
+  document.getElementById("dailyInputPane").style.display = mode === "daily" ? "block" : "none";
+  document.getElementById("bulkPastePane").style.display = mode === "bulk" ? "block" : "none";
+  document.getElementById("excelUploadPane").style.display = mode === "excel" ? "block" : "none";
+  closePreview();
+  closeBatchPreview();
+  document.getElementById("aiStatus").textContent = "";
+};
+
+// ---------------- MUSCLE & CARDIO INFERENCE (exercise-based) ----------------
+function inferMusclesFromTextAndSets(text, sets) {
+  const valid = Object.keys(MUSCLE_LABELS);
+  const alias = { "lower back": "lowerback", back: "lats", delts: "shoulders", deltoids: "shoulders", pecs: "chest", core: "abs", legs: "quads", forearms: null };
+  const dp = new Set(), ds = new Set();
+  const names = (sets && sets.length ? sets.map(s => s.exercise || "") : [text || ""]).map(x => x.toLowerCase());
+  const RULES = [
+    [/lat pull|pull.?down|pull.?up|chin.?up/, ["lats"], ["biceps"]],
+    [/\brow\b/, ["lats"], ["traps", "biceps"]],
+    [/rear delt|reverse.*fly|face pull/, ["shoulders"], ["traps"]],
+    [/lateral raise|front raise|shoulder press|overhead press|upright/, ["shoulders"], ["traps"]],
+    [/pec dec|chest fly|machine fly|chest press|bench|push.?up/, ["chest"], ["shoulders", "triceps"]],
+    [/shrug/, ["traps"], []],
+    [/preacher|bicep|hammer curl|\bcurl/, ["biceps"], [], /leg|prone|hamstring/],
+    [/tricep|pushdown|skull|\bdip/, ["triceps"], [], /leg ext/],
+    [/leg ext|squat|leg press|lunge|hack/, ["quads"], ["glutes", "hamstrings"]],
+    [/leg curl|prone|hamstring|romanian|\brdl/, ["hamstrings"], ["glutes"]],
+    [/glute|hip thrust|bridge/, ["glutes"], ["hamstrings"]],
+    [/\babduct/, ["abductors"], ["glutes"]],
+    [/\badduct/, ["adductors"], []],
+    [/calf|calves/, ["calves"], []],
+    [/crunch|plank|\babs?\b|sit.?up|leg raise/, ["abs"], ["obliques"]],
+    [/twist|oblique|woodchop|side bend/, ["obliques"], []],
+    [/back extension|hyperext|deadlift|good morning/, ["lowerback"], ["glutes", "hamstrings"]],
+    [/\b(cycle|cycling|bike|elliptical|treadmill|run|running|walk|walking|jog|stair)\b/, [], ["quads", "hamstrings", "glutes", "calves"]]
+  ];
+  names.forEach(n => RULES.forEach(([re, p, s, ex]) => {
+    if (re.test(n) && !(ex && ex.test(n))) { p.forEach(k => dp.add(k)); s.forEach(k => ds.add(k)); }
+  }));
+  const explicit = [];
+  const m = /primary muscles?\s*:\s*([^\n]+)/i.exec(text || "");
+  if (m) m[1].split(/[,&\/]|\band\b/i).forEach(t => {
+    let k = t.trim().toLowerCase().replace(/\.$/, "");
+    k = alias[k] !== undefined ? alias[k] : k.replace(/\s+/g, "");
+    if (valid.includes(k) && !explicit.includes(k)) explicit.push(k);
+  });
+  const prim = explicit.length ? explicit : [...dp];
+  const sec = [...new Set([...ds, ...(explicit.length ? dp : [])])].filter(k => !prim.includes(k));
+  return { prim, sec, explicit: explicit.length > 0 };
+}
+
+function ensureCardioSet(text, sets, cardioMin) {
+  const hasCardio = cardioMin > 0 || /indoor cycle|cycling|bike|cardio|treadmill|elliptical/i.test(text);
+  const alreadyHasCardio = sets.some(s => /cycle|cycling|bike|cardio|treadmill|elliptical/i.test(s.exercise || ""));
+  if (hasCardio && !alreadyHasCardio) {
+    const m = text.match(/(?:cycle|cycling|bike|cardio|treadmill|elliptical)[^.\n]*?(\d+)\s*min/i);
+    const mins = cardioMin || (m ? parseInt(m[1], 10) : 30);
+    sets.unshift({ exercise: "Indoor Cycle (Cardio)", weight: 0, reps: mins, rest: 0 });
+  }
+  return sets;
+}
+
+// ---------------- GEMINI API HELPER ----------------
+async function callGeminiJson(promptText, preferDeepModel = false) {
+  const apiKey = (localStorage.getItem(GEMINI_KEY_STORAGE) || "").trim();
+  if (!apiKey) throw new Error("Missing Gemini API key — click API & Sync in the top bar.");
+
+  let models = getModelChain();
+  if (preferDeepModel && models.includes("gemini-4-neon")) {
+    models = ["gemini-4-neon", ...models.filter(m => m !== "gemini-4-neon")];
+  }
+
+  let lastErr = null;
+  for (const modelId of models) {
+    try {
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelId)}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: promptText }] }],
+          generationConfig: { responseMimeType: "application/json", temperature: 0.15 }
+        })
+      });
+      if (!res.ok) {
+        const errBody = await res.text();
+        lastErr = new Error(`${modelId} (${res.status}): ${errBody.slice(0, 120)}`);
+        continue;
+      }
+      const data = await res.json();
+      const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+      if (!raw.trim()) { lastErr = new Error(`${modelId}: Empty response`); continue; }
+      return { parsed: JSON.parse(raw), modelUsed: modelId };
+    } catch (e) { lastErr = e; }
+  }
+  throw lastErr || new Error("All Gemini models failed.");
+}
+
+// ---------------- DAILY SINGLE-SESSION PARSER ----------------
+window.loadSamplePrompt = function(kind) {
+  const box = document.getElementById("aiPromptInput");
+  if (kind === "hybrid") {
+    box.value = "Tuesday Morning Hybrid Session: Indoor Cycle + Machine Chest & Shoulder Focus. Warmup Cardio: Indoor Cycle 35 mins (220 cal, avg HR 114, effort 7 Hard). Strength Superset: Machine Fly (Pec Dec) 80x15, 90x15, 95x13, 85x16; Machine Rear Delt (Reverse) Fly 70x15, 75x15, 75x15, 65x17 (144 cal, avg rest 106s, avg HR 117). Total: 59 mins, 364 cal. Weight 223.4 lbs, BP 121/78, Sleep 7.5h, Food intake 1950 cal.";
+  } else if (kind === "vitals") {
+    box.value = "Daily Check-in: Morning weight 222.8 lbs, Blood pressure 119/76, Sleep 7.8 hours, Food intake 1880 cal, 30 min incline treadmill walk (190 cal burned).";
+  } else {
+    box.value = "Comprehensive Blood Lab Report: A1C 5.6%, Fasting Glucose 94 mg/dL, LDL 104 mg/dL, HDL 51 mg/dL, Triglycerides 128 mg/dL, TSH 2.1 mIU/L, Ferritin 95 ng/mL, Vitamin D 38 ng/mL.";
+  }
+};
+
+window.parseWithGemini = async function() {
+  const text = document.getElementById("aiPromptInput").value.trim();
+  const statusEl = document.getElementById("aiStatus");
+  if (!text) { statusEl.textContent = "Enter workout, vitals, or blood lab details first."; statusEl.className = "status-msg err"; return; }
+
+  const datePickerVal = document.getElementById("workoutDateInput").value;
+  const focusOverride = document.getElementById("sessionTypeOverride").value;
+  const btn = document.getElementById("parseBtn");
+  btn.disabled = true;
+  btn.textContent = "Parsing...";
+  statusEl.textContent = "Parsing unified daily entry with Gemini...";
+  statusEl.className = "status-msg";
+
+  const todayStr = formatLocalNow();
+  const systemPrompt = `You are a holistic health, strength, cardio, nutrition, and lab report parser.
+Combine ALL details from the user's message into ONE unified session/log object.
+Today's local date/time is ${todayStr}.
+Selected Date Picker value (if non-empty, use this exact date/time): "${datePickerVal}".
+Category override: "${focusOverride}".
+Valid muscle keys ONLY: ["chest","shoulders","traps","lats","lowerback","biceps","triceps","abs","obliques","quads","hamstrings","glutes","abductors","adductors","calves"].
+If a "Primary Muscles" line is given, use exactly those muscles as prim. Only list muscles actually trained by the exercises. If cycling, bike, elliptical, treadmill, or running is mentioned, include a cardio row in sets (weight: 0, reps: minutes) and list legs only as sec.
+Return ONLY valid JSON:
+{
+  "title": "Concise unified title",
+  "start": "YYYY-MM-DD HH:MM:SS",
+  "dur": 59,
+  "cal": 364,
+  "cardioMin": 35,
+  "weightLbs": null,
+  "bp": "",
+  "sleepHours": null,
+  "intakeCal": null,
+  "labs": {},
+  "prim": ["shoulders", "chest"],
+  "sec": ["traps"],
+  "coachNote": "3-4 sentence holistic analysis covering combined cardio + strength stimulus, HR/recovery, vitals/calories/sleep or lab interpretation.",
+  "sets": [
+    { "exercise": "Indoor Cycle (Cardio)", "weight": 0, "reps": 35, "rest": 0 }
+  ]
+}`;
+
+  try {
+    const { parsed, modelUsed } = await callGeminiJson(systemPrompt + "\n\nUser input:\n" + text, false);
+    let sets = Array.isArray(parsed.sets)
+      ? parsed.sets.map(s => ({
+          exercise: String(s.exercise || "Activity"),
+          weight: Number(s.weight) || 0,
+          reps: Number(s.reps) || 1,
+          rest: Number(s.rest) || 0
+        }))
+      : [];
+    const cardioMin = Number(parsed.cardioMin) || 0;
+    sets = ensureCardioSet(text, sets, cardioMin);
+
+    const inferred = inferMusclesFromTextAndSets(text, sets);
+    const validKeys = new Set(Object.keys(MUSCLE_LABELS));
+    const primRaw = Array.isArray(parsed.prim) ? parsed.prim.filter(k => validKeys.has(k)) : [];
+    const secRaw = Array.isArray(parsed.sec) ? parsed.sec.filter(k => validKeys.has(k)) : [];
+    const mergedPrim = inferred.prim.length ? inferred.prim : primRaw;
+    const mergedSec = (inferred.prim.length ? inferred.sec : secRaw).filter(k => !mergedPrim.includes(k));
+
+    pendingParsed = {
+      id: "w_" + Date.now(),
+      title: focusOverride !== "auto" ? focusOverride : (parsed.title || "Unified Health & Workout Entry"),
+      start: normalizeStartDate(datePickerVal || parsed.start),
+      dur: Number(parsed.dur) || Math.max(0, sets.length * 3),
+      cal: Number(parsed.cal) || 0,
+      cardioMin,
+      weightLbs: parsed.weightLbs != null && parsed.weightLbs !== "" ? Number(parsed.weightLbs) : null,
+      bp: parsed.bp ? String(parsed.bp).trim() : "",
+      sleepHours: parsed.sleepHours != null && parsed.sleepHours !== "" ? Number(parsed.sleepHours) : null,
+      intakeCal: parsed.intakeCal != null && parsed.intakeCal !== "" ? Number(parsed.intakeCal) : null,
+      labs: (parsed.labs && typeof parsed.labs === "object") ? parsed.labs : {},
+      prim: mergedPrim,
+      sec: mergedSec,
+      coachNote: parsed.coachNote || "",
+      sets
+    };
+
+    openPreview(pendingParsed);
+    statusEl.textContent = `Parsed via ${modelUsed}! Review below and click Save Entry to Database.`;
+  } catch (err) {
+    statusEl.textContent = "Gemini parse error: " + err.message;
+    statusEl.className = "status-msg err";
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Parse with Gemini AI";
+  }
+};
+
+window.parseLocallyFallback = function() {
+  const text = document.getElementById("aiPromptInput").value.trim();
+  const statusEl = document.getElementById("aiStatus");
+  if (!text) { statusEl.textContent = "Enter workout or health text first."; statusEl.className = "status-msg err"; return; }
+  const datePickerVal = document.getElementById("workoutDateInput").value;
+  pendingParsed = buildLocalEntryFromLine(text, datePickerVal);
+  openPreview(pendingParsed);
+  statusEl.textContent = "Quick local parse ready — review and save below.";
+  statusEl.className = "status-msg";
+};
+
+function buildLocalEntryFromLine(text, forcedDate = "") {
+  const inlineDateMatch = text.match(/^(\d{4}-\d{1,2}-\d{1,2}|\d{1,2}\/\d{1,2}\/\d{2,4})/);
+  const resolvedDate = normalizeStartDate(forcedDate || (inlineDateMatch ? inlineDateMatch[1] : ""));
+  const durMatch = text.match(/total[^.\n]*?(\d+)\s*min/i) || text.match(/(\d+)\s*min/i);
+  const cardioMatch = text.match(/(?:cycle|cycling|bike|cardio|treadmill|elliptical)[^.\n]*?(\d+)\s*min/i);
+  const calMatch = text.match(/(\d+)\s*(?:active\s*)?cal/i);
+  const intakeMatch = text.match(/(?:intake|food|ate)[^.\n]*?(\d{3,4})\s*cal/i);
+  const weightMatch = text.match(/(?:weight|wt)[^0-9]*(\d{2,3}(?:\.\d+)?)\s*(?:lb|lbs)?/i);
+  const bpMatch = text.match(/\b(\d{2,3}\/\d{2,3})\b/);
+  const sleepMatch = text.match(/sleep[^0-9]*(\d+(?:\.\d+)?)\s*h/i);
+
+  const sets = [];
+  const segments = text.split(/[|\n.;]+/).map(s => s.trim()).filter(Boolean);
+  segments.forEach(seg => {
+    const matches = [...seg.matchAll(/(\d+(?:\.\d+)?)\s*[x×]\s*(\d+)/gi)];
+    if (matches.length) {
+      const firstIdx = seg.search(/\d+(?:\.\d+)?\s*[x×]\s*\d+/i);
+      let exName = seg.slice(0, firstIdx).replace(/[:\-—]+$/, "").trim();
+      exName = exName.replace(/^(\d{4}-\d{1,2}-\d{1,2}|\d{1,2}\/\d{1,2}\/\d{2,4})[^:]*:\s*/i, "").trim();
+      if (!exName) exName = "Strength Exercise";
+      matches.forEach(m => {
+        sets.push({ exercise: exName, weight: parseFloat(m[1]), reps: parseInt(m[2], 10), rest: 60 });
+      });
+    }
+  });
+
+  const cardioMin = cardioMatch ? parseInt(cardioMatch[1], 10) : 0;
+  ensureCardioSet(text, sets, cardioMin);
+  const inferred = inferMusclesFromTextAndSets(text, sets);
+  const vol = Math.round(sets.reduce((acc, s) => acc + (Number(s.weight) || 0) * (Number(s.reps) || 0), 0));
+
+  return {
+    id: "w_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+    title: cardioMin && vol > 0 ? "Hybrid Cardio + Strength Session" : (vol > 0 ? "Strength Session" : (cardioMin ? "Cardio Session" : "Health Check-In")),
+    start: resolvedDate,
+    dur: durMatch ? parseInt(durMatch[1], 10) : Math.max(0, sets.length * 3),
+    cal: calMatch ? parseInt(calMatch[1], 10) : 0,
+    cardioMin,
+    weightLbs: weightMatch ? parseFloat(weightMatch[1]) : null,
+    bp: bpMatch ? bpMatch[1] : "",
+    sleepHours: sleepMatch ? parseFloat(sleepMatch[1]) : null,
+    intakeCal: intakeMatch ? parseInt(intakeMatch[1], 10) : null,
+    labs: {},
+    prim: inferred.prim,
+    sec: inferred.sec,
+    coachNote: "",
+    vol,
+    sets
+  };
+}
+
+// ---------------- MULTI-DATE BULK PASTE & EXCEL/CSV IMPORTER ----------------
+window.loadSampleMultiDate = function() {
+  document.getElementById("bulkPasteInput").value =
+`2026-11-18 | Upper Push: Machine Chest Press 110x12, 120x10, 120x10; Shoulder Press 70x12, 75x10 | 32 mins | 190 cal | Weight 224.2 lbs | BP 122/79
+2026-11-21 | Leg & Cycle Focus: Indoor Cycle 30 mins (205 cal) + Leg Extension 130x15, 145x12, 145x12 + Prone Leg Curl 95x12, 100x12 | 55 mins | 380 cal
+2026-11-25 | Pull & Core: Lat Pulldown 115x12, 125x10, 125x10 + Seated Row 110x12, 120x12 | 35 mins | 210 cal | Sleep 7.4h | Intake 1920 cal`;
+};
+
+window.parseMultiDateLocally = function() {
+  const raw = document.getElementById("bulkPasteInput").value.trim();
+  const statusEl = document.getElementById("aiStatus");
+  if (!raw) { statusEl.textContent = "Paste one or more dated lines first."; statusEl.className = "status-msg err"; return; }
+  const lines = raw.split(/\n+/).map(l => l.trim()).filter(Boolean);
+  const parsedList = lines.map(line => ({ ...buildLocalEntryFromLine(line), _selected: true }));
+  openBatchPreview(parsedList, `Parsed ${parsedList.length} Dated Sessions`);
+};
+
+window.parseMultiDateWithGemini = async function() {
+  const raw = document.getElementById("bulkPasteInput").value.trim();
+  const statusEl = document.getElementById("aiStatus");
+  if (!raw) { statusEl.textContent = "Paste multi-date workout or health lines first."; statusEl.className = "status-msg err"; return; }
+
+  const btn = document.getElementById("bulkAiBtn");
+  btn.disabled = true;
+  btn.textContent = "Parsing Dates...";
+  statusEl.textContent = "Splitting and parsing multiple historical dates with Gemini...";
+  statusEl.className = "status-msg";
+
+  const prompt = `Parse these multi-date workout/health lines into a JSON array of separate session objects (one object per date).
+Valid muscle keys: ["chest","shoulders","traps","lats","lowerback","biceps","triceps","abs","obliques","quads","hamstrings","glutes","abductors","adductors","calves"].
+Return ONLY valid JSON:
+{
+  "sessions": [
+    {
+      "title": "Session Title",
+      "start": "YYYY-MM-DD 09:00:00",
+      "dur": 45,
+      "cal": 250,
+      "cardioMin": 20,
+      "weightLbs": null,
+      "bp": "",
+      "sleepHours": null,
+      "intakeCal": null,
+      "prim": ["quads", "glutes"],
+      "sec": ["hamstrings", "calves"],
+      "sets": [{ "exercise": "Leg Extension", "weight": 130, "reps": 15, "rest": 60 }]
+    }
+  ]
+}
+
+Input lines:
+${raw}`;
+
+  try {
+    const { parsed, modelUsed } = await callGeminiJson(prompt, false);
+    const list = (parsed.sessions || []).map((s, idx) => {
+      const sets = Array.isArray(s.sets) ? s.sets : [];
+      ensureCardioSet(s.title || "", sets, Number(s.cardioMin) || 0);
+      const inferred = inferMusclesFromTextAndSets(s.title || "", sets);
+      const vol = Math.round(sets.reduce((acc, x) => acc + (Number(x.weight) || 0) * (Number(x.reps) || 0), 0));
+      return {
+        id: "w_" + Date.now() + "_" + idx,
+        title: s.title || "Historical Session",
+        start: normalizeStartDate(s.start),
+        dur: Number(s.dur) || 0,
+        cal: Number(s.cal) || 0,
+        cardioMin: Number(s.cardioMin) || 0,
+        weightLbs: s.weightLbs ?? null,
+        bp: s.bp || "",
+        sleepHours: s.sleepHours ?? null,
+        intakeCal: s.intakeCal ?? null,
+        labs: {},
+        prim: inferred.prim.length ? inferred.prim : (s.prim || []),
+        sec: inferred.prim.length ? inferred.sec : (s.sec || []),
+        coachNote: "",
+        vol,
+        sets,
+        _selected: true
+      };
+    });
+    openBatchPreview(list, `Gemini (${modelUsed}) Parsed ${list.length} Dated Sessions`);
+    statusEl.textContent = "Review the sessions below and click Import Selected Sessions & Sync.";
+  } catch (err) {
+    statusEl.textContent = "Bulk AI parse error: " + err.message;
+    statusEl.className = "status-msg err";
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Parse All Dates with Gemini AI";
+  }
+};
+
+window.downloadExcelTemplate = function() {
+  if (typeof XLSX === "undefined") return;
+  const sampleRows = [
+    { Date: "2026-12-08", Title: "Hybrid Cycle + Machine Chest & Shoulder", Exercise: "Indoor Cycle (Cardio)", Weight: 0, Reps: 35, Rest: 0, Duration: 59, Calories: 364, CardioMin: 35, WeightLbs: 223.4, BP: "121/78", Sleep: 7.5, IntakeCal: 1950, Notes: "35 min indoor cycle + chest/rear delt supersets" },
+    { Date: "2026-12-08", Title: "Hybrid Cycle + Machine Chest & Shoulder", Exercise: "Machine Fly (Pec Dec)", Weight: 90, Reps: 15, Rest: 106, Duration: 59, Calories: 364, CardioMin: 35, WeightLbs: 223.4, BP: "121/78", Sleep: 7.5, IntakeCal: 1950, Notes: "" }
+  ];
+  const ws = XLSX.utils.json_to_sheet(sampleRows);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, "IronPulse_Clean_Import");
+  XLSX.writeFile(wb, "IronPulse_Clean_Template.xlsx");
+};
+
+window.handleExcelUpload = function(ev) {
+  const file = ev.target.files?.[0];
+  const statusEl = document.getElementById("aiStatus");
+  if (!file) return;
+
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const wb = XLSX.read(e.target.result, { type: "array" });
+      const sheet = wb.Sheets[wb.SheetNames[0]];
+      const rows = XLSX.utils.sheet_to_json(sheet, { defval: "" });
+      if (!rows.length) { statusEl.textContent = "Spreadsheet is empty."; statusEl.className = "status-msg err"; return; }
+
+      const byDate = new Map();
+      rows.forEach(rawRow => {
+        const norm = {};
+        Object.entries(rawRow).forEach(([k, v]) => { norm[k.toLowerCase().replace(/[^a-z0-9]/g, "")] = v; });
+
+        const rawDate = norm.date || norm.workoutdate || norm.day || norm.start;
+        if (!rawDate) return;
+        const startFull = normalizeStartDate(rawDate);
+        const dayKey = startFull.slice(0, 10);
+
+        if (!byDate.has(dayKey)) {
+          byDate.set(dayKey, {
+            id: "xl_" + dayKey.replace(/-/g, "") + "_" + Math.random().toString(36).slice(2, 6),
+            title: String(norm.title || norm.workout || norm.session || `Workout (${dayKey})`).trim(),
+            start: startFull,
+            dur: Number(norm.duration || norm.dur || norm.minutes) || 0,
+            cal: Number(norm.calories || norm.cal || norm.activecalories) || 0,
+            cardioMin: Number(norm.cardiomin || norm.cardiominutes || norm.cardio) || 0,
+            weightLbs: norm.weightlbs || norm.bodyweight ? Number(norm.weightlbs || norm.bodyweight) : null,
+            bp: String(norm.bp || norm.bloodpressure || "").trim(),
+            sleepHours: norm.sleep || norm.sleephours ? Number(norm.sleep || norm.sleephours) : null,
+            intakeCal: norm.intakecal || norm.foodcalories || norm.intake ? Number(norm.intakecal || norm.foodcalories || norm.intake) : null,
+            coachNote: String(norm.notes || norm.note || "").trim(),
+            labs: {},
+            sets: []
+          });
+        }
+
+        const entry = byDate.get(dayKey);
+        const exName = String(norm.exercise || norm.activity || norm.movement || "").trim();
+        const w = Number(norm.weight || norm.load || 0) || 0;
+        const r = Number(norm.reps || norm.repetitions || norm.min || 0) || 0;
+        const rest = Number(norm.rest || norm.restsec || 0) || 0;
+        if (exName && (w > 0 || r > 0)) entry.sets.push({ exercise: exName, weight: w, reps: r, rest });
+        if (!entry.dur && (norm.duration || norm.dur)) entry.dur = Number(norm.duration || norm.dur) || 0;
+        if (!entry.cal && (norm.calories || norm.cal)) entry.cal = Number(norm.calories || norm.cal) || 0;
+        if (!entry.cardioMin && (norm.cardiomin || norm.cardio)) entry.cardioMin = Number(norm.cardiomin || norm.cardio) || 0;
+      });
+
+      const grouped = Array.from(byDate.values()).map(g => {
+        ensureCardioSet(g.title, g.sets, g.cardioMin);
+        const inferred = inferMusclesFromTextAndSets(g.title, g.sets);
+        const vol = Math.round(g.sets.reduce((acc, s) => acc + (Number(s.weight) || 0) * (Number(s.reps) || 0), 0));
+        return { ...g, prim: inferred.prim, sec: inferred.sec, vol, _selected: true };
+      });
+
+      if (!grouped.length) { statusEl.textContent = "Could not find a Date column in the uploaded sheet."; statusEl.className = "status-msg err"; return; }
+
+      openBatchPreview(grouped, `Loaded ${grouped.length} Cleaned Sessions from "${file.name}"`);
+      statusEl.textContent = `Ready to import ${grouped.length} sessions.`;
+      statusEl.className = "status-msg";
+    } catch (err) {
+      statusEl.textContent = "Excel read error: " + err.message;
+      statusEl.className = "status-msg err";
+    } finally { ev.target.value = ""; }
+  };
+  reader.readAsArrayBuffer(file);
+};
+
+function openBatchPreview(list, heading) {
+  pendingBatch = list;
+  document.getElementById("batchPreviewHeading").textContent = heading;
+  document.getElementById("batchPreviewBox").style.display = "block";
+  document.getElementById("batchPreviewBody").innerHTML = pendingBatch.map((item, idx) => `
+    <tr>
+      <td><input type="checkbox" ${item._selected ? "checked" : ""} onchange="pendingBatch[${idx}]._selected = this.checked" /></td>
+      <td><input type="text" value="${escapeHtml(item.start.slice(0, 10))}" onchange="pendingBatch[${idx}].start = normalizeStartDate(this.value)" /></td>
+      <td><input type="text" value="${escapeHtml(item.title)}" onchange="pendingBatch[${idx}].title = this.value" /></td>
+      <td style="font-size:11px;color:var(--muted);">${item.sets.length} sets${item.cardioMin ? " • " + item.cardioMin + "m cardio" : ""}${item.weightLbs ? " • " + item.weightLbs + "lb" : ""}</td>
+      <td style="font-weight:700;color:var(--accent);">${Number(item.vol || 0).toLocaleString()} lb</td>
+    </tr>
+  `).join("");
+}
+
+window.closeBatchPreview = function() {
+  document.getElementById("batchPreviewBox").style.display = "none";
+  pendingBatch = [];
+};
+
+window.confirmSaveBatch = async function() {
+  const chosen = pendingBatch.filter(x => x._selected);
+  if (!chosen.length) return;
+  let added = 0;
+  chosen.forEach(item => {
+    const clean = { ...item };
+    delete clean._selected;
+    const day = clean.start.slice(0, 10);
+    const isDup = workouts.some(w => w.start.slice(0, 10) === day && w.title === clean.title && Number(w.vol) === Number(clean.vol));
+    if (!isDup) { workouts.push(clean); added++; }
+  });
+  saveLocalWorkouts();
+  selectedId = workouts[0]?.id || null;
+  closeBatchPreview();
+  renderAll();
+  const synced = await pushToFirebase(false);
+  const statusEl = document.getElementById("aiStatus");
+  statusEl.textContent = `Imported ${added} new session(s)${chosen.length - added > 0 ? ` (${chosen.length - added} duplicate skipped)` : ""}${synced ? " & synced to Firebase!" : "."}`;
+  statusEl.className = "status-msg";
+};
+
+// ---------------- SINGLE ENTRY PREVIEW ----------------
+function openPreview(item) {
+  document.getElementById("previewBox").style.display = "block";
+  document.getElementById("prevTitle").value = item.title || "";
+  document.getElementById("prevStart").value = item.start || "";
+  document.getElementById("prevDur").value = item.dur || 0;
+  document.getElementById("prevCal").value = item.cal || 0;
+  document.getElementById("prevCardioMin").value = item.cardioMin || 0;
+  document.getElementById("prevPrim").value = (item.prim || []).join(", ");
+  document.getElementById("prevWeight").value = item.weightLbs ?? "";
+  document.getElementById("prevBp").value = item.bp || "";
+  document.getElementById("prevSleep").value = item.sleepHours ?? "";
+  document.getElementById("prevIntake").value = item.intakeCal ?? "";
+  document.getElementById("prevLabs").value = item.labs && Object.keys(item.labs).length ? JSON.stringify(item.labs) : "{}";
+  renderPreviewRows();
+}
+
+function renderPreviewRows() {
+  const tbody = document.getElementById("prevSetsBody");
+  tbody.innerHTML = pendingParsed.sets.map((s, idx) => `
+    <tr>
+      <td><input type="text" value="${escapeHtml(s.exercise)}" onchange="updatePrevSet(${idx}, 'exercise', this.value)" /></td>
+      <td><input type="number" step="0.5" value="${s.weight}" onchange="updatePrevSet(${idx}, 'weight', Number(this.value))" /></td>
+      <td><input type="number" value="${s.reps}" onchange="updatePrevSet(${idx}, 'reps', Number(this.value))" /></td>
+      <td><input type="number" value="${s.rest}" onchange="updatePrevSet(${idx}, 'rest', Number(this.value))" /></td>
+      <td><button class="btn danger" style="padding:4px 7px;" onclick="removePrevSet(${idx})">×</button></td>
+    </tr>
+  `).join("");
+}
+
+window.updatePrevSet = (idx, key, val) => { if (pendingParsed?.sets[idx]) pendingParsed.sets[idx][key] = val; };
+window.removePrevSet = idx => { if (pendingParsed?.sets) { pendingParsed.sets.splice(idx, 1); renderPreviewRows(); } };
+window.addPreviewSetRow = () => {
+  if (pendingParsed?.sets) {
+    const last = pendingParsed.sets[pendingParsed.sets.length - 1] || { exercise: "Exercise", weight: 50, reps: 12, rest: 60 };
+    pendingParsed.sets.push({ ...last });
+    renderPreviewRows();
+  }
+};
+window.closePreview = () => { document.getElementById("previewBox").style.display = "none"; pendingParsed = null; };
+
+window.confirmSavePreview = async function() {
+  if (!pendingParsed) return;
+  const validKeys = new Set(Object.keys(MUSCLE_LABELS));
+  const prim = document.getElementById("prevPrim").value.split(",").map(s => s.trim().toLowerCase()).filter(k => validKeys.has(k));
+
+  let parsedLabs = {};
+  try {
+    const rawL = document.getElementById("prevLabs").value.trim();
+    if (rawL) parsedLabs = JSON.parse(rawL);
+  } catch {}
+
+  const vol = Math.round(pendingParsed.sets.reduce((acc, s) => acc + (Number(s.weight) || 0) * (Number(s.reps) || 0), 0));
+  const wVal = document.getElementById("prevWeight").value.trim();
+  const sVal = document.getElementById("prevSleep").value.trim();
+  const iVal = document.getElementById("prevIntake").value.trim();
+
+  const finalObj = {
+    ...pendingParsed,
+    title: document.getElementById("prevTitle").value.trim() || "Unified Health & Workout Entry",
+    start: normalizeStartDate(document.getElementById("prevStart").value),
+    dur: Number(document.getElementById("prevDur").value) || 0,
+    cal: Number(document.getElementById("prevCal").value) || 0,
+    cardioMin: Number(document.getElementById("prevCardioMin").value) || 0,
+    weightLbs: wVal !== "" ? Number(wVal) : null,
+    bp: document.getElementById("prevBp").value.trim(),
+    sleepHours: sVal !== "" ? Number(sVal) : null,
+    intakeCal: iVal !== "" ? Number(iVal) : null,
+    labs: parsedLabs,
+    prim,
+    vol
+  };
+
+  workouts.unshift(finalObj);
+  saveLocalWorkouts();
+  selectedId = finalObj.id;
+  closePreview();
+  document.getElementById("aiPromptInput").value = "";
+  renderAll();
+
+  const synced = await pushToFirebase(false);
+  const statusEl = document.getElementById("aiStatus");
+  statusEl.textContent = synced
+    ? `Saved "${finalObj.title}" (${finalObj.start.slice(0, 10)}) and synced to Firebase!`
+    : `Saved "${finalObj.title}" (${finalObj.start.slice(0, 10)}) locally.`;
+  statusEl.className = "status-msg";
+};
+
+// ---------------- SESSION RENDERING & MUSCLE MAP ----------------
+function getFilteredWorkouts() {
+  if (!muscleFilter) return workouts;
+  return workouts.filter(w => (w.prim || []).includes(muscleFilter) || (w.sec || []).includes(muscleFilter));
+}
+
+function buildCoachAnalysis(w) {
+  if (w.coachNote && w.coachNote.trim()) return w.coachNote.trim();
+  const parts = [];
+  const primNames = (w.prim || []).map(k => MUSCLE_LABELS[k] || k);
+  if (w.vol > 0 && w.cardioMin > 0) {
+    parts.push(`Hybrid conditioning + resistance session: ${w.cardioMin} min of cardio paired with ${Number(w.vol).toLocaleString()} lb of strength volume across ${w.dur} total min (${w.cal} active cal), engaging ${primNames.join(", ")}.`);
+  } else if (w.vol > 0) {
+    parts.push(`Strength session: ${Number(w.vol).toLocaleString()} lb lifted across ${(w.sets || []).length} sets in ${w.dur} min (${w.cal} cal), emphasizing ${primNames.join(", ")}.`);
+  } else if (w.cardioMin > 0 || w.dur > 0) {
+    parts.push(`Conditioning session: ${w.cardioMin || w.dur} min burning ${w.cal} active cal, engaging ${primNames.join(", ") || "lower body & cardiovascular system"}.`);
+  }
+  const vitals = [];
+  if (w.weightLbs) vitals.push(`Weight ${w.weightLbs} lbs`);
+  if (w.bp) vitals.push(`BP ${w.bp}`);
+  if (w.sleepHours) vitals.push(`Sleep ${w.sleepHours}h`);
+  if (w.intakeCal) vitals.push(`Food intake ${w.intakeCal} cal`);
+  if (vitals.length) parts.push(`Logged vitals & recovery context: ${vitals.join(" • ")}.`);
+  if (w.labs && Object.keys(w.labs).length) {
+    parts.push(`Blood lab panel recorded (${Object.entries(w.labs).map(([k, v]) => `${k}: ${v}`).join(", ")}). Check Trends tab for report-to-report gap analysis.`);
+  }
+  return parts.join(" ") || "Session logged. Add custom coaching notes anytime.";
+}
+
+function renderAll() {
+  sortWorkoutsDesc();
+  document.getElementById("datasetSub").textContent = `${workouts.length} entr${workouts.length === 1 ? "y" : "ies"} logged`;
+
+  const list = getFilteredWorkouts();
+  if (!list.some(w => w.id === selectedId)) selectedId = list[0]?.id || workouts[0]?.id || null;
+  const current = workouts.find(w => w.id === selectedId) || null;
+
+  const clearBtn = document.getElementById("clearFilterBtn");
+  if (muscleFilter) {
+    clearBtn.style.display = "inline-flex";
+    clearBtn.textContent = `Filter: ${MUSCLE_LABELS[muscleFilter] || muscleFilter} ×`;
+  } else {
+    clearBtn.style.display = "none";
+  }
+
+  document.getElementById("sessionStrip").innerHTML = list.map(w => {
+    const badge = (w.labs && Object.keys(w.labs).length) ? "LAB" : (w.cardioMin > 0 && w.vol > 0 ? "HYBRID" : (w.weightLbs || w.bp ? "VITALS" : ""));
+    const meta = w.vol > 0
+      ? `${Number(w.vol).toLocaleString()} lb${w.cardioMin ? " + " + w.cardioMin + "m" : ""}`
+      : (w.cardioMin ? `${w.cardioMin}m cardio` : (w.weightLbs ? `${w.weightLbs} lbs` : `${w.dur || 0}m`));
+    return `
+      <button class="session-chip ${current && w.id === current.id ? "active" : ""}" onclick="selectSession('${w.id}')">
+        <div class="chip-date"><span>${w.start.slice(0, 10)}</span><span class="chip-tag">${badge}</span></div>
+        <div class="chip-name">${escapeHtml(w.title)}</div>
+        <div class="chip-meta">${meta}</div>
+      </button>
+    `;
+  }).join("");
+
+  if (!current) {
+    document.getElementById("workoutTitle").textContent = "No Entries Logged Yet";
+    document.getElementById("workoutDate").textContent = "Use the Daily Logger, Multi-Date Paste, or Excel Uploader above";
+    document.getElementById("deleteSessionBtn").style.display = "none";
+    document.getElementById("kpiRow").innerHTML = `
+      <div class="kpi"><div class="kpi-val">0</div><div class="kpi-lbl">Lifted TVL (lbs)</div></div>
+      <div class="kpi"><div class="kpi-val">0m</div><div class="kpi-lbl">Total Duration</div></div>
+      <div class="kpi"><div class="kpi-val">0</div><div class="kpi-lbl">Active Calories</div></div>
+      <div class="kpi"><div class="kpi-val">0m</div><div class="kpi-lbl">Cardio Time</div></div>
+    `;
+    document.getElementById("vitalsStrip").innerHTML = "";
+    document.getElementById("setList").innerHTML = `<div class="set-row"><div class="set-ex" style="color:var(--muted)">Ready for your first workout, Excel import, or vitals entry.</div></div>`;
+    document.getElementById("coachAnalysisText").textContent = "Log or import a session above to populate your combined workout analysis, muscle map, and multi-metric graphs.";
+    renderMuscleMap({ prim: [], sec: [] });
+    populateExerciseDropdown();
+    renderAllCharts();
+    return;
+  }
+
+  document.getElementById("workoutTitle").textContent = current.title;
+  document.getElementById("workoutDate").textContent = `${current.start} • ${(current.sets || []).length} logged blocks/sets`;
+  document.getElementById("deleteSessionBtn").style.display = "inline-flex";
+
+  document.getElementById("kpiRow").innerHTML = `
+    <div class="kpi"><div class="kpi-val">${Number(current.vol || 0).toLocaleString()}</div><div class="kpi-lbl">Strength TVL (lbs)</div></div>
+    <div class="kpi"><div class="kpi-val">${current.dur || 0}m</div><div class="kpi-lbl">Total Duration</div></div>
+    <div class="kpi"><div class="kpi-val">${current.cal || 0}</div><div class="kpi-lbl">Active Calories</div></div>
+    <div class="kpi"><div class="kpi-val">${current.cardioMin || 0}m</div><div class="kpi-lbl">Cardio Minutes</div></div>
+  `;
+
+  const pills = [];
+  if (current.weightLbs) pills.push(`<span class="vital-pill">Weight: ${current.weightLbs} lbs</span>`);
+  if (current.bp) pills.push(`<span class="vital-pill">BP: ${escapeHtml(current.bp)}</span>`);
+  if (current.sleepHours) pills.push(`<span class="vital-pill">Sleep: ${current.sleepHours} hrs</span>`);
+  if (current.intakeCal) pills.push(`<span class="vital-pill">Intake: ${current.intakeCal} cal</span>`);
+  if (current.labs && Object.keys(current.labs).length) {
+    Object.entries(current.labs).forEach(([k, v]) => {
+      pills.push(`<span class="vital-pill lab">${escapeHtml(k)}: ${escapeHtml(v)}</span>`);
+    });
+  }
+  document.getElementById("vitalsStrip").innerHTML = pills.join("");
+
+  document.getElementById("setList").innerHTML = (current.sets || []).length
+    ? current.sets.map((s, idx) => `
+        <div class="set-row">
+          <div class="set-ex">${idx + 1}. ${escapeHtml(s.exercise)}</div>
+          <div class="set-spec">${s.weight ? s.weight + " lb × " + s.reps + " reps" : s.reps + " min"}${s.rest ? " • " + s.rest + "s rest" : ""}</div>
+        </div>
+      `).join("")
+    : `<div class="set-row"><div class="set-ex" style="color:var(--muted)">Vitals / Lab report entry (no individual exercise sets)</div></div>`;
+
+  document.getElementById("coachAnalysisText").textContent = buildCoachAnalysis(current);
+  document.getElementById("coachNoteInput").value = current.coachNote || "";
+
+  renderMuscleMap(current);
+  populateExerciseDropdown();
+  renderAllCharts();
+}
+
+// ---------------- RECOVERY LOGIC (per-muscle times, ready-at) ----------------
+const RECOVERY_BASE_HOURS = {
+  chest: 72, lats: 72, quads: 72, hamstrings: 72, glutes: 72, lowerback: 72,
+  shoulders: 48, traps: 48, biceps: 48, triceps: 48, abductors: 48, adductors: 48,
+  abs: 36, obliques: 36, calves: 36
+};
+
+function getMuscleRecoveryStatus() {
+  const now = Date.now();
+  const scale = recoveryWindowHours / 72;
+  const gov = {};
+  workouts.forEach(w => {
+    const t = new Date((w.start || "").replace(" ", "T")).getTime();
+    if (Number.isNaN(t)) return;
+    const hit = (m, factor) => {
+      if (!RECOVERY_BASE_HOURS[m]) return;
+      const readyAt = t + RECOVERY_BASE_HOURS[m] * scale * factor * 3600000;
+      if (!gov[m] || readyAt > gov[m].readyAt) gov[m] = { t, readyAt };
+    };
+    (w.prim || []).forEach(m => hit(m, 1));
+    (w.sec || []).forEach(m => hit(m, 0.6));
+  });
+  const status = {};
+  Object.keys(MUSCLE_LABELS).forEach(m => {
+    const g = gov[m];
+    if (!g) { status[m] = { state: "ready", pct: 1, hoursLeft: 0, readyAt: null, untrained: true }; return; }
+    const pct = Math.min(1, Math.max(0, (now - g.t) / (g.readyAt - g.t)));
+    status[m] = { state: pct >= 1 ? "ready" : (pct < 0.5 ? "worked" : "recovering"), pct, hoursLeft: Math.max(0, (g.readyAt - now) / 3600000), readyAt: g.readyAt };
+  });
+  return status;
+}
+
+function fmtReady(st) {
+  if (st.state === "ready") return "Ready ✓";
+  const h = Math.ceil(st.hoursLeft);
+  if (h <= 1) return "< 1h";
+  const when = new Date(st.readyAt).toLocaleString(undefined, { weekday: "short", hour: "numeric" });
+  return h < 24 ? `${h}h • ${when}` : when;
+}
+const recoveryColor = pct => `hsl(${Math.round(pct * 125)}, 80%, ${46 + pct * 4}%)`;
+
+function renderMuscleMap(current) {
+  document.querySelectorAll(".muscle-part").forEach(el => {
+    el.classList.remove("is-worked", "is-recovering", "is-ready", "is-primary", "is-secondary", "heat-1", "heat-2", "heat-3", "heat-4", "pulse");
+    el.style.fill = ""; el.style.opacity = ""; el.style.filter = "";
+  });
+  const primSet = new Set(current.prim || []);
+  const secSet = new Set(current.sec || []);
+  const rec = getMuscleRecoveryStatus();
+  const winLabel = recoveryWindowHours === 168 ? "7d" : `${recoveryWindowHours}h`;
+  document.getElementById("recoveryWindowSub").textContent = `${winLabel} recovery window • Tap any muscle to filter`;
+  const board = document.getElementById("recoveryBoard");
+  const boardHead = document.getElementById("rbHead");
+  board.innerHTML = ""; boardHead.style.display = "none";
+
+  if (mapMode === "recovery") {
+    document.getElementById("mapHeading").textContent = "Muscle Recovery Map";
+    const busy = Object.values(rec).filter(v => v.state !== "ready").length;
+    document.getElementById("mapLegend").innerHTML = `
+      <span class="hud-pill">Just trained <span class="legend-gradient"></span> Recovered</span>
+      <span class="hud-pill">${busy} recovering • ${Object.keys(MUSCLE_LABELS).length - busy} ready</span>`;
+    Object.entries(MUSCLE_SVG_IDS).forEach(([key, ids]) => {
+      const st = rec[key];
+      ids.forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (!st.untrained) {
+          el.style.fill = recoveryColor(st.pct);
+          el.style.opacity = st.state === "ready" ? 0.32 : 0.66;
+        }
+        if (st.pct < 0.35) el.classList.add("pulse");
+        el.innerHTML = `<title>${MUSCLE_LABELS[key]}: ${st.untrained ? "No training logged" : (st.state === "ready" ? "Ready to train" : Math.round(st.pct * 100) + "% recovered • ready " + fmtReady(st))}</title>`;
+      });
+    });
+    boardHead.style.display = "flex";
+    board.innerHTML = Object.keys(MUSCLE_LABELS)
+      .sort((a, b) => rec[b].hoursLeft - rec[a].hoursLeft)
+      .map(k => {
+        const st = rec[k], col = recoveryColor(st.pct);
+        return `<div class="rb-row" onclick="toggleMuscleFilter('${k}')">
+          <span class="rb-name">${MUSCLE_LABELS[k]}</span>
+          <div class="rb-bar"><div class="rb-fill" style="width:${Math.round(st.pct * 100)}%;background:${col}"></div></div>
+          <span class="rb-when" style="color:${col}">${st.untrained ? "Fresh ✓" : fmtReady(st)}</span>
+        </div>`;
+      }).join("");
+  } else if (mapMode === "session") {
+    document.getElementById("mapHeading").textContent = "Selected Session Muscle Map";
+    document.getElementById("mapLegend").innerHTML = `
+      <span class="hud-pill"><span class="hud-swatch" style="background:#ef4444"></span>Primary (${primSet.size})</span>
+      <span class="hud-pill"><span class="hud-swatch" style="background:#f59e0b"></span>Secondary (${secSet.size})</span>`;
+    Object.entries(MUSCLE_SVG_IDS).forEach(([key, ids]) => {
+      const cls = primSet.has(key) ? "is-primary" : (secSet.has(key) ? "is-secondary" : "");
+      if (cls) ids.forEach(id => document.getElementById(id)?.classList.add(cls));
+    });
+  } else {
+    document.getElementById("mapHeading").textContent = "All-Time Muscle Heatmap";
+    const counts = {};
+    workouts.forEach(w => [...(w.prim || []), ...(w.sec || [])].forEach(m => counts[m] = (counts[m] || 0) + 1));
+    const maxC = Math.max(1, ...Object.values(counts));
+    document.getElementById("mapLegend").innerHTML = `
+      <span class="hud-pill"><span class="hud-swatch" style="background:#2563eb"></span>Low</span>
+      <span class="hud-pill"><span class="hud-swatch" style="background:#0ea5e9"></span>Moderate</span>
+      <span class="hud-pill"><span class="hud-swatch" style="background:#f59e0b"></span>High</span>
+      <span class="hud-pill"><span class="hud-swatch" style="background:#ef4444"></span>Peak (${maxC}x)</span>`;
+    Object.entries(MUSCLE_SVG_IDS).forEach(([key, ids]) => {
+      const r = (counts[key] || 0) / maxC;
+      const cls = r >= 0.75 ? "heat-4" : r >= 0.5 ? "heat-3" : r >= 0.25 ? "heat-2" : (r > 0 ? "heat-1" : "");
+      if (cls) ids.forEach(id => document.getElementById(id)?.classList.add(cls));
+    });
+  }
+  document.getElementById("musclePills").innerHTML = Object.keys(MUSCLE_LABELS).map(k => {
+    const st = rec[k];
+    const ind = mapMode === "recovery"
+      ? `<span style="color:${recoveryColor(st.pct)};font-weight:700">${st.untrained || st.state === "ready" ? "✓" : Math.round(st.pct * 100) + "%"}</span>`
+      : (primSet.has(k) ? " • P" : (secSet.has(k) ? " • S" : ""));
+    return `<button class="m-pill ${muscleFilter === k ? "active-filter" : ""}" onclick="toggleMuscleFilter('${k}')">${MUSCLE_LABELS[k]} ${ind}</button>`;
+  }).join("");
+}
+
+window.setMapSide = (s, btn) => {
+  const v = { both: "0 0 1400 1050", front: "60 70 600 940", back: "740 70 600 940" }[s];
+  document.getElementById("bpSvg").setAttribute("viewBox", v);
+  btn.parentElement.querySelectorAll(".seg-btn").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+};
+
+window.redetectAllMuscles = async () => {
+  workouts.forEach(w => {
+    const inf = inferMusclesFromTextAndSets("", w.sets || []);
+    if (inf.prim.length || inf.sec.length) { w.prim = inf.prim; w.sec = inf.sec; }
+  });
+  saveLocalWorkouts(); renderAll(); await pushToFirebase(false);
+};
+
+// ---------------- MULTI-GRAPH ANALYTICS & LAB CORRELATION ----------------
+function getRangeWorkouts() {
+  if (rangeFilter === "all") return [...workouts].reverse();
+  const days = Number(rangeFilter);
+  const cutoff = Date.now() - days * 86400000;
+  return workouts.filter(w => new Date(w.start.replace(" ", "T")).getTime() >= cutoff).reverse();
+}
+
+function populateExerciseDropdown() {
+  const sel = document.getElementById("exerciseSelect");
+  const prevVal = sel.value;
+  const counts = {};
+  workouts.forEach(w => (w.sets || []).forEach(s => {
+    if (s.exercise && Number(s.weight) > 0) counts[s.exercise] = (counts[s.exercise] || 0) + 1;
+  }));
+  const sortedEx = Object.keys(counts).sort((a, b) => counts[b] - counts[a]);
+  if (!sortedEx.length) { sel.innerHTML = `<option value="">No weighted exercises yet</option>`; return; }
+  sel.innerHTML = sortedEx.map(ex => `<option value="${escapeHtml(ex)}">${escapeHtml(ex)} (${counts[ex]} sets)</option>`).join("");
+  if (sortedEx.includes(prevVal)) sel.value = prevVal;
+}
+
+function destroyChart(key) { if (charts[key]) { charts[key].destroy(); delete charts[key]; } }
+
+function renderAllCharts() {
+  const chrono = getRangeWorkouts();
+  const totalVol = chrono.reduce((a, w) => a + (Number(w.vol) || 0), 0);
+  const totalCardio = chrono.reduce((a, w) => a + (Number(w.cardioMin) || 0), 0);
+  const totalCal = chrono.reduce((a, w) => a + (Number(w.cal) || 0), 0);
+  const latestWeightEntry = [...chrono].reverse().find(w => w.weightLbs);
+  const latestBpEntry = [...chrono].reverse().find(w => w.bp);
+
+  document.getElementById("trendSummaryGrid").innerHTML = `
+    <div class="kpi"><div class="kpi-val">${totalVol.toLocaleString()}</div><div class="kpi-lbl">Lifted Volume (lbs)</div></div>
+    <div class="kpi"><div class="kpi-val">${totalCardio}m</div><div class="kpi-lbl">Total Cardio Time</div></div>
+    <div class="kpi"><div class="kpi-val">${totalCal.toLocaleString()}</div><div class="kpi-lbl">Active Calories Burned</div></div>
+    <div class="kpi"><div class="kpi-val">${latestWeightEntry ? latestWeightEntry.weightLbs + " lb" : (latestBpEntry ? latestBpEntry.bp : "—")}</div><div class="kpi-lbl">${latestWeightEntry ? "Latest Weight" : "Latest BP"}</div></div>
+  `;
+
+  const commonOpts = {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: { legend: { labels: { color: "#cbd5e1", font: { size: 11 } } } },
+    scales: {
+      x: { ticks: { color: "#94a3b8", font: { size: 10 } }, grid: { color: "rgba(255,255,255,0.05)" } },
+      y: { ticks: { color: "#94a3b8", font: { size: 10 } }, grid: { color: "rgba(255,255,255,0.06)" } }
+    }
+  };
+
+  destroyChart("vol");
+  const workoutEntries = chrono.filter(w => (w.vol || 0) > 0 || (w.cardioMin || 0) > 0 || (w.dur || 0) > 0);
+  charts.vol = new Chart(document.getElementById("chartVolumeTrend"), {
+    type: "bar",
+    data: {
+      labels: workoutEntries.map(w => w.start.slice(5, 10)),
+      datasets: [
+        { label: "Strength Volume (lbs)", data: workoutEntries.map(w => Number(w.vol) || 0), backgroundColor: "rgba(56, 189, 248, 0.6)", borderRadius: 5, yAxisID: "y" },
+        { label: "Cardio Minutes", data: workoutEntries.map(w => Number(w.cardioMin) || 0), type: "line", borderColor: "#22c55e", backgroundColor: "#22c55e", tension: 0.25, borderWidth: 2.5, yAxisID: "y1" }
+      ]
+    },
+    options: {
+      ...commonOpts,
+      scales: {
+        x: commonOpts.scales.x,
+        y: { ...commonOpts.scales.y, position: "left", title: { display: true, text: "lbs", color: "#94a3b8" } },
+        y1: { ...commonOpts.scales.y, position: "right", grid: { drawOnChartArea: false }, title: { display: true, text: "Cardio min", color: "#22c55e" } }
+      }
+    }
+  });
+
+  destroyChart("ex");
+  const chosenEx = document.getElementById("exerciseSelect").value;
+  const exPoints = [];
+  chrono.forEach(w => {
+    const matching = (w.sets || []).filter(s => s.exercise === chosenEx && Number(s.weight) > 0);
+    if (matching.length) {
+      const topW = Math.max(...matching.map(s => Number(s.weight)));
+      const best1RM = Math.round(Math.max(...matching.map(s => Number(s.weight) * (1 + (Number(s.reps) || 1) / 30))));
+      exPoints.push({ date: w.start.slice(5, 10), topW, best1RM });
+    }
+  });
+
+  charts.ex = new Chart(document.getElementById("chartExercise1RM"), {
+    type: "line",
+    data: {
+      labels: exPoints.map(p => p.date),
+      datasets: [
+        { label: "Est. 1RM (lbs)", data: exPoints.map(p => p.best1RM), borderColor: "#22c55e", backgroundColor: "rgba(34,197,94,0.15)", fill: true, tension: 0.25 },
+        { label: "Top Working Weight", data: exPoints.map(p => p.topW), borderColor: "#38bdf8", tension: 0.25 }
+      ]
+    },
+    options: commonOpts
+  });
+
+  destroyChart("muscle");
+  const mScore = {};
+  chrono.forEach(w => {
+    const baseLoad = (Number(w.vol) || 0) + (Number(w.cardioMin) || 0) * 120;
+    const share = (w.prim && w.prim.length) ? baseLoad / w.prim.length : 0;
+    (w.prim || []).forEach(m => mScore[m] = (mScore[m] || 0) + Math.round(share));
+  });
+  const mEntries = Object.entries(mScore).sort((a, b) => b[1] - a[1]);
+
+  charts.muscle = new Chart(document.getElementById("chartMuscleDist"), {
+    type: "bar",
+    data: {
+      labels: mEntries.map(([k]) => MUSCLE_LABELS[k] || k),
+      datasets: [{ label: "Combined Load Index", data: mEntries.map(([, v]) => v), backgroundColor: "#f59e0b", borderRadius: 5 }]
+    },
+    options: { ...commonOpts, indexAxis: "y" }
+  });
+
+  destroyChart("vitals");
+  const vitalEntries = chrono.filter(w => w.weightLbs || w.bp);
+  const sysVals = vitalEntries.map(w => { const m = String(w.bp || "").match(/^(\d{2,3})\/(\d{2,3})$/); return m ? Number(m[1]) : null; });
+  const diaVals = vitalEntries.map(w => { const m = String(w.bp || "").match(/^(\d{2,3})\/(\d{2,3})$/); return m ? Number(m[2]) : null; });
+
+  charts.vitals = new Chart(document.getElementById("chartVitalsTrend"), {
+    type: "line",
+    data: {
+      labels: vitalEntries.map(w => w.start.slice(5, 10)),
+      datasets: [
+        { label: "Weight (lbs)", data: vitalEntries.map(w => w.weightLbs || null), borderColor: "#38bdf8", spanGaps: true, tension: 0.25 },
+        { label: "Systolic BP", data: sysVals, borderColor: "#ef4444", spanGaps: true, tension: 0.25 },
+        { label: "Diastolic BP", data: diaVals, borderColor: "#f59e0b", spanGaps: true, tension: 0.25 }
+      ]
+    },
+    options: commonOpts
+  });
+
+  destroyChart("calSleep");
+  const csEntries = chrono.filter(w => w.cal || w.intakeCal || w.sleepHours);
+  charts.calSleep = new Chart(document.getElementById("chartCalSleepTrend"), {
+    type: "bar",
+    data: {
+      labels: csEntries.map(w => w.start.slice(5, 10)),
+      datasets: [
+        { label: "Active Burn (cal)", data: csEntries.map(w => w.cal || 0), backgroundColor: "rgba(34, 197, 94, 0.7)", borderRadius: 4, yAxisID: "y" },
+        { label: "Food Intake (cal)", data: csEntries.map(w => w.intakeCal || null), backgroundColor: "rgba(245, 158, 11, 0.65)", borderRadius: 4, yAxisID: "y" },
+        { label: "Sleep (hrs)", data: csEntries.map(w => w.sleepHours || null), type: "line", borderColor: "#a855f7", spanGaps: true, tension: 0.25, yAxisID: "y1" }
+      ]
+    },
+    options: {
+      ...commonOpts,
+      scales: {
+        x: commonOpts.scales.x,
+        y: { ...commonOpts.scales.y, position: "left" },
+        y1: { ...commonOpts.scales.y, position: "right", grid: { drawOnChartArea: false }, suggestedMin: 4, suggestedMax: 10 }
+      }
+    }
+  });
+
+  destroyChart("radar");
+  const buckets = { Push: 0, Pull: 0, Legs: 0, Core: 0 };
+  chrono.forEach(w => {
+    const v = (Number(w.vol) || 0) + (Number(w.cardioMin) || 0) * 120;
+    (w.prim || []).forEach(m => {
+      if (["chest", "shoulders", "triceps"].includes(m)) buckets.Push += v;
+      else if (["lats", "traps", "biceps", "lowerback"].includes(m)) buckets.Pull += v;
+      else if (["quads", "hamstrings", "glutes", "abductors", "adductors", "calves"].includes(m)) buckets.Legs += v;
+      else if (["abs", "obliques"].includes(m)) buckets.Core += v;
+    });
+  });
+
+  charts.radar = new Chart(document.getElementById("chartSplitRadar"), {
+    type: "radar",
+    data: {
+      labels: Object.keys(buckets),
+      datasets: [{ label: "Combined Training Distribution", data: Object.values(buckets), backgroundColor: "rgba(168, 85, 247, 0.25)", borderColor: "#a855f7", pointBackgroundColor: "#38bdf8" }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { labels: { color: "#cbd5e1", font: { size: 11 } } } },
+      scales: { r: { angleLines: { color: "rgba(255,255,255,0.1)" }, grid: { color: "rgba(255,255,255,0.1)" }, pointLabels: { color: "#f3f6fc", font: { size: 11 } }, ticks: { display: false } } }
+    }
+  });
+
+  renderLabComparisonAndInsights(chrono, buckets);
+}
+
+function renderLabComparisonAndInsights(chrono, buckets) {
+  const labBox = document.getElementById("labComparisonBox");
+  const labEntries = chrono.filter(w => w.labs && Object.keys(w.labs).length > 0);
+
+  if (labEntries.length >= 2) {
+    const prev = labEntries[labEntries.length - 2];
+    const curr = labEntries[labEntries.length - 1];
+    const allKeys = Array.from(new Set([...Object.keys(prev.labs), ...Object.keys(curr.labs)]));
+    const t1 = new Date(prev.start.replace(" ", "T")).getTime();
+    const t2 = new Date(curr.start.replace(" ", "T")).getTime();
+    const between = chrono.filter(w => { const t = new Date(w.start.replace(" ", "T")).getTime(); return t >= t1 && t <= t2; });
+    const bCardio = between.reduce((a, w) => a + (Number(w.cardioMin) || 0), 0);
+    const bVol = between.reduce((a, w) => a + (Number(w.vol) || 0), 0);
+    const sleepVals = between.filter(w => w.sleepHours).map(w => Number(w.sleepHours));
+    const avgSleep = sleepVals.length ? (sleepVals.reduce((a, b) => a + b, 0) / sleepVals.length).toFixed(1) + "h" : "n/a";
+
+    labBox.innerHTML = `
+      <div class="insight-item purple" style="margin-bottom:8px;">
+        <strong>Activity Bridge (${prev.start.slice(0, 10)} → ${curr.start.slice(0, 10)}):</strong>
+        ${between.length} logged sessions • <strong>${bCardio} min cardio</strong> • <strong>${bVol.toLocaleString()} lbs</strong> strength volume • Avg sleep: <strong>${avgSleep}</strong>.
+      </div>
+      <div style="overflow-x:auto;">
+        <table class="lab-table">
+          <thead><tr><th>Biomarker</th><th>Previous (${prev.start.slice(0, 10)})</th><th>Latest (${curr.start.slice(0, 10)})</th><th>Gap / Change</th></tr></thead>
+          <tbody>
+            ${allKeys.map(k => {
+              const v1 = prev.labs[k];
+              const v2 = curr.labs[k];
+              const diff = (typeof v1 === "number" && typeof v2 === "number") ? (v2 - v1).toFixed(2).replace(/\.00$/, "") : "—";
+              const sign = (typeof v1 === "number" && typeof v2 === "number" && v2 > v1) ? "+" : "";
+              return `<tr><td><strong>${escapeHtml(k)}</strong></td><td>${v1 ?? "—"}</td><td>${v2 ?? "—"}</td><td>${diff === "—" ? "—" : sign + diff}</td></tr>`;
+            }).join("")}
+          </tbody>
+        </table>
+      </div>
+    `;
+  } else if (labEntries.length === 1) {
+    const only = labEntries[0];
+    labBox.innerHTML = `<div class="insight-item purple"><strong>Baseline Blood Report Logged (${only.start.slice(0, 10)}):</strong> ${Object.entries(only.labs).map(([k, v]) => `${escapeHtml(k)}: <strong>${escapeHtml(v)}</strong>`).join(" • ")}. Log a second blood report later to automatically compare biomarker shifts against your workouts, cardio, weight, BP, calories, and sleep.</div>`;
+  } else {
+    labBox.innerHTML = `<div class="insight-item">No blood reports logged yet. Paste any blood test panel into the logger above to track biomarker changes alongside your workouts, BP, weight, calories, and sleep.</div>`;
+  }
+
+  const insights = [];
+  if (buckets.Push > 0 || buckets.Pull > 0) {
+    const ratio = buckets.Pull > 0 ? (buckets.Push / buckets.Pull).toFixed(2) : "∞";
+    insights.push({
+      cls: buckets.Pull >= buckets.Push * 0.85 ? "good" : "warn",
+      text: `<strong>Push-to-Pull Balance (${ratio}:1):</strong> ${buckets.Pull >= buckets.Push * 0.85 ? "Balanced upper-body pulling vs pushing." : "Pushing exceeds pulling—add rear-delt or row volume to keep shoulders balanced."}`
+    });
+  }
+  const weights = chrono.filter(w => w.weightLbs);
+  if (weights.length >= 2) {
+    const dW = (weights[weights.length - 1].weightLbs - weights[0].weightLbs).toFixed(1);
+    insights.push({
+      cls: Number(dW) <= 0 ? "good" : "warn",
+      text: `<strong>Weight Trajectory:</strong> ${weights[0].weightLbs} lbs → ${weights[weights.length - 1].weightLbs} lbs (${Number(dW) > 0 ? "+" : ""}${dW} lbs across this period).`
+    });
+  }
+  document.getElementById("trendInsightsList").innerHTML = insights.map(i => `<div class="insight-item ${i.cls}">${i.text}</div>`).join("");
+}
+
+window.runAiHolisticAnalysis = async function() {
+  const outBox = document.getElementById("aiHolisticOutput");
+  const outText = document.getElementById("aiHolisticText");
+  const btn = document.getElementById("deepLabAiBtn");
+  outBox.style.display = "block";
+  outText.textContent = "Analyzing workouts, cardio, weight, blood pressure, calories, sleep, and blood lab trends...";
+  btn.disabled = true;
+
+  const compactHistory = [...workouts].reverse().slice(-50).map(w => ({
+    date: w.start.slice(0, 10), title: w.title, volLbs: w.vol || 0, cardioMin: w.cardioMin || 0, calBurned: w.cal || 0,
+    intakeCal: w.intakeCal || null, weightLbs: w.weightLbs || null, bp: w.bp || null, sleepHours: w.sleepHours || null, labs: w.labs || {}
+  }));
+
+  const prompt = `Analyze this user's longitudinal health, workout, vitals, and blood lab history.
+Return ONLY valid JSON: { "analysis": "Detailed, practical 3-paragraph analysis connecting workouts/cardio/weight/BP/calories/sleep with any blood report changes, highlighting what helped and what to adjust next." }
+Data:
+${JSON.stringify(compactHistory)}`;
+
+  try {
+    const { parsed, modelUsed } = await callGeminiJson(prompt, true);
+    outText.textContent = `[Model: ${modelUsed}]\n\n` + (parsed.analysis || "No analysis returned.");
+  } catch (err) {
+    outText.textContent = "AI analysis error: " + err.message;
+  } finally { btn.disabled = false; }
+};
+
+// ---------------- UI CONTROLS & EXPORTS ----------------
+window.selectSession = id => { selectedId = id; renderAll(); };
+window.stepSession = delta => {
+  const list = getFilteredWorkouts();
+  const idx = list.findIndex(w => w.id === selectedId);
+  if (idx === -1) return;
+  selectedId = list[Math.min(list.length - 1, Math.max(0, idx + delta))].id;
+  renderAll();
+};
+window.toggleMuscleFilter = key => { muscleFilter = (muscleFilter === key) ? null : key; renderAll(); };
+window.setMuscleFilter = key => { muscleFilter = key; renderAll(); };
+window.setMapMode = mode => {
+  mapMode = mode;
+  document.getElementById("modeRecoveryBtn")?.classList.toggle("active", mode === "recovery");
+  document.getElementById("modeSessionBtn")?.classList.toggle("active", mode === "session");
+  document.getElementById("modeHeatBtn")?.classList.toggle("active", mode === "heatmap");
+  renderAll();
+};
+window.setRecoveryWindow = (hours, btn) => {
+  recoveryWindowHours = hours;
+  btn.parentElement.querySelectorAll(".seg-btn").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  renderAll();
+};
+window.setRangeFilter = (r, btn) => {
+  rangeFilter = r;
+  btn.parentElement.querySelectorAll(".seg-btn").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  renderAllCharts();
+};
+window.switchMobileTab = tab => {
+  document.body.setAttribute("data-tab", tab);
+  window.scrollTo({ top: 0, behavior: "smooth" });
+};
+
+window.downloadCleanHtml = () => {
+  const clone = document.documentElement.cloneNode(true);
+  clone.querySelectorAll("canvas").forEach(c => { c.innerHTML = ""; });
+  const content = "<!DOCTYPE html>\n" + clone.outerHTML;
+  const blob = new Blob([content], { type: "text/html;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "index.html";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
+
+window.toggleEditNote = show => {
+  const ed = document.getElementById("coachEditor");
+  ed.style.display = (typeof show === "boolean" ? show : ed.style.display === "none") ? "block" : "none";
+};
+window.saveCustomNote = async () => {
+  const current = workouts.find(w => w.id === selectedId);
+  if (!current) return;
+  current.coachNote = document.getElementById("coachNoteInput").value;
+  saveLocalWorkouts();
+  toggleEditNote(false);
+  renderAll();
+  await pushToFirebase(false);
+};
+window.deleteCurrentSession = async () => {
+  const current = workouts.find(w => w.id === selectedId);
+  if (!current) return;
+  workouts = workouts.filter(w => w.id !== current.id);
+  saveLocalWorkouts();
+  selectedId = workouts[0]?.id || null;
+  renderAll();
+  await pushToFirebase(false);
+};
+
+window.openSettingsModal = () => {
+  document.getElementById("cfgGeminiKey").value = localStorage.getItem(GEMINI_KEY_STORAGE) || "";
+  document.getElementById("cfgGeminiModel").value = localStorage.getItem(GEMINI_MODEL_STORAGE) || "gemini-3.5-flash-lite";
+  const cfg = getFirebaseConfig() || {};
+  document.getElementById("fbApiKey").value = cfg.apiKey || "";
+  document.getElementById("fbProjectId").value = cfg.projectId || "";
+  document.getElementById("fbDatabaseUrl").value = cfg.databaseURL || "";
+  document.getElementById("fbRoomPassphrase").value = cfg.roomPassphrase || "";
+  document.getElementById("settingsStatus").textContent = "";
+  document.getElementById("settingsModal").classList.add("open");
+};
+window.closeSettingsModal = () => document.getElementById("settingsModal").classList.remove("open");
+
+window.saveSettings = async () => {
+  const st = document.getElementById("settingsStatus");
+  const gKey = document.getElementById("cfgGeminiKey").value.trim();
+  const gModel = document.getElementById("cfgGeminiModel").value;
+  const fbCfg = {
+    apiKey: document.getElementById("fbApiKey").value.trim(),
+    projectId: document.getElementById("fbProjectId").value.trim(),
+    databaseURL: document.getElementById("fbDatabaseUrl").value.trim().replace(/\/+$/, ""),
+    roomPassphrase: document.getElementById("fbRoomPassphrase").value.trim()
+  };
+  localStorage.setItem(GEMINI_KEY_STORAGE, gKey);
+  localStorage.setItem(GEMINI_MODEL_STORAGE, gModel);
+  if (fbCfg.databaseURL && fbCfg.roomPassphrase) {
+    localStorage.setItem(FIREBASE_CFG_STORAGE, JSON.stringify(fbCfg));
+    st.textContent = "Saved! Syncing with Firebase Realtime Database...";
+    st.className = "status-msg";
+    await pullFromFirebase(true);
+  } else {
+    localStorage.removeItem(FIREBASE_CFG_STORAGE);
+    setCloudBadge("Local Mode", "");
+    st.textContent = "Saved Gemini key (Local Mode — add Database URL & Passphrase to enable cloud sync).";
+    st.className = "status-msg";
+  }
+};
+
+window.clearAllLocalData = () => {
+  workouts = [];
+  selectedId = null;
+  saveLocalWorkouts();
+  renderAll();
+  document.getElementById("settingsStatus").textContent = "Local browser cache cleared.";
+};
+
+window.exportJsonBackup = () => {
+  const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), workouts }, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `ironpulse_backup_${new Date().toISOString().slice(0, 10)}.json`;
+  a.click();
+};
+
+window.exportCsvBackup = () => {
+  const rows = [["Date", "Title", "Strength_Vol_lbs", "Cardio_Min", "Total_Dur_Min", "Calories_Burned", "Intake_Cal", "Weight_lbs", "BP", "Sleep_Hrs", "Labs_JSON"]];
+  workouts.forEach(w => {
+    rows.push([
+      w.start, `"${(w.title || "").replace(/"/g, '""')}"`, w.vol || 0, w.cardioMin || 0, w.dur || 0, w.cal || 0,
+      w.intakeCal || "", w.weightLbs || "", `"${w.bp || ""}"`, w.sleepHours || "",
+      `"${JSON.stringify(w.labs || {}).replace(/"/g, '""')}"`
+    ]);
+  });
+  const blob = new Blob([rows.map(r => r.join(",")).join("\n")], { type: "text/csv" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `ironpulse_health_${new Date().toISOString().slice(0, 10)}.csv`;
+  a.click();
+};
+
+window.importJsonFile = ev => {
+  const file = ev.target.files?.[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = async () => {
+    try {
+      const data = JSON.parse(reader.result);
+      const arr = Array.isArray(data) ? data : (Array.isArray(data.workouts) ? data.workouts : []);
+      for (const item of arr) {
+        const w = { ...item, id: item.id || ("imp_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6)), start: normalizeStartDate(item.start) };
+        if (!workouts.some(x => x.id === w.id)) workouts.push(w);
+      }
+      saveLocalWorkouts();
+      selectedId = workouts[0]?.id || null;
+      renderAll();
+      await pushToFirebase(false);
+      document.getElementById("aiStatus").textContent = `Imported ${arr.length} entr${arr.length === 1 ? "y" : "ies"}.`;
+    } catch (e) {
+      document.getElementById("aiStatus").textContent = "Invalid JSON file.";
+    }
+  };
+  reader.readAsText(file);
+};
+
+// Boot
+setDefaultDailyDateInput();
+renderAll();
+pullFromFirebase(false);
+</script>
+</body>
+</html>
