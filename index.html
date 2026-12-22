@@ -15,7 +15,7 @@ header{padding:18px 16px 6px;max-width:1280px;margin:0 auto;display:flex;justify
 h1{margin:0;font-size:26px;letter-spacing:-.03em;background:linear-gradient(90deg,var(--c1),var(--c2),var(--c3));-webkit-background-clip:text;background-clip:text;color:transparent;cursor:pointer}
 .sub{color:var(--mu);font-size:12px}
 .pill{font-size:10px;font-weight:800;padding:3px 9px;border-radius:99px;background:rgba(255,255,255,.1);color:var(--mu)}.pill.ok{background:rgba(52,211,153,.18);color:var(--c5)}.pill.bad{background:rgba(244,63,94,.2);color:#fda4af}
-nav{flex:0 0 auto;position:relative;z-index:50;display:grid;grid-template-columns:repeat(4,1fr);background:rgba(10,15,30,.9);backdrop-filter:blur(16px);border-top:1px solid var(--bd);padding-bottom:var(--sb)}
+nav{flex:0 0 auto;position:relative;z-index:50;display:grid;grid-template-columns:repeat(5,1fr);background:rgba(10,15,30,.9);backdrop-filter:blur(16px);border-top:1px solid var(--bd);padding-bottom:var(--sb)}
 nav button{background:none;border:0;color:var(--mu);padding:11px 2px;font-size:11px;font-weight:700;cursor:pointer}nav button.on{color:var(--c1)}nav b{display:block;font-size:17px}
 @media(min-width:900px){nav{order:-1;align-self:center;width:100%;max-width:620px;margin:8px auto;border:1px solid var(--bd);border-radius:99px}}
 main{max-width:1280px;margin:0 auto;padding:10px 16px}
@@ -57,6 +57,19 @@ iframe#lg{width:100%;height:calc(100vh - 280px);min-height:560px;border:0;border
 .st{background:rgba(0,0,0,.28);border:1px solid var(--bd);border-radius:16px;padding:12px 12px 12px 15px;position:relative;overflow:hidden}.st:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--a)}
 .st .sl{font-size:11px;color:var(--mu);font-weight:600}.st .sv{font-size:27px;font-weight:800;letter-spacing:-.02em}.st .sv small{font-size:12px;color:var(--mu);font-weight:600}.st .sd{font-size:11px;color:var(--mu)}
 .sx{font-size:11px;font-weight:700;margin-top:4px}.sx.ok,td.ok{color:var(--c5)}.sx.bad,td.bad{color:#f87171}.sx.warn{color:var(--c4)}.sx.neu{color:var(--mu)}.scn{grid-column:1/-1;font-size:11px;color:var(--mu)}
+.zbtn{position:absolute;top:10px;right:10px;width:30px;height:30px;border-radius:10px;border:1px solid var(--bd);background:rgba(255,255,255,.06);color:var(--tx);font-size:15px;cursor:pointer;z-index:3}.zbtn:hover{background:rgba(34,211,238,.2)}
+#zoom{position:fixed;inset:0;z-index:85;background:#050810;display:none}#zoom.on{display:block}
+.zbox{height:100vh;height:100dvh;max-width:1400px;margin:0 auto;padding:12px 14px calc(12px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px}
+.zhd{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.zcv{flex:1 1 auto;min-height:0;position:relative;background:rgba(255,255,255,.03);border:1px solid var(--bd);border-radius:18px;padding:10px}
+.zct{display:flex;gap:8px;align-items:center}.zct input[type=range]{flex:1;min-width:0;accent-color:#22d3ee;height:34px}.zct select{width:auto;padding:7px 10px;font-size:12px}
+.crow{display:grid;grid-template-columns:96px 1fr;gap:4px 10px;align-items:center;padding:9px 0;border-top:1px solid var(--bd)}.crow:first-child{border-top:0}
+.crow .cn{font-weight:700;font-size:13px}.crow .cs{display:flex;gap:2px;flex-wrap:nowrap}.crow .cs i{flex:1;max-width:22px;height:16px;border-radius:4px;background:rgba(255,255,255,.07)}
+.crow .cs i.a1{background:#0f8197}.crow .cs i.a2{background:#22b8d3}.crow .cs i.a3{background:#8bf3ff}.crow .cs i.cur{outline:1.5px dashed rgba(255,255,255,.55);outline-offset:1px}
+.crow .cm{grid-column:1/-1;font-size:11px;color:var(--mu);display:flex;gap:8px;flex-wrap:wrap;align-items:center}.crow .sg{grid-column:1/-1;font-size:11px;color:var(--c4)}
+.chip2{display:inline-block;padding:2px 9px;border-radius:99px;font-size:10px;font-weight:800;color:#0b1020}
+#coGrid table{border-collapse:separate;border-spacing:3px;font-size:11px;width:100%}#coGrid th{color:var(--mu);font-weight:600;text-align:center;padding:2px 4px;white-space:nowrap}#coGrid td.l{text-align:left;color:var(--tx);font-weight:600;white-space:nowrap;position:sticky;left:0;background:#12182a;padding-right:8px}
+#coGrid td.c{text-align:center;border-radius:6px;padding:6px 3px;min-width:42px;font-weight:700}.c.ok{background:rgba(74,222,128,.22);color:#4ade80}.c.part{background:rgba(251,191,36,.2);color:#fbbf24}.c.no{background:rgba(248,113,113,.2);color:#f87171}.c.prog{background:rgba(255,255,255,.05);color:var(--mu);outline:1px dashed rgba(255,255,255,.3)}
+.miss{font-size:13px;margin:4px 0;line-height:1.45}.miss b{color:#f87171}.miss .g2{color:#4ade80;font-weight:700}
 .rb{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.rb select{width:auto;padding:6px 10px;font-size:12px}
 .since{background:rgba(167,139,250,.14);border:1px solid rgba(167,139,250,.35);border-radius:12px;padding:9px 12px;font-size:13px;margin:6px 0}
 .hrow{display:flex;gap:10px;width:100%;text-align:left;background:rgba(0,0,0,.25);border:1px solid transparent;border-radius:12px;color:var(--tx);padding:8px 10px;margin-top:6px;font:inherit;font-size:12px;cursor:pointer}.hrow.on{border-color:var(--c2)}.hrow span{color:var(--mu);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.hrow b{flex:none}
@@ -122,6 +135,18 @@ iframe#lg{width:100%;height:calc(100vh - 280px);min-height:560px;border:0;border
  <div class="g" style="margin-top:12px"><div class="bar" style="margin:0 0 8px"><h3 style="margin:0">Health journal <small>workouts · vitals · labs · AI</small></h3><button class="btn" id="exp">Export vault</button></div><div class="tl" id="tl"></div></div>
 </section>
 
+<section id="p-coach">
+ <div class="g"><h3>Muscle coverage <small>last 12 weeks · what actually gets trained</small></h3><div class="sub" style="margin:0 0 10px">Counts each session once per primary muscle. Weeks start Monday; the last square is the current week so far.</div><div id="covBoard"></div></div>
+ <div class="grid c2" style="margin-top:12px">
+  <div class="g"><h3>① Ask an AI what to add</h3><p class="sub">Builds a packet with your 12-week coverage, the exercises you actually use and your cardio. Paste it into any AI (Claude, Gemini, ChatGPT…). It replies with exercises for the muscles you skip plus weekly targets.</p>
+   <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn p" id="coCopy">Copy coach packet</button></div><p class="sub" id="coInfo"></p></div>
+  <div class="g"><h3>② Paste the plan back</h3><p class="sub">The app saves it, then checks every week against its targets: which muscles you missed and whether cardio was enough.</p>
+   <textarea id="coIn" placeholder='{"summary": "...", "neglected": [...], "weeklyTargets": {...}}'></textarea><div style="margin-top:10px"><button class="btn h" id="coSave">Save plan</button></div></div>
+ </div>
+ <div class="g" style="margin-top:12px" id="coPlan"></div>
+ <div class="g" style="margin-top:12px"><h3>Weekly scorecard <small id="coTgt"></small></h3><div id="coMiss"></div><div style="overflow-x:auto;margin-top:8px" id="coGrid"></div></div>
+ <div class="g" style="margin-top:12px"><h3>Cardio &amp; strength sessions per week <small>12 weeks vs target</small></h3><div class="cv"><canvas id="cCoCar"></canvas></div></div>
+</section>
 <section id="p-ai">
  <div class="grid c2">
   <div class="g"><h3>① Send to AI</h3><p class="sub">Builds a compact packet of your data with instructions. Paste it into any AI chat; it answers with one JSON block. From the second analysis on, the packet also carries your previous analysis and everything that changed since.</p>
@@ -138,19 +163,22 @@ iframe#lg{width:100%;height:calc(100vh - 280px);min-height:560px;border:0;border
 </main>
 </div>
 <nav id="nav">
- <button data-p="dash" class="on"><b>▦</b>Dashboard</button><button data-p="body"><b>◉</b>Body</button><button data-p="vault"><b>✚</b>Vault</button><button data-p="ai"><b>✦</b>AI</button>
+ <button data-p="dash" class="on"><b>▦</b>Dashboard</button><button data-p="body"><b>◉</b>Body</button><button data-p="vault"><b>✚</b>Vault</button><button data-p="coach"><b>◎</b>Coach</button><button data-p="ai"><b>✦</b>AI</button>
 </nav>
 
 <div class="modal" id="modal"><div class="mc">
  <div class="bar" style="margin-top:0"><h3 style="margin:0;font-size:16px">API &amp; Sync settings</h3><button class="btn" id="sClose">✕</button></div>
  <p class="sub">Stored privately in this browser. The Hub and the Logger share the same settings.</p>
- <h3 style="color:var(--c1)">1 · Google AI Studio (Gemini)</h3><label>Gemini API key</label><input type="password" id="sKey" placeholder="AIzaSy…">
+ <h3 style="color:var(--c1)">1 · Google AI Studio (Gemini)</h3><label>Gemini API key</label><input type="password" id="sKey" placeholder="AIzaSy…" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false">
  <label style="margin-top:8px">Preferred model</label><select id="sMod"><option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (default)</option><option value="gemini-3.8-flash">gemini-3.8-flash</option><option value="gemini-3.1-flash-lite">gemini-3.1-flash-lite</option><option value="gemini-4-hydrogen">gemini-4-hydrogen</option><option value="gemini-4-neon">gemini-4-neon</option></select>
  <h3 style="color:var(--c5);margin-top:16px">2 · Firebase Realtime Database</h3>
- <div class="f"><div><label>Firebase API key</label><input id="sFA"></div><div><label>Project ID</label><input id="sFP"></div></div>
- <div class="f"><div><label>Database URL</label><input id="sFU" placeholder="https://…firebaseio.com"></div><div><label>Sync room passphrase</label><input id="sFR"></div></div>
- <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn p" id="sSave">Connect &amp; sync</button><button class="btn" id="sPull">Pull latest</button><button class="btn" id="sPush">Push now</button></div>
+ <div class="f"><div><label>Firebase API key</label><input id="sFA" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false"></div><div><label>Project ID</label><input id="sFP" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false"></div></div>
+ <div class="f"><div><label>Database URL</label><input id="sFU" inputmode="url" placeholder="https://…firebaseio.com" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false"></div><div><label>Sync room passphrase</label><input id="sFR" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false"></div></div>
+ <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn p" id="sSave">Connect &amp; sync</button><button class="btn" id="sPull">Pull latest</button><button class="btn" id="sPush">Push now</button><button class="btn" id="sTest">Test connection</button></div>
  <div class="msg" id="sMsg"></div></div></div>
+<div id="zoom"><div class="zbox"><div class="zhd"><h3 id="zt" style="margin:0;flex:1"></h3><div class="seg" id="zg"><button data-g="day">Day</button><button data-g="week">Week</button><button data-g="month">Month</button></div><button class="btn" id="zx">✕ Close</button></div>
+ <div class="zcv"><canvas id="cZoom"></canvas></div>
+ <div class="zct"><button class="btn" id="zprev">◀</button><input type="range" id="zs" min="0" max="0" value="0" step="1"><button class="btn" id="znext">▶</button><button class="btn" id="znew">Latest</button><select id="zw"></select></div><div class="sub" id="zlab" style="text-align:center"></div></div></div>
 <div id="htip"></div>
 <div id="toast"></div>
 
@@ -170,20 +198,38 @@ const addDays=(d,n)=>new Date(Date.parse(d)+n*864e5).toISOString().slice(0,10),a
 const N0=v=>{const n=typeof v==="number"?v:num(v);return n==null||!isFinite(n)?0:n};
 const nW=w=>({...w,vol:N0(w.vol),cal:N0(w.cal),cardioMin:N0(w.cardioMin),dur:N0(w.dur),intakeCal:num(w.intakeCal),sets:(Array.isArray(w.sets)?w.sets:[]).map(x=>({...x,weight:N0(x.weight),reps:N0(x.reps)}))});
 const isS=w=>w.vol>0||w.cardioMin>0||w.dur>0;
-function load(){W=jp(LK,[]).map(nW);H=Object.assign({metrics:[],labs:[],claude:[]},jp(HK,{}))}
-const saveH=()=>{localStorage.setItem(HK,JSON.stringify(H));push()};
+let storeFull=false;
+const store=(k,v)=>{try{localStorage.setItem(k,v);return true}catch(e){storeFull=true;return false}};
+function load(){const a=jp(LK,[]);W=(Array.isArray(a)?a:[]).filter(Boolean).map(nW);H=Object.assign({metrics:[],labs:[],claude:[],coach:[]},jp(HK,{}));["metrics","labs","claude","coach"].forEach(k=>{if(!Array.isArray(H[k]))H[k]=[]})}
+const saveH=()=>{if(!store(HK,JSON.stringify(H)))toast("Storage full on this device — saved in memory only");push()};
 function toast(t){const e=$("toast");e.textContent=t;e.classList.add("on");setTimeout(()=>e.classList.remove("on"),1800)}
 function pill(t,bad){const p=$("pill");p.textContent=t;p.className="pill "+(bad?"bad":t==="Local"?"":"ok")}
 
 /* ---------- cloud (hub data lives in its own path; logger data is only read) ---------- */
 const cfg=()=>{const c=jp(FK,null);return c&&c.databaseURL&&c.roomPassphrase?c:null};
 const ep=(c,p)=>`${c.databaseURL.trim().replace(/\/+$/,"")}/${p}/${encodeURIComponent(c.roomPassphrase.trim())}.json`;
-async function pull(){const c=cfg();if(!c){pill("Local");return}
- try{const [a,b]=await Promise.all([fetch(ep(c,"ironpulse_rooms")).then(r=>r.json()),fetch(ep(c,"ironpulse_hub")).then(r=>r.json())]);
-  if(a&&Array.isArray(a.workouts)){const m=new Map(W.map(w=>[w.id,w]));a.workouts.forEach(w=>m.set(w.id,w));W=[...m.values()];localStorage.setItem(LK,JSON.stringify(W));W=W.map(nW)}
-  if(b)for(const k of["metrics","labs","claude"]){const m=new Map((H[k]||[]).map(x=>[x.id,x]));(b[k]||[]).forEach(x=>m.set(x.id,x));H[k]=[...m.values()]}
-  localStorage.setItem(HK,JSON.stringify(H));pill("Cloud live")}catch{pill("Sync error",1)}go(page)}
-async function push(){const c=cfg();if(!c)return;try{await fetch(ep(c,"ironpulse_hub"),{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({...H,updatedAt:Date.now()})});pill("Cloud live")}catch{pill("Sync error",1)}}
+let pulledOK=false,dirty=false,lastErr="";
+/* one request with a timeout and a human-readable failure reason (Safari just says "Load failed") */
+async function jget(url,opt={}){const ac=new AbortController(),t=setTimeout(()=>ac.abort(),opt.ms||12000);let r;
+ try{r=await fetch(url,{cache:"no-store",signal:ac.signal,...opt.init})}
+ catch(e){clearTimeout(t);let host="";try{host=new URL(url).host}catch{throw new Error("The Database URL isn't a valid web address — check it starts with https:// and has no spaces.")}
+  throw new Error(e.name==="AbortError"?`Timed out after ${(opt.ms||12000)/1000}s reaching ${host}. Something on this device or network is blocking Firebase (VPN, content blocker, iCloud Private Relay, Lockdown Mode or a very weak connection).`:`Couldn't reach ${host} (${e.message}). Usually a typo in the Database URL, or a blocker/VPN/Private Relay on this device.`)}
+ clearTimeout(t);let body=null,txt="";try{txt=await r.text();body=txt?JSON.parse(txt):null}catch{}
+ if(!r.ok||(body&&typeof body==="object"&&!Array.isArray(body)&&typeof body.error==="string"))throw new Error(`Firebase answered ${r.status}${body&&body.error?": "+body.error:""}. ${r.status===401||r.status===403||(body&&/permission/i.test(body.error||""))?"Your database rules are refusing this request.":r.status===404?"That database URL doesn't exist — check the project name and region in the Database URL.":""}`);
+ if(body===null&&txt&&txt.trim()&&txt.trim()!=="null")throw new Error("The address answered with a web page, not database data — the Database URL is probably wrong.");
+ return body}
+const fail=e=>{lastErr=e.message||String(e);pulledOK=false;pill("Sync error",1);$("pill").title=lastErr;return false};
+async function pull(){const c=cfg();if(!c){pill("Local");return false}
+ pill("Syncing…");let ok=false;
+ try{const[a,b]=await Promise.all([jget(ep(c,"ironpulse_rooms")),jget(ep(c,"ironpulse_hub"))]);
+  if(a&&Array.isArray(a.workouts)){const m=new Map(W.map(w=>[w.id,w]));a.workouts.forEach(w=>m.set(w.id,w));W=[...m.values()].filter(Boolean).map(nW);store(LK,JSON.stringify(W))}
+  if(b)for(const k of["metrics","labs","claude","coach"]){const m=new Map((H[k]||[]).map(x=>[x.id,x]));(Array.isArray(b[k])?b[k]:Object.values(b[k]||{})).forEach(x=>m.set(x.id,x));H[k]=[...m.values()]}
+  store(HK,JSON.stringify(H));pulledOK=true;lastErr="";ok=true;
+  if(storeFull){pill("Storage full",1);$("pill").title="Synced, but this device's browser storage is full, so new data is kept in memory only. Tap API & Sync → Test connection to see what is using the space."}else{pill("Cloud live");$("pill").title=""}}catch(e){fail(e)}
+ go(page);if(ok&&dirty){dirty=false;push()}return ok}
+async function push(){const c=cfg();if(!c)return false;
+ if(!pulledOK){dirty=true;lastErr=lastErr||"Not pushed: this device hasn't read the cloud copy yet, so pushing could overwrite it.";return false}
+ try{await jget(ep(c,"ironpulse_hub"),{init:{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({...H,updatedAt:Date.now()})}});pill("Cloud live");return true}catch(e){return fail(e)}}
 
 /* ---------- normalize everything into series ---------- */
 function build(end){
@@ -222,9 +268,10 @@ const lastC=()=>[...H.claude].sort((a,b)=>b.ts.localeCompare(a.ts))[0];
 const axX={ticks:{color:"#9aa8c7",font:{size:10},autoSkip:true,maxTicksLimit:8,maxRotation:0,minRotation:0},grid:{display:false}};
 const ax={ticks:{color:"#9aa8c7",font:{size:10},maxTicksLimit:7},grid:{color:"rgba(255,255,255,.06)"}};
 const TT={tooltip:{callbacks:{title:i=>(grp==="week"?"Week of ":"")+(i[0]?i[0].label:"")}}};
-function mk(id,type,data,extra={}){if(charts[id])charts[id].destroy();const{plugins:xp,...rest}=extra;
- charts[id]=new Chart($(id),{type,data,options:{responsive:true,maintainAspectRatio:false,interaction:{mode:"index",intersect:false},plugins:{legend:{labels:{color:"#cbd5e1",boxWidth:10,font:{size:11}}},...(xp||{})},scales:type==="doughnut"||type==="radar"?{}:{x:axX,y:ax},...rest}})}
-const ln=(label,data,c,o={})=>({label,data,borderColor:c,backgroundColor:c+"33",tension:.35,pointRadius:ctx=>ctx.chart.data.labels.length>30?0:3,pointHoverRadius:5,spanGaps:true,borderWidth:2.5,...o});
+let CAP=null;
+const optsFor=(type,extra={})=>{const{plugins:xp,...rest}=extra;return{responsive:true,maintainAspectRatio:false,interaction:{mode:"index",intersect:false},plugins:{legend:{labels:{color:"#cbd5e1",boxWidth:10,font:{size:11}}},...(xp||{})},scales:type==="doughnut"||type==="radar"?{}:{x:axX,y:ax},...rest}};
+function mk(id,type,data,extra={}){if(CAP){CAP[id]={type,data,extra};return}if(charts[id])charts[id].destroy();charts[id]=new Chart($(id),{type,data,options:optsFor(type,extra)})}
+const ln=(label,data,c,o={})=>({label,data,borderColor:c,backgroundColor:c+"33",tension:.35,pointRadius:ctx=>(ctx.chart.$win||ctx.chart.data.labels.length)>40?0:3,pointHoverRadius:5,spanGaps:true,borderWidth:2.5,...o});
 const grad=()=>"rgba(34,211,238,.65)",AL=c=>c+"aa";
 const fmt=(v,d=1)=>v==null?"—":(+v).toLocaleString(undefined,{maximumFractionDigits:d});
 const fmtDate=d=>MON[+d.slice(5,7)-1]+" "+(+d.slice(8,10))+", "+d.slice(0,4);
@@ -257,7 +304,7 @@ const bpCat=(s,d)=>s>=180||d>=120?["Crisis range","bad"]:s>=140||d>=90?["Stage 2
 function renderDash(){
  syncBar();
  const{S,panels,comp}=build(),ss=sess(),[bf,bt]=bounds();
- const vol=ss.reduce((a,w)=>a+w.vol,0),car=ss.reduce((a,w)=>a+w.cardioMin,0),cal=ss.reduce((a,w)=>a+w.cal,0);
+ const vol=ss.reduce((a,w)=>a+N0(w.vol),0),car=ss.reduce((a,w)=>a+N0(w.cardioMin),0),cal=ss.reduce((a,w)=>a+N0(w.cal),0);
  const L=a=>a.length?a[a.length-1]:null,wr=inR(S.weight),wl=L(wr)||L(S.weight),w0=wr.length>1?wr[0]:null,dlt=wl&&w0?(wl.v-w0.v):null,slp=inR(S.sleep);
  $("kpis").innerHTML=kp("Sessions",ss.length,"in range",C.c1)+kp("Strength volume",(vol>=1e6?(vol/1e6).toFixed(2)+"M":vol.toLocaleString())+" lb",vol>=1e6?vol.toLocaleString()+" lb total":"",C.c2)+kp("Cardio",car.toLocaleString()+" min",ss.filter(w=>w.cardioMin>0).length+" cardio sessions",C.c5)+kp("Active calories",cal.toLocaleString(),"burned in sessions",C.c4)+
   kp("Weight",wl?wl.v+" lb":"—",dlt!=null?(dlt>0?"+":"")+dlt.toFixed(1)+" lb since first in range":"log weight to track",C.c4)+
@@ -271,7 +318,7 @@ function renderDash(){
 
  /* training load */
  {const rows=ss.map(w=>({d:D(w.start),vol:w.vol,car:w.cardioMin})),a=aggr(rows,{vol:"sum",car:"sum"}),ks=spanKeys(rows.length?rows[0].d:null);
-  mk("cLoad","bar",{labels:labsOf(ks),datasets:[{label:"Strength volume (lb)",data:a.val(ks,"vol",1),backgroundColor:grad(),borderRadius:4,maxBarThickness:22},ln("Cardio min",a.val(ks,"car",1),C.c5,{type:"line",yAxisID:"y1",tension:.2,pointRadius:c=>c.raw>0&&c.chart.data.labels.length<=40?3:0})]},{plugins:TT,scales:{x:axX,y:ax,y1:{...ax,position:"right",grid:{drawOnChartArea:false}}}})}
+  mk("cLoad","bar",{labels:labsOf(ks),datasets:[{label:"Strength volume (lb)",data:a.val(ks,"vol",1),backgroundColor:grad(),borderRadius:4,maxBarThickness:22},ln("Cardio min",a.val(ks,"car",1),C.c5,{type:"line",yAxisID:"y1",tension:.2,pointRadius:c=>c.raw>0&&(c.chart.$win||c.chart.data.labels.length)<=40?3:0})]},{plugins:TT,scales:{x:axX,y:ax,y1:{...ax,position:"right",grid:{drawOnChartArea:false}}}})}
 
  /* weight / body fat / AI forecast */
  {const f=fit(S.weight),pr=((lastC()||{}).data||{}).predictions||[],pw=pr.filter(p=>p.metric==="weightLbs"),pb=pr.filter(p=>p.metric==="bodyFatPercent");
@@ -335,11 +382,11 @@ function renderDash(){
 
  /* sessions & sets per period */
  {const rows=ss.map(w=>({d:D(w.start),n:1,sets:w.sets.length})),a=aggr(rows,{n:"sum",sets:"sum"}),ks=spanKeys(rows.length?rows[0].d:null);
-  mk("cWk","bar",{labels:labsOf(ks),datasets:[{label:"Sessions",data:a.val(ks,"n",1),backgroundColor:AL(C.c1),borderRadius:4,maxBarThickness:22},ln("Sets",a.val(ks,"sets",1),C.c5,{type:"line",yAxisID:"y1",tension:.2,pointRadius:c=>c.raw>0&&c.chart.data.labels.length<=40?3:0})]},{plugins:TT,scales:{x:axX,y:{...ax,ticks:{...ax.ticks,precision:0}},y1:{...ax,position:"right",grid:{drawOnChartArea:false}}}})}
+  mk("cWk","bar",{labels:labsOf(ks),datasets:[{label:"Sessions",data:a.val(ks,"n",1),backgroundColor:AL(C.c1),borderRadius:4,maxBarThickness:22},ln("Sets",a.val(ks,"sets",1),C.c5,{type:"line",yAxisID:"y1",tension:.2,pointRadius:c=>c.raw>0&&(c.chart.$win||c.chart.data.labels.length)<=40?3:0})]},{plugins:TT,scales:{x:axX,y:{...ax,ticks:{...ax.ticks,precision:0}},y1:{...ax,position:"right",grid:{drawOnChartArea:false}}}})}
 
  /* duration & calories per period */
  {const rows=ss.map(w=>({d:D(w.start),dur:w.dur,cal:w.cal})),a=aggr(rows,{dur:"sum",cal:"sum"}),ks=spanKeys(rows.length?rows[0].d:null);
-  mk("cDur","bar",{labels:labsOf(ks),datasets:[{label:"Duration (min)",data:a.val(ks,"dur",1),backgroundColor:AL(C.c3),borderRadius:4,maxBarThickness:22},ln("Active cal",a.val(ks,"cal",1),C.c4,{type:"line",yAxisID:"y1",tension:.2,pointRadius:c=>c.raw>0&&c.chart.data.labels.length<=40?3:0})]},{plugins:TT,scales:{x:axX,y:ax,y1:{...ax,position:"right",grid:{drawOnChartArea:false}}}})}
+  mk("cDur","bar",{labels:labsOf(ks),datasets:[{label:"Duration (min)",data:a.val(ks,"dur",1),backgroundColor:AL(C.c3),borderRadius:4,maxBarThickness:22},ln("Active cal",a.val(ks,"cal",1),C.c4,{type:"line",yAxisID:"y1",tension:.2,pointRadius:c=>c.raw>0&&(c.chart.$win||c.chart.data.labels.length)<=40?3:0})]},{plugins:TT,scales:{x:axX,y:ax,y1:{...ax,position:"right",grid:{drawOnChartArea:false}}}})}
 
  const dw=[0,0,0,0,0,0,0];ss.forEach(w=>dw[new Date(Date.parse(D(w.start))).getUTCDay()]++);
  mk("cDow","bar",{labels:["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],datasets:[{label:"Sessions",data:dw,backgroundColor:AL(C.c2),borderRadius:6}]},{scales:{x:{...axX,ticks:{...axX.ticks,maxTicksLimit:7}},y:{...ax,ticks:{...ax.ticks,precision:0}}}});
@@ -347,6 +394,33 @@ function renderDash(){
  renderHeat();
  const lp=panels.at(-1),pp=panels.at(-2);$("labTbl").innerHTML=lp?`<table class="tbl"><tr><th>Marker (${esc(lp.d)})</th><th>Value</th>${pp?`<th>Previous (${esc(pp.d)})</th><th>Change</th>`:""}</tr>${Object.entries(lp.vals).map(([k,v])=>{const a=num(v),b=pp?num(pp.vals[k]):null;return`<tr><td>${esc(k)}</td><td><b>${esc(v)}</b></td>${pp?`<td>${esc(pp.vals[k]??"—")}</td><td>${a!=null&&b!=null?(a-b>0?"+":"")+(a-b).toFixed(2).replace(/\.00$/,""):"—"}</td>`:""}</tr>`}).join("")}</table>`:'<div class="sub">Add a blood report in the Vault page.</div>'}
 $("bioSel").onchange=renderDash;$("exSel").onchange=renderDash;
+
+
+/* ---------- enlarge a chart + slide through time ---------- */
+const ZIDS=["cLoad","cW","cHR","cBP","cBio","cCal","cComp","cEx","cWk","cDur"];
+const ZW={day:[[30,"30 days"],[90,"3 months"],[180,"6 months"],[365,"1 year"],[0,"All time"]],week:[[13,"13 weeks"],[26,"26 weeks"],[52,"1 year"],[104,"2 years"],[0,"All time"]],month:[[6,"6 months"],[12,"1 year"],[24,"2 years"],[0,"All time"]]};
+let zid=null,zg="week",zch=null,zn=0,zlabs=[];
+function capture(g){const sv=[range,rsel,grp];range="all";rsel=null;grp=g;CAP={};let o;try{renderDash()}finally{[range,rsel,grp]=sv;o=CAP;CAP=null}renderDash();return o}
+function zoomDraw(){const o=capture(zg)[zid];document.querySelectorAll("#zg button").forEach(b=>b.classList.toggle("on",b.dataset.g===zg));if(zch){zch.destroy();zch=null}
+ const sl=$("zs"),sel=$("zw");
+ if(!o||o.type==="doughnut"||!o.data.labels.length){$("zlab").textContent="Not enough readings yet to draw this chart over time.";sl.disabled=true;sel.innerHTML="";return}
+ zn=o.data.labels.length;zlabs=o.data.labels.slice();const opts=ZW[zg];sel.innerHTML=opts.map(([v,l])=>`<option value="${v}">${l}</option>`).join("");sel.selectedIndex=Math.min(zg==="week"?2:1,opts.length-1);
+ const op=optsFor(o.type,o.extra);op.scales=JSON.parse(JSON.stringify(op.scales));op.animation=false;
+ zch=new Chart($("cZoom"),{type:o.type,data:{labels:o.data.labels.slice(),datasets:o.data.datasets.map(d=>({...d,data:d.data.slice()}))},options:op});
+ zsize();}
+function zsize(){if(!zch)return;const size=+$("zw").value||zn,sl=$("zs");sl.disabled=size>=zn;sl.max=Math.max(0,zn-size);zapply(Math.max(0,zn-size))}
+function zapply(start){if(!zch)return;const size=+$("zw").value||zn,s0=Math.max(0,Math.min(start,zn-size)),e=Math.min(zn-1,s0+size-1),x=zch.options.scales.x;
+ if(size>=zn){delete x.min;delete x.max}else{x.min=s0;x.max=e}zch.$win=e-s0+1;zch.update("none");$("zs").value=s0;
+ $("zlab").textContent=`${zlabs[s0]} → ${zlabs[e]} · ${e-s0+1} of ${zn} ${zg==="day"?"days":zg==="week"?"weeks":"months"} shown`}
+function zoomOpen(id){zid=id;zg=grp;const h=$(id).closest(".g").querySelector("h3");$("zt").textContent=(h.childNodes[0]||{}).textContent?h.childNodes[0].textContent.trim():id;$("zoom").classList.add("on");document.body.style.overflow="hidden";zoomDraw()}
+function zoomClose(){$("zoom").classList.remove("on");if(zch){zch.destroy();zch=null}document.body.style.overflow=""}
+ZIDS.forEach(id=>{const g=$(id).closest(".g");if(!g)return;g.style.position="relative";const h=g.querySelector("h3");if(h){h.dataset.z=id;h.style.cursor="pointer";h.style.paddingRight="38px"}g.insertAdjacentHTML("beforeend",`<button class="zbtn" data-z="${id}" title="Enlarge and slide through time" aria-label="Enlarge chart">⤢</button>`)});
+document.addEventListener("click",e=>{const z=e.target.closest("[data-z]");if(z)zoomOpen(z.dataset.z)});
+$("zx").onclick=zoomClose;document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("zoom").classList.contains("on"))zoomClose()});
+$("zg").onclick=e=>{const b=e.target.closest("button");if(b){zg=b.dataset.g;zoomDraw()}};
+$("zw").onchange=zsize;$("zs").oninput=()=>zapply(+$("zs").value);
+const zstep=d=>{const size=+$("zw").value||zn;zapply(+$("zs").value+d*Math.max(1,Math.round(size/4)))};
+$("zprev").onclick=()=>zstep(-1);$("znext").onclick=()=>zstep(1);$("znew").onclick=()=>zapply(zn);
 
 /* ----- consistency calendar ----- */
 const WK_GOAL=2;let HD={};
@@ -397,7 +471,7 @@ document.addEventListener("click",e=>{const p=e.target.closest&&e.target.closest
  $("tip").innerHTML=`<b>${ML[selM]}</b> — ${stat(s)}`;document.querySelectorAll(".mo").forEach(o=>o.classList.toggle("sel",o.dataset.k===selM))});
 $("vw").onclick=e=>{const b=e.target.closest("button");if(!b)return;const v=b.dataset.v;$("vw").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));
  $("maps").classList.toggle("one",v!=="both");$("fig-front").style.display=v==="back"?"none":"";$("fig-back").style.display=v==="front"?"none":""};
-window.addEventListener("storage",e=>{if(e.key===LK||e.key===HK){load();go(page==="vault"?"vault":page)}});
+window.addEventListener("storage",e=>{if(e.key===LK||e.key===HK){load();go(page)}});
 
 /* ---------- vault ---------- */
 const nowL=()=>{const d=new Date(),p=n=>String(n).padStart(2,"0");return`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`};
@@ -523,9 +597,68 @@ function renderCompare(list){const A=$("cmpA"),B=$("cmpB"),has=list.length>0;$("
 $("cmpA").onchange=$("cmpB").onchange=()=>renderCompare([...H.claude].sort((a,b)=>b.ts.localeCompare(a.ts)));
 $("cpEp").onclick=()=>{const c=cfg();if(!c)return toast("Connect Firebase in the Logger first");navigator.clipboard.writeText(ep(c,"ironpulse_hub"));toast("Endpoint copied (it contains your room name — keep it private)")};
 
+
+/* ---------- Coach: muscle coverage, AI plan, weekly scorecard ---------- */
+const MKEY=Object.keys(ML);
+const SYN={pecs:"chest",pec:"chest",pectorals:"chest",delts:"shoulders",deltoids:"shoulders",shoulder:"shoulders",reardelts:"shoulders",trapezius:"traps",trap:"traps",latissimus:"lats",lat:"lats",back:"lats",upperback:"lats",erectors:"lowerback",spinalerectors:"lowerback",bicep:"biceps",tricep:"triceps",core:"abs",abdominals:"abs",oblique:"obliques",quadriceps:"quads",quad:"quads",hamstring:"hamstrings",glute:"glutes",abductor:"abductors",adductor:"adductors",calf:"calves"};
+const mkey=v=>{const t=String(v||"").toLowerCase().replace(/[^a-z]/g,"");return MKEY.includes(t)?t:SYN[t]||null};
+const SUGG={chest:"Chest press machine, Pec dec, Cable fly",shoulders:"Machine shoulder press, Cable lateral raise, Rear-delt fly",traps:"Machine or dumbbell shrug, Cable face pull",lats:"Lat pulldown, Seated cable row, Assisted pull-up",lowerback:"45° back extension, Machine back extension, Cable pull-through",biceps:"Cable curl, Preacher curl",triceps:"Cable pushdown, Overhead cable extension",abs:"Cable crunch, Ab crunch machine, Hanging knee raise",obliques:"Cable woodchop, Pallof press, Side plank",quads:"Leg press, Leg extension, Hack squat",hamstrings:"Seated or lying leg curl, Romanian deadlift, Cable pull-through",glutes:"Hip-thrust machine, Glute kickback, Leg press (feet high)",abductors:"Hip abduction machine, Cable hip abduction",adductors:"Hip adduction machine, Copenhagen plank",calves:"Standing calf raise, Seated calf raise, Leg-press calf raise"};
+const wkKeys=n=>{const c=wkS(TD());return Array.from({length:n},(_,i)=>addDays(c,-7*(n-1-i)))};
+function coverage(nw=12){const ws=wkKeys(nw),idx={};ws.forEach((w,i)=>idx[w]=i);const per={};MKEY.forEach(k=>per[k]={weeks:Array(nw).fill(0),sec:Array(nw).fill(0),last:null,total:0});const cardio=Array(nw).fill(0),sess=Array(nw).fill(0);
+ W.filter(isS).forEach(w=>{const d=D(w.start),i=idx[wkS(d)];(w.prim||[]).forEach(m=>{const p=per[mkey(m)];if(!p)return;p.total++;if(!p.last||d>p.last)p.last=d;if(i!=null)p.weeks[i]++});(w.sec||[]).forEach(m=>{const p=per[mkey(m)];if(p&&i!=null)p.sec[i]++});if(i!=null){cardio[i]+=N0(w.cardioMin);if(w.vol>0)sess[i]++}});
+ return{ws,per,cardio,sess,nw}}
+function covStat(p,nw){const l4=p.weeks.slice(nw-5,nw-1),avg=l4.reduce((a,b)=>a+b,0)/4,h12=p.weeks.reduce((a,b)=>a+b,0),ds=p.last?Math.round((Date.parse(TD())-Date.parse(p.last))/864e5):null;let st,c;
+ if(!p.total||h12===0){st=p.total?"Not trained in 12+ weeks":"Never trained";c="#f87171"}else if(avg<.5){st="Neglected";c="#fb923c"}else if(avg<1){st="Light";c="#fbbf24"}else if(avg<2){st="On track";c="#4ade80"}else{st="Strong";c="#22d3ee"}
+ return{avg,h12,ds,st,c}}
+const activePlan=()=>[...H.coach].sort((a,b)=>b.ts.localeCompare(a.ts))[0]||null;
+function targetsOf(plan){const t=((plan||{}).data||{}).weeklyTargets||{},mh={};if(t.muscleHits&&typeof t.muscleHits==="object")for(const[k,v]of Object.entries(t.muscleHits)){const m=mkey(k),n=num(v);if(m&&n>0)mh[m]=n}
+ const base=!Object.keys(mh).length;if(base)MKEY.forEach(k=>mh[k]=1);const cm=((plan||{}).data||{}).cardio||{};
+ return{mh,base,sess:num(t.strengthSessions)||3,car:num(t.cardioMinutes)||num(cm.minutesPerWeek)||150}}
+
+function renderCoach(){const cv=coverage(12),nw=cv.nw,T=targetsOf(activePlan()),rows=MKEY.map(k=>({k,p:cv.per[k],st:covStat(cv.per[k],nw)})).sort((a,b)=>a.st.avg-b.st.avg||(b.st.ds??9999)-(a.st.ds??9999));
+ $("covBoard").innerHTML=rows.map(({k,p,st})=>`<div class="crow"><div class="cn">${ML[k]}</div><div class="cs">${p.weeks.map((n,i)=>`<i class="${n>=3?"a3":n===2?"a2":n===1?"a1":""}${i===nw-1?" cur":""}" title="${esc(MON[+cv.ws[i].slice(5,7)-1]+" "+(+cv.ws[i].slice(8,10)))}: ${n} session${n===1?"":"s"}"></i>`).join("")}</div>
+  <div class="cm"><span class="chip2" style="background:${st.c}">${st.st}</span><span>${st.avg.toFixed(1)}/wk (last 4 full weeks)</span><span>${st.ds==null?"never logged":st.ds===0?"trained today":st.ds+" days since last"}</span></div>${st.avg<1?`<div class="sg">Try: ${esc(SUGG[k])}</div>`:""}</div>`).join("");
+ /* AI plan */
+ const pl=activePlan();$("coPlan").innerHTML=pl?planHTML(pl):`<h3>No plan yet</h3><div class="sub">The coverage above works on its own. For specific exercises and weekly targets, copy the coach packet into an AI and paste its reply back.</div>`;
+ /* scorecard */
+ const W8=8,cols=Array.from({length:W8},(_,i)=>nw-W8+i),tg=[["Strength sessions",T.sess,i=>cv.sess[i]],["Cardio min",T.car,i=>cv.cardio[i]],...Object.entries(T.mh).sort((a,b)=>ML[a[0]].localeCompare(ML[b[0]])).map(([k,n])=>[ML[k],n,i=>cv.per[k].weeks[i]])];
+ const cls=(v,t,cur)=>v>=t?"ok":cur?"prog":v>0?"part":"no",planFrom=pl?pl.from:null;
+ $("coTgt").textContent=T.base&&!pl?"· baseline targets (1 hit per muscle, 3 sessions, 150 cardio min) until you save an AI plan":T.base?"· AI plan targets (muscle targets default to 1 hit/week)":"· from your AI plan";
+ let g=`<table><tr><th></th>${cols.map((i,j)=>`<th>${MON[+cv.ws[i].slice(5,7)-1]} ${+cv.ws[i].slice(8,10)}${j===W8-1?"<br>now":(planFrom&&cv.ws[i]<planFrom?"<br><span style='opacity:.6'>pre-plan</span>":"")}</th>`).join("")}</tr>`;
+ const met=cols.map(()=>0);tg.forEach(([l,t,f])=>{g+=`<tr><td class="l">${esc(l)} <span class="sub">/ ${t}</span></td>${cols.map((i,j)=>{const v=f(i),c=cls(v,t,j===W8-1);if(v>=t)met[j]++;return`<td class="c ${c}">${Math.round(v)}</td>`}).join("")}</tr>`});
+ g+=`<tr><td class="l">Targets met</td>${cols.map((i,j)=>`<td class="c ${met[j]===tg.length?"ok":j===W8-1?"prog":met[j]/tg.length>=.6?"part":"no"}">${Math.round(met[j]/tg.length*100)}%</td>`).join("")}</tr></table>`;$("coGrid").innerHTML=g;
+ const lastW=nw-2,cur=nw-1,miss=tg.filter(([l,t,f])=>f(lastW)<t),curNeed=tg.filter(([l,t,f])=>f(cur)<t),daysLeft=7-((new Date(TD()+"T12:00:00").getDay()+6)%7);
+ const fm=(l,t,v)=>`${esc(l)} (${Math.round(v)}/${t})`;
+ $("coMiss").innerHTML=`<div class="miss"><b>Last week (${MON[+cv.ws[lastW].slice(5,7)-1]} ${+cv.ws[lastW].slice(8,10)}):</b> ${miss.length?"missed "+miss.map(([l,t,f])=>fm(l,t,f(lastW))).join(", "):'<span class="g2">every target met ✓</span>'}</div>
+  <div class="miss"><b style="color:#fbbf24">This week so far (${daysLeft} day${daysLeft===1?"":"s"} left incl. today):</b> ${curNeed.length?"still needed: "+curNeed.map(([l,t,f])=>fm(l,t,f(cur))).join(", "):'<span class="g2">all targets already met ✓</span>'}</div>`;
+ /* cardio / strength chart */
+ const lb=cv.ws.map(w=>MON[+w.slice(5,7)-1]+" "+(+w.slice(8,10)));
+ mk("cCoCar","bar",{labels:lb,datasets:[{label:"Cardio min",data:cv.cardio,backgroundColor:AL(C.c5),borderRadius:5,maxBarThickness:26},ln("Cardio target",cv.ws.map(()=>T.car),C.c4,{type:"line",borderDash:[6,5],pointRadius:0}),ln("Strength sessions",cv.sess,C.c1,{type:"line",yAxisID:"y1",tension:.25}),ln("Session target",cv.ws.map(()=>T.sess),C.c2,{type:"line",yAxisID:"y1",borderDash:[3,4],pointRadius:0})]},{scales:{x:axX,y:ax,y1:{...ax,position:"right",grid:{drawOnChartArea:false},suggestedMin:0,ticks:{...ax.ticks,precision:0}}}})}
+function planHTML(pl){const d=pl.data||{};
+ const ng=(d.neglected||[]).map(n=>{const k=mkey(n.muscle);return`<div style="margin:8px 0"><b>${esc(k?ML[k]:n.muscle)}</b> <span class="sub">${esc(n.why||"")}</span>${(n.exercises||[]).map(e=>`<div class="sub" style="margin:2px 0 0 10px">• <b style="color:var(--tx)">${esc(e.name)}</b>${e.sets?` · ${esc(e.sets)}×${esc(e.reps||"")}`:""} ${esc(e.note||"")}</div>`).join("")}</div>`}).join("");
+ const wp=(d.weekPlan||[]).length?`<h3 style="margin-top:10px">Suggested week</h3><table class="tbl">${d.weekPlan.map(w=>`<tr><th>${esc(w.day)}</th><td><b>${esc(w.focus||"")}</b> <span class="sub">${esc(((w.muscles||[]).map(m=>(mkey(m)&&ML[mkey(m)])||m)).join(", "))}</span>${(w.exercises||[]).length?`<div class="sub">${w.exercises.map(esc).join(" · ")}</div>`:""}</td></tr>`).join("")}</table>`:"";
+ const t=targetsOf(pl),tips=(d.tips||[]).length?`<h3 style="margin-top:10px">Tips</h3>${d.tips.map(x=>`<div class="sub">• ${esc(x)}</div>`).join("")}`:"";
+ return`<h3>Your plan <small>saved ${esc(pl.ts)} · targets: ${t.sess} strength sessions, ${t.car} cardio min${t.base?"":", "+Object.keys(t.mh).length+" muscle goals"}</small></h3><p>${esc(d.summary||"")}</p>${ng?`<h3 style="margin-top:6px">Muscles to add</h3>${ng}`:""}${(d.cardio||{}).notes?`<div class="sub" style="margin-top:6px"><b>Cardio:</b> ${esc(d.cardio.notes)}</div>`:""}${wp}${tips}`}
+
+const CO_SCHEMA='{"summary":"2-4 sentences","neglected":[{"muscle":"one of muscleKeys","why":"short reason","exercises":[{"name":"","sets":3,"reps":"10-12","note":""}]}],"weeklyTargets":{"strengthSessions":3,"cardioMinutes":150,"muscleHits":{"lats":2,"hamstrings":1}},"weekPlan":[{"day":"Mon","focus":"","muscles":["chest"],"exercises":["Chest press 3x10"]}],"cardio":{"minutesPerWeek":150,"notes":""},"tips":[""]}';
+$("coCopy").onclick=async()=>{const cv=coverage(12),nw=cv.nw,pl=activePlan(),T=targetsOf(pl),since=addDays(TD(),-120),ex={};
+ W.filter(isS).filter(w=>D(w.start)>=since).forEach(w=>{const seen=new Set();w.sets.forEach(x=>{if(!x.exercise)return;const e=ex[x.exercise]||(ex[x.exercise]={exercise:x.exercise,sessions:0,sets:0,last:""});e.sets++;if(!seen.has(x.exercise)){seen.add(x.exercise);e.sessions++}if(D(w.start)>e.last)e.last=D(w.start)})});
+ const exl=Object.values(ex).sort((a,b)=>b.sets-a.sets).slice(0,45),eq={machine:0,cable:0,dumbbell:0,barbell:0,smith:0,bodyweight_or_assisted:0};Object.values(ex).forEach(e=>{const n=e.exercise.toLowerCase();if(/machine|pec dec|leg press|pulldown|pull down|leg curl|leg extension/.test(n))eq.machine+=e.sets;if(/cable/.test(n))eq.cable+=e.sets;if(/dumbbell|\bdb\b/.test(n))eq.dumbbell+=e.sets;if(/barbell|\bbb\b/.test(n))eq.barbell+=e.sets;if(/smith/.test(n))eq.smith+=e.sets;if(/assisted|push.?up|pull.?up|plank/.test(n))eq.bodyweight_or_assisted+=e.sets});
+ const cov={};MKEY.forEach(k=>{const p=cv.per[k],st=covStat(p,nw);cov[k]={label:ML[k],hitsPerWeek:p.weeks,secondaryHitsPerWeek:p.sec,avgPerWeekLast4FullWeeks:+st.avg.toFixed(2),daysSinceLastTrained:st.ds,everTrainedSessions:p.total,status:st.st}});
+ const prev=pl?{savedAt:pl.ts,summary:(pl.data||{}).summary,targets:{strengthSessions:T.sess,cardioMinutes:T.car,muscleHits:T.base?"default 1 hit per muscle per week":T.mh},lastWeeksResult:{weeks:cv.ws.slice(-4),cardioMin:cv.cardio.slice(-4),strengthSessions:cv.sess.slice(-4)}}:null;
+ const pk={today:TD(),weekStartsOn:"Monday (the last array entry is the current, partial week)",muscleKeys:MKEY,weeks:cv.ws,muscleCoverage:cov,cardioMinutesPerWeek:cv.cardio,strengthSessionsPerWeek:cv.sess,exercisesUsedLast120Days:exl,equipmentHint:eq,recentSessions:W.filter(isS).sort((a,b)=>b.start.localeCompare(a.start)).slice(0,8).map(w=>({d:D(w.start),title:w.title,primary:w.prim,cardioMin:w.cardioMin})),bodyNow:snap(),currentPlan:prev};
+ const txt=`You are my strength & conditioning coach. Below is my IronPulse training data.\nTask: (1) find muscles that rarely or never get trained and say why that matters, (2) recommend specific exercises for each one - I mostly train on machines and cables (see equipmentHint), so prefer those and keep it practical, (3) set realistic weekly targets: strength sessions, hits per muscle per week, cardio minutes per week, (4) give a simple week plan. This is general fitness guidance, not medical advice; mention anything to check with a doctor or trainer.\n${pl?"currentPlan is the plan I saved last time with my recent results: review how I did and adjust the targets.":"currentPlan is null: this is my first plan."}\nReply with ONLY one JSON object (no prose, no markdown) in exactly this shape; use only the keys in muscleKeys for muscles:\n${CO_SCHEMA}\n\nDATA:\n${JSON.stringify(pk)}`;
+ try{await navigator.clipboard.writeText(txt);toast("Coach packet copied — paste it into your AI chat")}catch{$("coIn").value=txt;toast("Copy blocked — packet placed in the box")}
+ $("coInfo").textContent=`${exl.length} exercises, 12 weeks of coverage${pl?", plus your current plan":""} · ${Math.round(txt.length/1000)}k characters.`};
+$("coSave").onclick=()=>{let t=$("coIn").value.replace(/```json|```/g,"");const a=t.indexOf("{"),b=t.lastIndexOf("}");
+ try{const d=JSON.parse(t.slice(a,b+1));if(!d.weeklyTargets&&!d.neglected&&!d.summary)throw 0;
+  (d.neglected||[]).forEach(n=>{const k=mkey(n.muscle);if(k)n.muscle=k});
+  if(d.weeklyTargets&&d.weeklyTargets.muscleHits){const o={};for(const[k,v]of Object.entries(d.weeklyTargets.muscleHits)){const m=mkey(k);if(m)o[m]=v}d.weeklyTargets.muscleHits=o}
+  const c={id:"co_"+Date.now(),ts:new Date().toISOString().slice(0,19).replace("T"," "),from:wkS(TD()),data:d};H.coach.push(c);saveH();$("coIn").value="";toast("Plan saved ✓ — scorecard updated");renderCoach()}catch{toast("That doesn't look like the JSON reply")}};
+
 /* ---------- shell ---------- */
-function go(p){page=p;$("scroll").scrollTop=0;document.querySelectorAll("section").forEach(s=>s.classList.toggle("on",s.id==="p-"+p));document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.p===p));history.replaceState(0,0,"#"+p);
- ({dash:renderDash,body:renderBody,vault:renderVault,ai:renderAI})[p]();$("sub").textContent=`${W.length} workouts · ${H.metrics.length} vitals · ${build().panels.length} blood reports · ${H.claude.length} AI analyses`}
+function go(p){page=p;W=W.map(nW);$("scroll").scrollTop=0;document.querySelectorAll("section").forEach(s=>s.classList.toggle("on",s.id==="p-"+p));document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.p===p));history.replaceState(0,0,"#"+p);
+ try{({dash:renderDash,body:renderBody,vault:renderVault,ai:renderAI,coach:renderCoach})[p]()}catch(e){console.error(e);toast("Display problem: "+(e.message||e))}$("sub").textContent=`${W.length} workouts · ${H.metrics.length} vitals · ${build().panels.length} blood reports · ${H.claude.length} AI analyses`}
 $("nav").onclick=e=>{const b=e.target.closest("button");if(b)go(b.dataset.p)};
 $("rng").onclick=e=>{const b=e.target.closest("button");if(!b)return;range=b.dataset.r;rsel=null;if(grpAuto)grp=autoGrp();saveView();renderDash()};
 $("rsel").onchange=()=>{rsel=$("rsel").value;saveView();renderDash()};
@@ -535,11 +668,26 @@ $("hi").onclick=()=>{const n=prompt("Your name?");if(n){localStorage.setItem(NK,
 
 const GK="ironpulse_gemini_api_key",GM="ironpulse_gemini_model";
 function openSet(){$("sKey").value=localStorage.getItem(GK)||"";$("sMod").value=localStorage.getItem(GM)||"gemini-3.5-flash-lite";const c=jp(FK,{});$("sFA").value=c.apiKey||"";$("sFP").value=c.projectId||"";$("sFU").value=c.databaseURL||"";$("sFR").value=c.roomPassphrase||"";$("sMsg").textContent="";$("modal").classList.add("on")}
-async function saveSet(){localStorage.setItem(GK,$("sKey").value.trim());localStorage.setItem(GM,$("sMod").value);const c={apiKey:$("sFA").value.trim(),projectId:$("sFP").value.trim(),databaseURL:$("sFU").value.trim().replace(/\/+$/,""),roomPassphrase:$("sFR").value.trim()};
- if(c.databaseURL&&c.roomPassphrase){localStorage.setItem(FK,JSON.stringify(c));$("sMsg").textContent="Saved. Syncing…";await pull();await push();$("sMsg").textContent="Connected ✓ shared with the Logger"}else{localStorage.removeItem(FK);pill("Local");$("sMsg").textContent="Key saved. Add Database URL + passphrase for cloud sync."}}
+const cleanURL=u=>{u=String(u||"").replace(/[\u200B-\u200D\uFEFF\u00A0]/g,"").replace(/[“”‘’"']/g,"").trim();if(u&&!/^https?:\/\//i.test(u))u="https://"+u.replace(/^\/+/,"");try{const x=new URL(u);u=x.origin}catch{}return u.replace(/\/+$/,"").replace(/^http:/i,"https:")};
+const cleanTxt=v=>String(v||"").replace(/[\u200B-\u200D\uFEFF\u00A0]/g,"").trim();
+const bad=m=>`<span style="color:#f87171">${esc(m)}</span>`;
+async function saveSet(){localStorage.setItem(GK,cleanTxt($("sKey").value));localStorage.setItem(GM,$("sMod").value);
+ const c={apiKey:cleanTxt($("sFA").value),projectId:cleanTxt($("sFP").value),databaseURL:cleanURL($("sFU").value),roomPassphrase:cleanTxt($("sFR").value)};$("sFU").value=c.databaseURL;
+ if(c.databaseURL&&c.roomPassphrase){localStorage.setItem(FK,JSON.stringify(c));$("sMsg").textContent="Saved. Syncing…";const ok=await pull();if(ok){await push();$("sMsg").textContent="Connected ✓ shared with the Logger"}else $("sMsg").innerHTML="✗ Not connected. "+bad(lastErr)}
+ else{localStorage.removeItem(FK);pill("Local");$("sMsg").textContent="Key saved. Add Database URL + passphrase for cloud sync."}}
+$("sTest").onclick=async()=>{const m=$("sMsg"),u=cleanURL($("sFU").value),room=cleanTxt($("sFR").value),L=[];const line=(ok,t)=>{L.push(`${ok?"✓":"✗"} ${esc(t)}`);m.innerHTML=L.join("<br>")};m.textContent="Testing…";
+ try{const x=new URL(u);line(x.protocol==="https:","Address: "+x.host);if(!/firebaseio\.com$|firebasedatabase\.app$/.test(x.host))line(false,"That doesn't look like a Firebase Realtime Database host (should end in firebaseio.com or firebasedatabase.app).")}catch{line(false,"Database URL isn't a valid address");return}
+ line(!!room,room?`Room passphrase: ${room.length} characters`:"Room passphrase is empty");
+ line(navigator.onLine,navigator.onLine?"Device reports it is online":"Device reports it is OFFLINE");
+ for(const[n,p]of[["Workout data","ironpulse_rooms"],["Hub data","ironpulse_hub"]]){const t0=performance.now();try{const b=await jget(`${u}/${p}/${encodeURIComponent(room)}.json`,{ms:10000});line(true,`${n}: reachable in ${Math.round(performance.now()-t0)} ms · ${b?(Array.isArray(b.workouts)?b.workouts.length+" workouts":Object.keys(b).join(", ")+" found"):"nothing saved there yet"}`)}catch(e){line(false,`${n}: ${e.message}`)}}
+ try{let tot=0;const sz=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i),n=(k.length+(localStorage.getItem(k)||"").length)*2;tot+=n;sz.push([k,n])}sz.sort((a,b)=>b[1]-a[1]);
+  let can=true;try{localStorage.setItem("__ip_test","x".repeat(100000));localStorage.removeItem("__ip_test")}catch{can=false}
+  line(can,`Browser storage for this site: ${(tot/1048576).toFixed(2)} MB used (all your apps on rashidsultan.github.io share it) · ${can?"room to write":"FULL — new data can't be saved on this device"}`);
+  line(true,"Biggest items: "+sz.slice(0,4).map(([k,n])=>`${k} ${(n/1024).toFixed(0)} KB`).join(" · "))}catch{}
+ L.push("Done.");m.innerHTML=L.join("<br>")};
 $("setBtn").onclick=openSet;$("pill").onclick=openSet;$("pill").style.cursor="pointer";$("sClose").onclick=()=>$("modal").classList.remove("on");$("sSave").onclick=saveSet;
-$("sPull").onclick=async()=>{await pull();$("sMsg").textContent="Pulled latest ✓"};$("sPush").onclick=async()=>{await push();$("sMsg").textContent="Pushed ✓"};
-load();if(grpAuto)grp=autoGrp();hi();go((h=>["dash","body","vault","ai"].includes(h)?h:h==="claude"?"ai":"dash")(location.hash.slice(1)));pull();
+$("sPull").onclick=async()=>{$("sMsg").textContent="Pulling…";const ok=await pull();$("sMsg").innerHTML=ok?"Pulled latest ✓":"✗ "+bad(lastErr)};$("sPush").onclick=async()=>{$("sMsg").textContent="Pushing…";if(!pulledOK)await pull();const ok=await push();$("sMsg").innerHTML=ok?"Pushed ✓":"✗ "+bad(lastErr)};
+load();if(grpAuto)grp=autoGrp();hi();go((h=>["dash","body","vault","ai","coach"].includes(h)?h:h==="claude"?"ai":"dash")(location.hash.slice(1)));pull();
 </script>
 
 
