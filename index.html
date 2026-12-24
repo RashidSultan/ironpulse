@@ -211,10 +211,18 @@ const addDays=(d,n)=>new Date(Date.parse(d)+n*864e5).toISOString().slice(0,10),a
 const N0=v=>{const n=typeof v==="number"?v:num(v);return n==null||!isFinite(n)?0:n};
 const nW=w=>({...w,vol:N0(w.vol),cal:N0(w.cal),cardioMin:N0(w.cardioMin),dur:N0(w.dur),intakeCal:num(w.intakeCal),sets:(Array.isArray(w.sets)?w.sets:[]).map(x=>({...x,weight:N0(x.weight),reps:N0(x.reps)}))});
 const isS=w=>w.vol>0||w.cardioMin>0||w.dur>0;
+/* entries the user removed are remembered (shared with the logger) so syncing from another device can't bring them back */
+const DK="ironpulse_deleted_v1",KNOWN_BAD=["w_1797959012711"];
+let DEL=(()=>{let o={};try{o=JSON.parse(localStorage.getItem(DK)||"{}")||{}}catch{}KNOWN_BAD.forEach(i=>{if(!o[i])o[i]=1});return o})();
+const mergeDel=o=>{if(o&&typeof o==="object")for(const[k,v]of Object.entries(o))if(!DEL[k])DEL[k]=v};
+const saveDel=()=>{try{localStorage.setItem(DK,JSON.stringify(DEL))}catch{}};
+/* only these flat keys are body-composition numbers; anything else inside a workout's flat "labs" is not allowed to pose as body data */
+const BODYK=/^(bmi|bmr|bodyage|bodyfat|bodytype|bonemass|heartrate|leanbody|musclemass|fatmass|protein|skeletal|subcutaneous|visceral|water|weight)/i;
+const strayLabs=w=>{const L=w.labs;if(!L||typeof L!=="object")return null;const o={};for(const[k,v]of Object.entries(L)){if(v&&typeof v==="object")continue;if(!BODYK.test(k))o[k]=v}return Object.keys(o).length?o:null};
 const HARR=["metrics","labs","claude","coach","bp","vit","cond","meds","vax","visits","wear","ltxt","lrep","alg","glp","glpev"];
 let storeFull=false;
 const store=(k,v)=>{try{localStorage.setItem(k,v);return true}catch(e){storeFull=true;return false}};
-function load(){const a=jp(LK,[]);W=(Array.isArray(a)?a:[]).filter(Boolean).map(nW);H=Object.assign({metrics:[],labs:[],claude:[],coach:[]},jp(HK,{}));HARR.forEach(k=>{if(!Array.isArray(H[k]))H[k]=[]});["refs","lflag","person"].forEach(k=>{if(!H[k]||typeof H[k]!=="object")H[k]={}})}
+function load(){const a=jp(LK,[]);W=(Array.isArray(a)?a:[]).filter(w=>w&&!DEL[w.id]).map(nW);H=Object.assign({metrics:[],labs:[],claude:[],coach:[]},jp(HK,{}));HARR.forEach(k=>{if(!Array.isArray(H[k]))H[k]=[]});["refs","lflag","person"].forEach(k=>{if(!H[k]||typeof H[k]!=="object")H[k]={}})}
 const saveH=()=>{if(!store(HK,JSON.stringify(H)))toast("Storage full on this device — saved in memory only");push()};
 function toast(t){const e=$("toast");e.textContent=t;e.classList.add("on");setTimeout(()=>e.classList.remove("on"),1800)}
 function pill(t,bad){const p=$("pill");p.textContent=t;p.className="pill "+(bad?"bad":t==="Local"?"":"ok")}
@@ -222,7 +230,7 @@ function pill(t,bad){const p=$("pill");p.textContent=t;p.className="pill "+(bad?
 /* ---------- cloud (hub data lives in its own path; logger data is only read) ---------- */
 const cfg=()=>{const c=jp(FK,null);return c&&c.databaseURL&&c.roomPassphrase?c:null};
 const ep=(c,p)=>`${c.databaseURL.trim().replace(/\/+$/,"")}/${p}/${encodeURIComponent(c.roomPassphrase.trim())}.json`;
-let pulledOK=false,dirty=false,lastErr="";
+let pulledOK=false,dirty=false,lastErr="",roomDirty=false;
 /* one request with a timeout and a human-readable failure reason (Safari just says "Load failed") */
 async function jget(url,opt={}){const ac=new AbortController(),t=setTimeout(()=>ac.abort(),opt.ms||12000);let r;
  try{r=await fetch(url,{cache:"no-store",signal:ac.signal,...opt.init})}
@@ -236,15 +244,20 @@ const fail=e=>{lastErr=e.message||String(e);pulledOK=false;pill("Sync error",1);
 async function pull(){const c=cfg();if(!c){pill("Local");return false}
  pill("Syncing…");let ok=false;
  try{const[a,b]=await Promise.all([jget(ep(c,"ironpulse_rooms")),jget(ep(c,"ironpulse_hub"))]);
-  if(a&&Array.isArray(a.workouts)){const m=new Map(W.map(w=>[w.id,w]));a.workouts.forEach(w=>m.set(w.id,w));W=[...m.values()].filter(Boolean).map(nW);store(LK,JSON.stringify(W))}
+  if(a)mergeDel(a.deleted);saveDel();if(a&&Array.isArray(a.workouts)){roomDirty=a.workouts.some(w=>w&&DEL[w.id]);const m=new Map(W.map(w=>[w.id,w]));a.workouts.forEach(w=>m.set(w.id,w));W=[...m.values()].filter(w=>w&&!DEL[w.id]).map(nW);store(LK,JSON.stringify(W))}
   if(b)["refs","lflag","person"].forEach(k=>{if(b[k]&&typeof b[k]==="object")H[k]={...b[k],...(H[k]||{})}});
   if(b)for(const k of HARR){const m=new Map((H[k]||[]).map(x=>[x.id,x]));(Array.isArray(b[k])?b[k]:Object.values(b[k]||{})).forEach(x=>m.set(x.id,x));H[k]=[...m.values()]}
   store(HK,JSON.stringify(H));pulledOK=true;lastErr="";ok=true;
   if(storeFull){pill("Storage full",1);$("pill").title="Synced, but this device's browser storage is full, so new data is kept in memory only. Tap API & Sync → Test connection to see what is using the space."}else{pill("Cloud live");$("pill").title=""}}catch(e){fail(e)}
- go(page);if(ok&&dirty){dirty=false;push()}return ok}
+ go(page);if(ok&&dirty){dirty=false;push()}if(ok&&roomDirty){roomDirty=false;pushRoom()}return ok}
 async function push(){const c=cfg();if(!c)return false;
  if(!pulledOK){dirty=true;lastErr=lastErr||"Not pushed: this device hasn't read the cloud copy yet, so pushing could overwrite it.";return false}
  try{await jget(ep(c,"ironpulse_hub"),{init:{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({...H,updatedAt:Date.now()})}});pill("Cloud live");return true}catch(e){return fail(e)}}
+/* write the workout room back (only used to remove entries): re-read the cloud copy first so nothing added in the meantime is lost */
+async function pushRoom(){const c=cfg();if(!c||!pulledOK)return false;
+ try{const cur=await jget(ep(c,"ironpulse_rooms")),m=new Map((cur&&Array.isArray(cur.workouts)?cur.workouts:[]).filter(Boolean).map(w=>[w.id,w]));W.forEach(w=>m.set(w.id,w));
+  const list=[...m.values()].filter(w=>!DEL[w.id]);
+  await jget(ep(c,"ironpulse_rooms"),{init:{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({updatedAt:Date.now(),projectId:(cur&&cur.projectId)||c.projectId||"",workouts:list,deleted:DEL})}});return true}catch(e){lastErr=e.message||String(e);return false}}
 
 /* ---------- normalize everything into series ---------- */
 function build(end){
@@ -254,7 +267,7 @@ function build(end){
  const bp=(d,s)=>{const m=/^(\d{2,3})\s*\/\s*(\d{2,3})$/.exec(s||"");if(m){add("sys",d,+m[1]);add("dia",d,+m[2])}};
  Wb.forEach(w=>{add("weight",w.start,w.weightLbs);add("sleep",w.start,w.sleepHours);bp(w.start,w.bp);
   const L=w.labs;if(L&&typeof L==="object"){const flat={};
-   for(const[k,v]of Object.entries(L)){if(v&&typeof v==="object")panels.push({d:D(k),vals:v});else flat[k]=v}
+   for(const[k,v]of Object.entries(L)){if(v&&typeof v==="object")panels.push({d:D(k),vals:v});else if(BODYK.test(k))flat[k]=v}
    if(Object.keys(flat).length){comp.push({d:D(w.start),...flat});add("hrR",w.start,num(flat.heartRateBpm));add("bf",w.start,num(flat.bodyFatPercent));add("muscle",w.start,num(flat.skeletalMuscleMassLbs))}}});
  Hm.forEach(m=>{add("weight",m.ts,m.weightLbs);add("hrR",m.ts,m.hrRest);add("hrW",m.ts,m.hrWorkout);add("sleep",m.ts,m.sleep);bp(m.ts,m.bp)});
  (H.bp||[]).forEach(r=>{if(!end||r.d<=end){add("sys",r.d,r.sys);add("dia",r.d,r.dia)}});(H.vit||[]).forEach(v=>{if((!end||v.d<=end)&&v.wlb)add("weight",v.d,v.wlb)});
@@ -494,7 +507,7 @@ window.addEventListener("storage",e=>{if(e.key===LK||e.key===HK){load();go(page)
 
 /* ---------- vault ---------- */
 const nowL=()=>{const d=new Date(),p=n=>String(n).padStart(2,"0");return`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`};
-function renderVault(){if(!$("cDate").value)$("cDate").value=nowL();if(!$("lDate").value)$("lDate").value=nowL().slice(0,10);
+function renderVault(){if(!$("cDate").value)$("cDate").value=nowL();
  const it=[];W.forEach(w=>it.push({d:w.start,c:C.c1,t:w.title,s:(w.vol?w.vol.toLocaleString()+" lb · ":"")+(w.cardioMin?w.cardioMin+" min cardio · ":"")+(w.weightLbs?w.weightLbs+" lb":"")}));
  H.metrics.forEach(m=>it.push({d:m.ts,c:C.c4,t:"Vitals logged",s:[m.weightLbs&&m.weightLbs+" lb",m.hrRest&&"rest HR "+m.hrRest,m.hrWorkout&&"workout HR "+m.hrWorkout,m.bp&&"BP "+m.bp,m.sleep&&m.sleep+" h sleep",m.intake&&m.intake+" cal",m.note].filter(Boolean).join(" · ")}));
  H.labs.forEach(l=>it.push({d:l.date,c:C.c5,t:"Blood report",s:Object.keys(l.values).length+" markers"}));
@@ -504,7 +517,7 @@ $("saveCap").onclick=()=>{const v=id=>$(id).value.trim(),e={id:"m_"+Date.now(),t
  if(!e.weightLbs&&!e.hrRest&&!e.hrWorkout&&!e.bp&&!e.sleep&&!e.intake&&!e.note)return toast("Nothing to save");
  H.metrics.push(e);saveH();["cW1","cHR1","cHR2","cBP1","cSl","cIn","cNote"].forEach(i=>$(i).value="");toast("Saved to vault ✓");renderVault()};
 $("saveLab").onclick=()=>{const vals={};$("lTxt").value.split("\n").forEach(l=>{const m=/^(.+?)\s*[:=\t]\s*(.+)$/.exec(l.trim());if(m)vals[m[1].trim()]=m[2].trim()});
- if(!Object.keys(vals).length)return toast("Add lines like Glucose: 91 mg/dL");H.labs.push({id:"l_"+Date.now(),date:$("lDate").value||nowL().slice(0,10),values:vals});saveH();$("lTxt").value="";toast("Blood report saved ✓");renderVault()};
+ if(!Object.keys(vals).length)return toast("Add lines like Glucose: 91 mg/dL");const ld=$("lDate").value;if(!ld)return toast("Pick the date printed on the lab report first");if(!confirm(`Save ${Object.keys(vals).length} result${Object.keys(vals).length>1?"s":""} as a blood report collected on ${ld}${ld>=TD()?"\n\nThat is today or later. Lab reports are normally older. Is the date right?":""}\n\n`+Object.entries(vals).slice(0,8).map(([k,v])=>k+": "+v).join("\n")+(Object.keys(vals).length>8?"\n…":"")))return;H.labs.push({id:"l_"+Date.now(),date:ld,values:vals});saveH();$("lTxt").value="";toast("Blood report saved ✓");renderVault()};
 
 /* ---------- bulk blood-report import ---------- */
 function toISO(t){t=String(t||"").trim().replace(/^(date|report date|collected|collection date|drawn)\s*[:\-–]\s*/i,"").replace(/[#*_]/g,"").trim();let m;
@@ -540,6 +553,7 @@ function parseLabs(text,fallback){const out={};let n=0;const put=(d,k,v)=>{k=Str
 function parseLabJSON(t){try{const j=JSON.parse(t),a=Array.isArray(j)?j:j.labs;if(!Array.isArray(a))return null;const out={};let n=0;a.forEach(r=>{const d=toISO(r.date);if(d&&r.values&&typeof r.values==="object"){out[d]={...(out[d]||{}),...r.values};n+=Object.keys(r.values).length}});return{out,n}}catch{return null}}
 function bulkSave(text){const tt=String(text).trim(),{out,n}=(/^[\[{]/.test(tt)&&parseLabJSON(tt))||parseLabs(text,null),ds=Object.keys(out).sort();
  if(!ds.length){$("bulkMsg").textContent="Couldn't find any dated results. Put a date line (2023-04-12) above each group of “Marker: value” lines, or use a table with a Date column.";return}
+ if(!confirm(`Save ${n} results in ${ds.length} blood report${ds.length>1?"s":""}?\n\nCollection dates: ${ds.slice(0,6).join(", ")}${ds.length>6?" … "+ds[ds.length-1]:""}\n\nThese come from the dates in your file, not from today.`))return;
  ds.forEach(d=>{const ex=H.labs.find(l=>D(l.date)===d);if(ex)ex.values={...ex.values,...out[d]};else H.labs.push({id:"l_"+d.replace(/-/g,"")+"_"+Math.random().toString(36).slice(2,6),date:d,values:out[d]})});
  saveH();$("bulkMsg").textContent=`Imported ${ds.length} report${ds.length>1?"s":""} (${ds[0]} → ${ds[ds.length-1]}) with ${n} results.`;$("lBulk").value="";toast("Blood reports imported ✓");renderVault()}
 $("bulkGo").onclick=()=>bulkSave($("lBulk").value);
@@ -677,7 +691,7 @@ $("coSave").onclick=()=>{let t=$("coIn").value.replace(/```json|```/g,"");const 
   const c={id:"co_"+Date.now(),ts:new Date().toISOString().slice(0,19).replace("T"," "),from:wkS(TD()),data:d};H.coach.push(c);saveH();$("coIn").value="";toast("Plan saved ✓ — scorecard updated");renderCoach()}catch{toast("That doesn't look like the JSON reply")}};
 
 /* ---------- Records: clinic, home BP, labs, wearable, meds, visits ---------- */
-const RTABS=[["over","Overview"],["bp","Blood pressure"],["labs","Labs"],["body","Body & vitals"],["wear","Wearable"],["glp","Mounjaro"],["cond","Conditions"],["meds","Medications"],["vax","Vaccines"],["visits","Visits"],["data","Data & AI"]];
+const RTABS=[["over","Overview"],["bp","Blood pressure"],["labs","Labs"],["body","Body & vitals"],["wear","Wearable"],["glp","Mounjaro"],["cond","Conditions"],["meds","Medications"],["vax","Vaccines"],["visits","Visits"],["chk","Data check"],["data","Data & AI"]];
 let rtab="over";try{rtab=localStorage.getItem("ironpulse_rec_tab")||"over"}catch{}
 let rsrc="all",rbg="day",rcat="All",rsel_m=null,rq="",rvn=60,rvk="All";
 const RC={},rec=k=>H[k]||[],rid=p=>p+"_"+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
@@ -703,8 +717,8 @@ const adm=(p,d)=>d?`<span class="sub">${esc(p)} ${fmtDate(d)}</span>`:"";
 function recDestroy(){Object.keys(charts).filter(k=>k.startsWith("r_")).forEach(k=>{charts[k].destroy();delete charts[k]})}
 function renderRec(){recDestroy();
  $("recTabs").innerHTML=RTABS.map(([k,l])=>`<button data-t="${k}" class="${k===rtab?"on":""}">${esc(l)}</button>`).join("");
- const f={over:rOver,bp:rBP,labs:rLabs,body:rBody,wear:rWear,glp:rGlp,cond:rCond,meds:rMeds,vax:rVax,visits:rVisits,data:rData}[rtab]||rOver;
- try{f()}catch(e){console.error(e);$("recBody").innerHTML=`<div class="g">Couldn't draw this section: ${esc(e.message||e)}</div>`}}
+ const f={over:rOver,bp:rBP,labs:rLabs,body:rBody,wear:rWear,glp:rGlp,cond:rCond,meds:rMeds,vax:rVax,visits:rVisits,chk:rChk,data:rData}[rtab]||rOver;
+ try{f();if(rtab!=="chk"){const n=chkCount();if(n)$("recBody").insertAdjacentHTML("afterbegin",`<div class="glpb warn" id="ckBan"><span>⚠ ${n} item${n>1?"s":""} in your data need${n>1?"":"s"} a look</span><small>tap to review</small></div>`);if($("ckBan"))$("ckBan").onclick=()=>{rtab="chk";try{localStorage.setItem("ironpulse_rec_tab","chk")}catch{}renderRec();$("scroll").scrollTop=0}}}catch(e){console.error(e);$("recBody").innerHTML=`<div class="g">Couldn't draw this section: ${esc(e.message||e)}</div>`}}
 $("recTabs").onclick=e=>{const b=e.target.closest("button");if(!b)return;rtab=b.dataset.t;try{localStorage.setItem("ironpulse_rec_tab",rtab)}catch{}renderRec();$("scroll").scrollTop=0};
 const emptyRec=`<div class="g"><h3>No records imported yet</h3><p class="sub">Go to the <b>Data &amp; AI</b> tab and import your records file once. After that, everything here fills in, syncs to your other devices and keeps growing as you add more.</p><button class="btn p" onclick="rtab='data';renderRec()">Open Data &amp; AI</button></div>`;
 const hasRec=()=>["bp","vit","cond","meds","vax","visits","wear"].some(k=>rec(k).length)||H.labs.length>0;
@@ -852,7 +866,7 @@ function rData(){const n=k=>rec(k).length,tot=["bp","vit","cond","meds","vax","v
  <div class="g" style="margin-top:12px" id="rpView">${prev?analysisHTML(prev):`<h3>No records analysis yet</h3><div class="sub">Each analysis is saved with a snapshot of your key numbers. The AI page lists them all, and Compare shows what moved.</div>`}</div>
  ${list.length>1?`<div class="g" style="margin-top:12px"><h3>Records analysis history <small>${list.length} saved · tap to open</small></h3>${list.map(c=>`<button class="hrow" data-id="${esc(c.id)}"><b>${esc(c.ts.slice(0,16))}</b><span>${esc(((c.data||{}).summary||"").slice(0,110))}</span></button>`).join("")}</div>`:""}
  <div class="g" style="margin-top:12px"><h3>④ Add new documents later</h3><p class="sub">Got a new lab report, BP export or another wearable PDF? Copy this prompt, paste it into any AI together with the document's text, then import the JSON it returns with ① above. Existing marker names are reused, so charts keep matching.</p><button class="btn" id="cvCopy">Copy "convert a new document" prompt</button></div>`;
- $("rpFile").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;try{const r=importPack(JSON.parse(await f.text()));const bits=Object.entries(r.c).map(([k,v])=>`${v} ${k}`).join(", ");$("rpMsg").innerHTML=`<b style="color:var(--c5)">Imported ✓</b> ${r.nl} lab results${bits?", "+bits:""}.`;toast("Records imported ✓");setTimeout(()=>{rData()},900)}catch(err){$("rpMsg").innerHTML=`<b style="color:#f87171">${esc(err.message||"Couldn't read that file")}</b>`}};
+ $("rpFile").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;try{const pj=JSON.parse(await f.text());if(pj&&pj.type==="ironpulse-records-pack"){const ld=(pj.labs||[]).map(x=>toISO(x.date)).filter(Boolean).sort(),nv=(pj.labs||[]).reduce((a,x)=>a+Object.keys(x.values||{}).length,0);if(!confirm(`Import this records file?\n\n${(pj.labs||[]).length} blood reports (${nv} results)${ld.length?`, collection dates ${ld[0]} to ${ld[ld.length-1]}`:""}\n${(pj.bp||[]).length} blood pressure readings\n${(pj.medications||[]).length} medications, ${(pj.visits||[]).length} visits, ${(pj.conditions||[]).length} conditions\n\nDates come from the file. Nothing is dated today.${ld.length&&ld[ld.length-1]>=TD()?"\n\nWARNING: a blood report is dated today or later.":""}`)){$("rpMsg").innerHTML="Cancelled. Nothing was imported.";return}}const r=importPack(pj);const bits=Object.entries(r.c).map(([k,v])=>`${v} ${k}`).join(", ");$("rpMsg").innerHTML=`<b style="color:var(--c5)">Imported ✓</b> ${r.nl} lab results${bits?", "+bits:""}.`;toast("Records imported ✓");setTimeout(()=>{rData()},900)}catch(err){$("rpMsg").innerHTML=`<b style="color:#f87171">${esc(err.message||"Couldn't read that file")}</b>`}};
  const dl=(obj,name)=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(obj,null,1)],{type:"application/json"}));a.download=name;a.click()};
  $("exAll").onclick=()=>dl(recAll(true),"ironpulse_full_export_"+TD()+".json");
  $("exCopy").onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify(recAll(true)));toast("Full file copied")}catch{toast("Copy blocked — use Download instead")}};
@@ -920,6 +934,54 @@ function glpChart(s){const now=Date.now(),first=Date.parse(s.ds[0].d+"T00:00:00"
   const a=glpLevel(s.ds,t);act.push(t<=now?+a.toFixed(2):null);pr.push(t>=now-step?+(s.stopped?a:glpLevel([...s.ds,...sched],t)).toFixed(2):null);
   const d=idx.get(i);mk2.push(d&&t<=now+step?+a.toFixed(2):null)}
  rmk("r_glp","line",{labels,datasets:[ln("Estimated level (mg eq)",act,C.c1,{fill:true,pointRadius:0,tension:.2,pointHoverRadius:3}),ln("Projection",pr,C.c3,{borderDash:[6,5],pointRadius:0,backgroundColor:"transparent",tension:.2}),ln("Dose taken",mk2,C.c4,{showLine:false,pointRadius:6,pointStyle:"triangle",pointBackgroundColor:C.c4,backgroundColor:C.c4,borderColor:C.c4})]},{plugins:{legend:{labels:{color:"#cbd5e1",boxWidth:10,font:{size:11}}},tooltip:{callbacks:{label:c=>c.raw==null?null:`${c.dataset.label}: ${c.raw} mg eq`}}}})}
+
+/* ---------- Data check: suspicious entries, duplicates, unit errors ---------- */
+const CK_IMP=/^w_\d+_\d+$/,CK_STOP=new Set(["machine","cable","wide","grip","hammer","seated","standing","the","moving","chair","rope","v","handle","of","and","high","low","with","hs","mts"]);
+const ckNorm=n=>{n=String(n||"").toLowerCase().replace(/\(([^)]*)\)/g," $1 ");let t=(n.match(/[a-z]+/g)||[]).filter(x=>!CK_STOP.has(x)).map(x=>x.replace(/s+$/,""));t=t.map(x=>x==="pulldown"?"pull":x).filter(x=>x!=="down");return new Set(t)};
+const ckCache=new WeakMap();
+const ckEx=w=>{let r=ckCache.get(w);if(r)return r;const m=new Map();(w.sets||[]).forEach(s=>{if(N0(s.weight)||N0(s.reps)){const t=ckNorm(s.exercise);if(t.size)m.set([...t].sort().join("|"),t)}});r=[...m.values()];ckCache.set(w,r);return r};
+const ckSim=(a,b)=>{const A=ckEx(a),B=ckEx(b);if(!A.length||!B.length)return 0;let m=0;A.forEach(x=>{if(B.some(y=>{let i=0;x.forEach(t=>{if(y.has(t))i++});return i>0&&i/(x.size+y.size-i)>=.5}))m++});return m/A.length};
+const CK_TAG={EXACT:["Exact copy","Same day, same time, same volume and sets as a session you already have."],NEAR:["Near copy","Same day and sets as a session you already have, volume off by a few percent."],DOUBLED:["Doubled copy","Volume is exactly double a session you already have (two logs merged into one)."],LIGHT:["Another copy of the same session","Same day and the same exercises as a session you already have, but a different set of numbers (often a one-line-per-exercise summary or a second log at another time)."],MAYBE:["Maybe the same session","Same day, only half of the exercises overlap. Could be a second workout."]};
+function chkScan(){
+ const cand=W.filter(w=>CK_IMP.test(w.id)),oth=W.filter(w=>!CK_IMP.test(w.id)),dd=(a,b)=>Math.abs((Date.parse(D(a))-Date.parse(D(b)))/864e5),res={EXACT:[],NEAR:[],DOUBLED:[],LIGHT:[],MAYBE:[],NEW:[]};
+ cand.forEach(w=>{let best=null;oth.forEach(o=>{if(dd(w.start,o.start)>1)return;const s=ckSim(w,o),sd=D(w.start)===D(o.start);if(!best||s>best.s||(s===best.s&&sd&&!best.sd))best={o,s,sd}});
+  let tag="NEW";const ns=(w.sets||[]).length;
+  if(best){const{o,s,sd}=best,v=w.vol,ov=o.vol;
+   if(sd&&v>0&&Math.abs(v-ov)<=Math.max(2,.01*v)&&ns===(o.sets||[]).length)tag="EXACT";
+   else if(sd&&v>0&&Math.abs(v-ov)<=.05*v&&ns===(o.sets||[]).length)tag="NEAR";
+   else if(v>0&&ov>0&&Math.abs(v/ov-2)<.03&&s>=.5)tag="DOUBLED";
+   else if(s>=.6)tag="LIGHT";else if(s>=.3)tag="MAYBE"}
+  res[tag].push({w,o:best?best.o:null,s:best?best.s:0})});
+ const stray=[];W.forEach(w=>{const s=strayLabs(w);if(s)stray.push({w,vals:s})});
+ const dur=W.filter(w=>w.dur>240);
+ return{...res,stray,dur,cand:cand.length}}
+const chkCount=()=>{try{const s=chkScan();return s.stray.length+s.EXACT.length+s.NEAR.length+s.DOUBLED.length+s.dur.length}catch{return 0}};
+function chkMatch(vals){const nums=Object.values(vals).map(num).filter(v=>v!=null);if(nums.length<4)return null;let best=null;H.labs.forEach(p=>{const pv=new Set(Object.values(p.values).map(num).filter(v=>v!=null));const m=nums.filter(v=>pv.has(v)).length;if(m/nums.length>=.6&&(!best||m>best.m))best={d:D(p.date),m}});return best}
+const ckDl=(obj,name)=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(obj)],{type:"application/json"}));a.download=name;a.click()};
+let ckOpen={};
+function rChk(){const S=chkScan(),tot=S.stray.length+S.EXACT.length+S.NEAR.length+S.DOUBLED.length+S.LIGHT.length+S.MAYBE.length+S.dur.length;
+ const row=(it,tag,chk)=>{const w=it.w,o=it.o;return`<tr><td style="width:28px"><input type="checkbox" data-ck="${esc(w.id)}" ${chk?"checked":""}></td><td><b>${esc(D(w.start))}</b><div class="sub">${esc(w.start.slice(11,16))} · ${esc(w.title)}</div><div class="sub">${fmt(w.vol,0)} lb · ${(w.sets||[]).length} sets${w.dur?` · ${w.dur} min`:""}</div></td><td class="sub">${o?`keeps → <b style="color:var(--tx)">${esc(o.title.slice(0,34))}</b><br>${esc(o.start.slice(11,16))} · ${fmt(o.vol,0)} lb · ${(o.sets||[]).length} sets`:""}</td></tr>`};
+ const grp=(tag,chk)=>S[tag].length?`<details class="g" style="margin-top:10px" ${ckOpen[tag]?"open":""} data-tag="${tag}"><summary style="cursor:pointer;font-weight:800">${CK_TAG[tag][0]} <small>${S[tag].length} entries · ${chk?"ticked":"not ticked"} by default</small></summary><div class="sub" style="margin:6px 0">${CK_TAG[tag][1]}</div><div style="display:flex;gap:8px;margin-bottom:6px"><button class="btn" data-ckall="${tag}:1" style="padding:5px 10px">Tick all</button><button class="btn" data-ckall="${tag}:0" style="padding:5px 10px">Untick all</button></div><table class="tbl">${S[tag].map(it=>row(it,tag,chk)).join("")}</table></details>`:"";
+ const lab=S.stray.length?`<div class="g" style="margin-top:10px;border-color:rgba(248,113,113,.5)"><h3>Blood results saved as body composition <small>${S.stray.length} entr${S.stray.length>1?"ies":"y"}</small></h3><div class="sub">Blood values were saved inside a workout entry, so the entry's date is the day it was imported, not the day the blood was drawn.</div><table class="tbl">${S.stray.map(({w,vals})=>{const m=chkMatch(vals);return`<tr><td style="width:28px"><input type="checkbox" data-ck="${esc(w.id)}" checked></td><td><b>${esc(D(w.start))}</b><div class="sub">${esc(w.title)}</div><div class="sub">${Object.entries(vals).slice(0,7).map(([k,v])=>esc(k)+" "+esc(v)).join(" · ")}${Object.keys(vals).length>7?" …":""}</div></td><td class="sub">${m?`These numbers match your <b style="color:var(--tx)">${m.d}</b> blood panel, so nothing is lost by removing the entry.`:"No matching blood panel found in this browser. Import your records file first if you want a check."}</td></tr>`}).join("")}</table></div>`:"";
+ const dur=S.dur.length?`<div class="g" style="margin-top:10px"><h3>Durations that look like seconds <small>${S.dur.length} entries</small></h3><label style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" id="ckDur" checked style="margin-top:3px"><span>Convert these from seconds to minutes (÷ 60). Example: <b>${S.dur[0].dur}</b> becomes <b>${Math.round(S.dur[0].dur/60)} min</b> on ${esc(D(S.dur[0].start))}. Right now they add about <b>${fmt(S.dur.reduce((a,w)=>a+w.dur,0)/60,0)} hours</b> to your totals.</span></label></div>`:"";
+ const nTick=S.stray.length+S.EXACT.length+S.NEAR.length+S.DOUBLED.length;
+ $("recBody").innerHTML=`<div class="g"><h3>Data check <small>nothing changes until you press Apply</small></h3><div class="sub">${tot?`Found ${tot} thing${tot>1?"s":""} worth a look. The clear problems are ticked, the “maybe” groups are not. Untick anything you want to keep.`:"Nothing suspicious found. Your workouts and blood results look consistent."}${S.NEW.length?`<br>${S.NEW.length} imported sessions fall on days with no other record, so they look like genuinely new history and are left alone.`:""}</div></div>
+ ${lab}${grp("EXACT",true)}${grp("NEAR",true)}${grp("DOUBLED",true)}${grp("LIGHT",false)}${grp("MAYBE",false)}${dur}
+ ${tot?`<div class="g" style="margin-top:12px"><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button class="btn p" id="ckApply">Apply selected changes</button><span class="sub" id="ckSel"></span></div><div class="sub" style="margin-top:6px">Before anything is removed, a backup file downloads to this device. Removed entries are remembered on every device, so syncing can't bring them back.</div></div>`:""}`;
+ const upd=()=>{const n=document.querySelectorAll("[data-ck]:checked").length;if($("ckSel"))$("ckSel").textContent=`${n} entr${n===1?"y":"ies"} ticked for removal`};upd();
+ document.querySelectorAll("[data-ck]").forEach(c=>c.onchange=upd);
+ document.querySelectorAll("details[data-tag]").forEach(d=>d.ontoggle=()=>{ckOpen[d.dataset.tag]=d.open});
+ document.querySelectorAll("[data-ckall]").forEach(b=>b.onclick=()=>{const[t,v]=b.dataset.ckall.split(":");b.closest("details").querySelectorAll("[data-ck]").forEach(c=>c.checked=v==="1");upd()});
+ if($("ckApply"))$("ckApply").onclick=async()=>{
+  const rm=[...document.querySelectorAll("[data-ck]:checked")].map(c=>c.dataset.ck),fixDur=!!($("ckDur")&&$("ckDur").checked);
+  if(!rm.length&&!fixDur)return toast("Nothing is ticked");
+  if(!confirm(`Remove ${rm.length} entr${rm.length===1?"y":"ies"}${fixDur?` and convert ${S.dur.length} durations to minutes`:""}?\n\nA backup file will download first.`))return;
+  ckDl({exportedAt:new Date().toISOString(),note:"IronPulse backup taken just before a Data check cleanup",workouts:W,deleted:DEL,hub:H},"ironpulse_backup_before_cleanup_"+TD()+".json");
+  if(cfg()){await pull();if(!pulledOK){alert("Couldn't reach the cloud copy, so nothing was changed. Check API & Sync, then try again.");return}}
+  const ts=Date.now();rm.forEach(id=>{DEL[id]=ts});saveDel();W=W.filter(w=>!DEL[w.id]);
+  if(fixDur)W.forEach(w=>{if(w.dur>240)w.dur=Math.round(w.dur/60)});
+  store(LK,JSON.stringify(W));let ok=true;if(cfg())ok=await pushRoom();
+  toast(ok?"Cleaned and synced ✓":"Cleaned on this device. Cloud update failed, will retry on next sync");go("rec")}}
 
 /* ---------- shell ---------- */
 function go(p){page=p;W=W.map(nW);$("scroll").scrollTop=0;document.querySelectorAll("section").forEach(s=>s.classList.toggle("on",s.id==="p-"+p));document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.p===p));history.replaceState(0,0,"#"+p);

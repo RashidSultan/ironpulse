@@ -512,6 +512,21 @@ const MUSCLE_SVG_IDS = {
   calves: ["m-front-calves-l", "m-front-calves-r", "m-back-calves-l", "m-back-calves-r"]
 };
 
+/* entries the user removed are remembered (shared with the Hub) so syncing from another device can't bring them back */
+const DELETED_KEY = "ironpulse_deleted_v1";
+const KNOWN_BAD_IDS = ["w_1797959012711"];
+function loadDeleted() {
+  let o = {};
+  try { o = JSON.parse(localStorage.getItem(DELETED_KEY) || "{}") || {}; } catch {}
+  KNOWN_BAD_IDS.forEach(i => { if (!o[i]) o[i] = 1; });
+  return o;
+}
+let deleted = loadDeleted();
+const numOr0 = v => { const n = typeof v === "number" ? v : parseFloat(String(v ?? "").replace(/[^\d.\-]/g, "")); return Number.isFinite(n) ? n : 0; };
+function cleanWorkouts(list) {
+  return (Array.isArray(list) ? list : []).filter(w => w && w.id && !deleted[w.id])
+    .map(w => ({ ...w, vol: numOr0(w.vol), cal: numOr0(w.cal), cardioMin: numOr0(w.cardioMin), dur: numOr0(w.dur) }));
+}
 let workouts = loadLocalWorkouts();
 let selectedId = workouts[0]?.id || null;
 let muscleFilter = null;
@@ -568,13 +583,14 @@ function sortWorkoutsDesc() { workouts.sort((a, b) => (b.start || "").localeComp
 function loadLocalWorkouts() {
   try {
     const raw = JSON.parse(localStorage.getItem(WORKOUTS_KEY) || localStorage.getItem("ironpulse_workouts_v1") || "[]");
-    return Array.isArray(raw) ? raw : [];
+    return cleanWorkouts(raw);
   } catch { return []; }
 }
 
 function saveLocalWorkouts() {
   sortWorkoutsDesc();
   try { localStorage.setItem(WORKOUTS_KEY, JSON.stringify(workouts)); } catch {}
+  try { localStorage.setItem(DELETED_KEY, JSON.stringify(deleted)); } catch {}
 }
 
 function getFirebaseConfig() {
@@ -615,7 +631,7 @@ async function pushToFirebase(showMsg = false) {
     const res = await fetch(getFirebaseEndpoint(cfg), {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ updatedAt: Date.now(), projectId: cfg.projectId || "", workouts })
+      body: JSON.stringify({ updatedAt: Date.now(), projectId: cfg.projectId || "", workouts: workouts.filter(w => !deleted[w.id]), deleted })
     });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     setCloudBadge(`Firebase Live (${workouts.length})`, "live");
@@ -644,11 +660,14 @@ async function pullFromFirebase(showMsg = false) {
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const data = await res.json();
     if (data && Array.isArray(data.workouts)) {
+      if (data.deleted && typeof data.deleted === "object") Object.entries(data.deleted).forEach(([k, v]) => { if (!deleted[k]) deleted[k] = v; });
+      const cloudHasRemoved = data.workouts.some(w => w && deleted[w.id]);
       const map = new Map();
       workouts.forEach(w => map.set(w.id, w));
-      data.workouts.forEach(w => map.set(w.id, w));
-      workouts = Array.from(map.values());
+      data.workouts.forEach(w => { if (w) map.set(w.id, w); });
+      workouts = cleanWorkouts(Array.from(map.values()));
       saveLocalWorkouts();
+      if (cloudHasRemoved) pushToFirebase(false);
       if (!workouts.some(w => w.id === selectedId)) selectedId = workouts[0]?.id || null;
       renderAll();
       setCloudBadge(`Firebase Live (${workouts.length})`, "live");
@@ -807,6 +826,7 @@ Combine ALL details from the user's message into ONE unified session/log object.
 Today's local date/time is ${todayStr}.
 Selected Date Picker value (if non-empty, use this exact date/time): "${datePickerVal}".
 Category override: "${focusOverride}".
+BLOOD RESULTS: put them in "labs" as an object keyed by the COLLECTION DATE printed on the lab report, e.g. {"2026-05-11": {"Hemoglobin A1c": "6.1 %", "LDL Cholesterol": "38 mg/dL"}}. Use one date key per report date. NEVER use today's date for lab results. If the text contains several report dates, include every one as its own key. If no collection date is written, return labs as {} and say in coachNote that the lab date is missing.
 Valid muscle keys ONLY: ["chest","shoulders","traps","lats","lowerback","biceps","triceps","abs","obliques","quads","hamstrings","glutes","abductors","adductors","calves"].
 If a "Primary Muscles" line is given, use exactly those muscles as prim. Only list muscles actually trained by the exercises. If cycling, bike, elliptical, treadmill, or running is mentioned, include a cardio row in sets (weight: 0, reps: minutes) and list legs only as sec.
 Return ONLY valid JSON:
@@ -970,6 +990,7 @@ window.parseMultiDateWithGemini = async function() {
 
   const prompt = `Parse these multi-date workout/health lines into a JSON array of separate session objects (one object per date).
 Valid muscle keys: ["chest","shoulders","traps","lats","lowerback","biceps","triceps","abs","obliques","quads","hamstrings","glutes","abductors","adductors","calves"].
+Rules: "dur" is in MINUTES (never seconds). Use the title written on the line if there is one, otherwise a short descriptive title such as "Machine Chest & Back"; never just "Workout Session". Keep every date exactly as written.
 Return ONLY valid JSON:
 {
   "sessions": [
@@ -1115,7 +1136,16 @@ window.handleExcelUpload = function(ev) {
   reader.readAsArrayBuffer(file);
 };
 
+/* same day and (same volume + same number of sets) counts as a copy, whatever the title says */
+function findDuplicateOf(it) {
+  const day = String(it.start || "").slice(0, 10), v = Number(it.vol) || 0, n = (it.sets || []).length;
+  return workouts.find(w => String(w.start || "").slice(0, 10) === day && (
+    (v > 0 && Math.abs((Number(w.vol) || 0) - v) <= Math.max(2, 0.01 * v) && (w.sets || []).length === n) ||
+    (v === 0 && w.title === it.title && (Number(w.vol) || 0) === 0 && (Number(w.dur) || 0) === (Number(it.dur) || 0))));
+}
+
 function openBatchPreview(list, heading) {
+  list.forEach(it => { const d = findDuplicateOf(it); it._dup = d ? `${d.title}` : ""; if (d) it._selected = false; });
   pendingBatch = list;
   document.getElementById("batchPreviewHeading").textContent = heading;
   document.getElementById("batchPreviewBox").style.display = "block";
@@ -1124,7 +1154,7 @@ function openBatchPreview(list, heading) {
       <td><input type="checkbox" ${item._selected ? "checked" : ""} onchange="pendingBatch[${idx}]._selected = this.checked" /></td>
       <td><input type="text" value="${escapeHtml(item.start.slice(0, 10))}" onchange="pendingBatch[${idx}].start = normalizeStartDate(this.value)" /></td>
       <td><input type="text" value="${escapeHtml(item.title)}" onchange="pendingBatch[${idx}].title = this.value" /></td>
-      <td style="font-size:11px;color:var(--muted);">${item.sets.length} sets${item.cardioMin ? " • " + item.cardioMin + "m cardio" : ""}${item.weightLbs ? " • " + item.weightLbs + "lb" : ""}</td>
+      <td style="font-size:11px;color:var(--muted);">${item.sets.length} sets${item.cardioMin ? " • " + item.cardioMin + "m cardio" : ""}${item.weightLbs ? " • " + item.weightLbs + "lb" : ""}${item._dup ? `<div style="color:#f59e0b;font-weight:700;">Already logged: ${escapeHtml(String(item._dup).slice(0, 28))} (unticked)</div>` : ""}</td>
       <td style="font-weight:700;color:var(--accent);">${Number(item.vol || 0).toLocaleString()} lb</td>
     </tr>
   `).join("");
@@ -1143,8 +1173,8 @@ window.confirmSaveBatch = async function() {
     const clean = { ...item };
     delete clean._selected;
     const day = clean.start.slice(0, 10);
-    const isDup = workouts.some(w => w.start.slice(0, 10) === day && w.title === clean.title && Number(w.vol) === Number(clean.vol));
-    if (!isDup) { workouts.push(clean); added++; }
+    if (Number(clean.dur) > 300) clean.dur = Math.round(Number(clean.dur) / 60);
+    if (!findDuplicateOf(clean)) { workouts.push(clean); added++; }
   });
   saveLocalWorkouts();
   selectedId = workouts[0]?.id || null;
@@ -1197,6 +1227,41 @@ window.addPreviewSetRow = () => {
 };
 window.closePreview = () => { document.getElementById("previewBox").style.display = "none"; pendingParsed = null; };
 
+/* blood results must carry the date the blood was drawn. They are never dated "today" by default, and the user confirms date + values before saving. */
+const BODY_KEY_RE = /^(bmi|bmr|bodyage|bodyfat|bodytype|bonemass|heartrate|leanbody|musclemass|fatmass|protein|skeletal|subcutaneous|visceral|water|weight)/i;
+function guardLabs(labs) {
+  const out = { labs: labs || {}, date: null };
+  if (!labs || typeof labs !== "object" || !Object.keys(labs).length) return out;
+  const localToday = (() => { const d = new Date(); return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`; })();
+  const dated = {}, body = {}, flat = {};
+  Object.entries(labs).forEach(([k, v]) => {
+    if (v && typeof v === "object") dated[k] = v;
+    else if (BODY_KEY_RE.test(k)) body[k] = v;
+    else flat[k] = v;
+  });
+  if (Object.keys(flat).length) {
+    const entered = window.prompt("These blood results have no collection date:\n\n" +
+      Object.entries(flat).slice(0, 8).map(([k, v]) => k + ": " + v).join("\n") + (Object.keys(flat).length > 8 ? "\n…" : "") +
+      "\n\nType the date printed on the lab report (YYYY-MM-DD). Leave empty to cancel.", "");
+    const m = entered && entered.trim().match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+    if (!m) return { cancel: "Not saved: blood results need the collection date from the lab report." };
+    dated[`${m[1]}-${pad2(m[2])}-${pad2(m[3])}`] = { ...(dated[`${m[1]}-${pad2(m[2])}-${pad2(m[3])}`] || {}), ...flat };
+  }
+  const dates = Object.keys(dated).sort();
+  if (dates.length) {
+    const bad = dates.find(d => !/^\d{4}-\d\d-\d\d$/.test(d));
+    if (bad) return { cancel: `Not saved: "${bad}" is not a valid lab date (use YYYY-MM-DD).` };
+    const n = dates.reduce((a, d) => a + Object.keys(dated[d]).length, 0);
+    const warnToday = dates.some(d => d >= localToday) ? "\n\nWARNING: a lab date is today or later. Lab reports are normally older. Is that right?" : "";
+    const sample = Object.entries(dated[dates[dates.length - 1]]).slice(0, 6).map(([k, v]) => k + ": " + v).join("\n");
+    if (!window.confirm(`Save ${n} blood result${n > 1 ? "s" : ""} for ${dates.length} report date${dates.length > 1 ? "s" : ""}?\n\nCollection date${dates.length > 1 ? "s" : ""}: ${dates.slice(0, 6).join(", ")}${dates.length > 6 ? " …" : ""}\n\n${sample}${warnToday}`))
+      return { cancel: "Not saved. Fix the lab dates or values and try again." };
+  }
+  out.labs = { ...body, ...dated };
+  out.date = dates.length ? dates[dates.length - 1] : null;
+  return out;
+}
+
 window.confirmSavePreview = async function() {
   if (!pendingParsed) return;
   const validKeys = new Set(Object.keys(MUSCLE_LABELS));
@@ -1207,6 +1272,14 @@ window.confirmSavePreview = async function() {
     const rawL = document.getElementById("prevLabs").value.trim();
     if (rawL) parsedLabs = JSON.parse(rawL);
   } catch {}
+  const labCheck = guardLabs(parsedLabs);
+  if (labCheck.cancel) {
+    const st = document.getElementById("aiStatus");
+    st.textContent = labCheck.cancel;
+    st.className = "status-msg err";
+    return;
+  }
+  parsedLabs = labCheck.labs;
 
   const vol = Math.round(pendingParsed.sets.reduce((acc, s) => acc + (Number(s.weight) || 0) * (Number(s.reps) || 0), 0));
   const wVal = document.getElementById("prevWeight").value.trim();
@@ -1229,6 +1302,7 @@ window.confirmSavePreview = async function() {
     vol
   };
 
+  if (labCheck.date && !finalObj.sets.length && !finalObj.vol && !finalObj.dur) finalObj.start = labCheck.date + " 09:00:00";
   workouts.unshift(finalObj);
   saveLocalWorkouts();
   selectedId = finalObj.id;
@@ -1828,6 +1902,7 @@ window.saveCustomNote = async () => {
 window.deleteCurrentSession = async () => {
   const current = workouts.find(w => w.id === selectedId);
   if (!current) return;
+  deleted[current.id] = Date.now();
   workouts = workouts.filter(w => w.id !== current.id);
   saveLocalWorkouts();
   selectedId = workouts[0]?.id || null;
