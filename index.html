@@ -263,9 +263,13 @@ async function jget(url,opt={}){const ac=new AbortController(),t=setTimeout(()=>
  return body}
 const fail=e=>{lastErr=e.message||String(e);pulledOK=false;pill("Sync error",1);$("pill").title=lastErr;clearTimeout(retryT);if(retryN<4){const ms=[3000,8000,20000,45000][retryN++];pill("Sync error · retrying",1);$("pill").title=lastErr;retryT=setTimeout(()=>{pull()},ms)}return false};
 const syncOK=()=>{retryN=0;clearTimeout(retryT);lastOK=Date.now()};
+/* Firebase refuses keys containing . $ # [ ] / (e.g. the lab "Albumin/Globulin Ratio"), so those characters are escaped on the way up and restored on the way down */
+const FKE={"/":"~s",".":"~d","$":"~D","#":"~h","[":"~o","]":"~c","~":"~~"},FKD={s:"/",d:".",D:"$",h:"#",o:"[",c:"]","~":"~"};
+const kEnc=o=>Array.isArray(o)?o.map(kEnc):o&&typeof o==="object"?Object.fromEntries(Object.entries(o).map(([k,v])=>[k===""?"~e":k.replace(/[\/.$#\[\]~]/g,c=>FKE[c]),kEnc(v)])):o;
+const kDec=o=>Array.isArray(o)?o.map(kDec):o&&typeof o==="object"?Object.fromEntries(Object.entries(o).map(([k,v])=>[k==="~e"?"":k.replace(/~([sdDhoc~])/g,(m,x)=>FKD[x]),kDec(v)])):o;
 async function pull(){const c=cfg();if(!c){pill("Local");return false}
  pill("Syncing…");let ok=false;
- try{const[a,b]=await Promise.all([jget(ep(c,"ironpulse_rooms")),jget(ep(c,"ironpulse_hub"))]);
+ try{const[a,b0]=await Promise.all([jget(ep(c,"ironpulse_rooms")),jget(ep(c,"ironpulse_hub"))]),b=kDec(b0);
   if(a)mergeDel(a.deleted);saveDel();if(a&&Array.isArray(a.workouts)){roomDirty=a.workouts.some(w=>w&&DEL[w.id]);const m=new Map(W.map(w=>[w.id,w]));a.workouts.forEach(w=>m.set(w.id,w));W=[...m.values()].filter(w=>w&&!DEL[w.id]).map(nW);store(LK,JSON.stringify(W))}
   if(b)["refs","lflag","person","exset"].forEach(k=>{if(b[k]&&typeof b[k]==="object")H[k]={...b[k],...(H[k]||{})}});
   if(b)for(const k of HARR){const m=new Map((H[k]||[]).map(x=>[x.id,x]));(Array.isArray(b[k])?b[k]:Object.values(b[k]||{})).forEach(x=>m.set(x.id,x));H[k]=[...m.values()]}
@@ -274,7 +278,7 @@ async function pull(){const c=cfg();if(!c){pill("Local");return false}
  go(page);if(ok&&dirty){dirty=false;push()}if(ok&&roomDirty){roomDirty=false;pushRoom()}return ok}
 async function push(){const c=cfg();if(!c)return false;
  if(!pulledOK){dirty=true;lastErr=lastErr||"Not pushed: this device hasn't read the cloud copy yet, so pushing could overwrite it.";return false}
- try{await jget(ep(c,"ironpulse_hub"),{init:{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({...H,updatedAt:Date.now()})}});pill("Cloud live");syncOK();return true}catch(e){dirty=true;return fail(e)}}
+ try{await jget(ep(c,"ironpulse_hub"),{init:{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(kEnc({...H,updatedAt:Date.now()}))}});pill("Cloud live");syncOK();return true}catch(e){dirty=true;return fail(e)}}
 /* write the workout room back (only used to remove entries): re-read the cloud copy first so nothing added in the meantime is lost */
 async function pushRoom(){const c=cfg();if(!c||!pulledOK)return false;
  try{const cur=await jget(ep(c,"ironpulse_rooms")),m=new Map((cur&&Array.isArray(cur.workouts)?cur.workouts:[]).filter(Boolean).map(w=>[w.id,w]));W.forEach(w=>m.set(w.id,w));
