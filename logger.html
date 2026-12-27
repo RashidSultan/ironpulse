@@ -522,7 +522,7 @@ function loadDeleted() {
   return o;
 }
 let deleted = loadDeleted();
-const numOr0 = v => { const n = typeof v === "number" ? v : parseFloat(String(v ?? "").replace(/[^\d.\-]/g, "")); return Number.isFinite(n) ? n : 0; };
+const numOr0 = v => { if (typeof v === "number") return Number.isFinite(v) ? v : 0; const m = String(v ?? "").replace(/(\d),(?=\d{3}(?!\d))/g, "$1").match(/-?\d*\.?\d+/); const n = m ? parseFloat(m[0]) : NaN; return Number.isFinite(n) ? n : 0; };
 function cleanWorkouts(list) {
   return (Array.isArray(list) ? list : []).filter(w => w && w.id && !deleted[w.id])
     .map(w => ({ ...w, vol: numOr0(w.vol), cal: numOr0(w.cal), cardioMin: numOr0(w.cardioMin), dur: numOr0(w.dur) }));

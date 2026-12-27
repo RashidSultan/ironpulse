@@ -15,8 +15,8 @@ header{padding:18px 16px 6px;max-width:1280px;margin:0 auto;display:flex;justify
 h1{margin:0;font-size:26px;letter-spacing:-.03em;background:linear-gradient(90deg,var(--c1),var(--c2),var(--c3));-webkit-background-clip:text;background-clip:text;color:transparent;cursor:pointer}
 .sub{color:var(--mu);font-size:12px}
 .pill{font-size:10px;font-weight:800;padding:3px 9px;border-radius:99px;background:rgba(255,255,255,.1);color:var(--mu)}.pill.ok{background:rgba(52,211,153,.18);color:var(--c5)}.pill.bad{background:rgba(244,63,94,.2);color:#fda4af}
-nav{flex:0 0 auto;position:relative;z-index:50;display:grid;grid-template-columns:repeat(6,1fr);background:rgba(10,15,30,.9);backdrop-filter:blur(16px);border-top:1px solid var(--bd);padding-bottom:var(--sb)}
-nav button{background:none;border:0;color:var(--mu);padding:11px 2px;font-size:11px;font-weight:700;cursor:pointer}nav button.on{color:var(--c1)}nav b{display:block;font-size:17px}
+nav{flex:0 0 auto;position:relative;z-index:50;display:grid;grid-template-columns:repeat(7,1fr);background:rgba(10,15,30,.9);backdrop-filter:blur(16px);border-top:1px solid var(--bd);padding-bottom:var(--sb)}
+nav button{background:none;border:0;color:var(--mu);padding:11px 1px;font-size:10px;font-weight:700;cursor:pointer}nav button.on{color:var(--c1)}nav b{display:block;font-size:17px}
 @media(min-width:900px){nav{order:-1;align-self:center;width:100%;max-width:620px;margin:8px auto;border:1px solid var(--bd);border-radius:99px}}
 main{max-width:1280px;margin:0 auto;padding:10px 16px}
 section{display:none}section.on{display:block}
@@ -84,6 +84,21 @@ nav button{font-size:10.5px}
 .cmpsel{display:flex;gap:6px;align-items:center}.cmpsel select{width:auto;padding:6px 8px;font-size:12px}
 .modal{position:fixed;inset:0;z-index:80;background:rgba(3,6,14,.8);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;padding:14px}.modal.on{display:flex}.mc{background:#0e1424;border:1px solid var(--bd);border-radius:20px;max-width:560px;width:100%;max-height:92vh;overflow:auto;padding:18px}
 .msg{font-size:12px;color:var(--c5);margin-top:8px;min-height:16px}
+/* ---- Train: cycling + days off ---- */
+.rchip{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--bd);background:rgba(255,255,255,.06);color:var(--tx);font:inherit;font-size:12px;font-weight:700;padding:7px 11px;border-radius:99px;cursor:pointer;margin:0 6px 7px 0}
+.rchip.on{background:linear-gradient(90deg,var(--c1),var(--c2));color:#06101e;border-color:transparent}
+.rchip.mini{padding:4px 9px;font-size:11px;margin:0 4px 4px 0}
+.rrow{margin-top:10px;padding:12px 14px}
+.rrow .rh{display:flex;justify-content:space-between;gap:8px;align-items:flex-start;flex-wrap:wrap}
+.rrow .rm{display:flex;gap:6px 14px;flex-wrap:wrap;margin-top:6px;font-size:12px}.rrow .rm b{font-size:14px}
+.rrow details{margin-top:8px}.rrow summary{cursor:pointer;color:var(--c1);font-size:12px;font-weight:700}
+.zb{display:flex;height:12px;border-radius:6px;overflow:hidden;margin:6px 0 4px;background:rgba(255,255,255,.07)}.zb i{display:block;height:100%}
+.pv{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;background:rgba(0,0,0,.28);border:1px solid var(--bd);border-radius:14px;margin-top:8px;font-size:12px}.pv input{width:auto;margin-top:3px}
+.udrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:9px 0;border-top:1px solid var(--bd)}.udrow:first-child{border-top:0}.udrow .ud{min-width:104px;font-weight:800;font-size:13px}
+#heat i.off{background:rgba(251,146,60,.38);box-shadow:inset 0 0 0 1.5px rgba(251,146,60,.8)}#heat i.unl{background:#0e4f5c;box-shadow:inset 0 0 0 1.5px rgba(139,243,255,.5)}
+.hleg .ob{display:inline-block;width:10px;height:10px;border-radius:3px;background:rgba(251,146,60,.38);box-shadow:inset 0 0 0 1.5px rgba(251,146,60,.8);margin:0 3px 0 8px;vertical-align:-1px}
+.exchip{display:inline-block;border:1px solid var(--bd);background:rgba(34,211,238,.14);color:var(--tx);font:inherit;font-size:12px;font-weight:700;padding:6px 11px;border-radius:99px;cursor:pointer;margin:0 6px 7px 0}
+.exchip small{color:var(--mu);font-weight:600;margin-left:5px}.exchip.off{background:rgba(255,255,255,.05);color:var(--mu);text-decoration:line-through}.exchip.off small{text-decoration:none}
 </style></head><body>
 <div id="scroll">
 <header>
@@ -92,6 +107,7 @@ nav button{font-size:10.5px}
 </header>
 <main>
 <div id="glpBan" style="display:none"></div>
+<div id="offBan" style="display:none"></div>
 <section id="p-dash" class="on">
  <div class="bar"><div class="rb"><div class="seg" id="rng"><button data-r="30">30D</button><button data-r="90">90D</button><button data-r="ytd">YTD</button><button data-r="month">Month</button><button data-r="year">Year</button><button data-r="all" class="on">All</button></div><select id="rsel" style="display:none"></select></div><div class="rb"><span class="sub">Group by</span><div class="seg" id="grp"><button data-g="day">Day</button><button data-g="week" class="on">Week</button><button data-g="month">Month</button></div></div></div>
  <div class="sub" id="rlab" style="margin:-4px 0 10px"></div>
@@ -114,7 +130,7 @@ nav button{font-size:10.5px}
   <div class="g"><h3>Balance radar <small>Push · Pull · Legs · Core · Cardio</small></h3><div class="cv"><canvas id="cRad"></canvas></div></div>
  </div>
  <div class="g" style="margin-top:12px"><h3>Consistency calendar <small id="heatSub"></small></h3><div class="grid k" id="heatStats" style="margin-bottom:10px"></div><div id="heatWrap"><div id="heat"></div></div>
-  <div class="hleg">Rest <i></i><i class="h1"></i><i class="h2"></i><i class="h3"></i><i class="h4"></i> Big day <span style="margin-left:8px">· today is outlined · tap or hover a day for details</span></div></div>
+  <div class="hleg">Rest <i></i><i class="h1"></i><i class="h2"></i><i class="h3"></i><i class="h4"></i> Big day <span class="ob"></span>Day off <span style="margin-left:8px">· today is outlined · tap or hover a day for details</span></div></div>
  <div class="g" style="margin-top:12px"><h3>Latest blood panel <small>with change vs previous</small></h3><div id="labTbl" style="overflow-x:auto"></div></div>
 </section>
 
@@ -146,6 +162,7 @@ nav button{font-size:10.5px}
 
 <section id="p-coach">
  <div class="g"><h3>Muscle coverage <small>last 12 weeks · what actually gets trained</small></h3><div class="sub" style="margin:0 0 10px">Counts each session once per primary muscle. Weeks start Monday; the last square is the current week so far.</div><div id="covBoard"></div></div>
+ <div class="g" style="margin-top:12px" id="coEx"></div>
  <div class="grid c2" style="margin-top:12px">
   <div class="g"><h3>① Ask an AI what to add</h3><p class="sub">Builds a packet with your 12-week coverage, the exercises you actually use and your cardio. Paste it into any AI (Claude, Gemini, ChatGPT…). It replies with exercises for the muscles you skip plus weekly targets.</p>
    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn p" id="coCopy">Copy coach packet</button></div><p class="sub" id="coInfo"></p></div>
@@ -155,6 +172,10 @@ nav button{font-size:10.5px}
  <div class="g" style="margin-top:12px" id="coPlan"></div>
  <div class="g" style="margin-top:12px"><h3>Weekly scorecard <small id="coTgt"></small></h3><div id="coMiss"></div><div style="overflow-x:auto;margin-top:8px" id="coGrid"></div></div>
  <div class="g" style="margin-top:12px"><h3>Cardio &amp; strength sessions per week <small>12 weeks vs target</small></h3><div class="cv"><canvas id="cCoCar"></canvas></div></div>
+</section>
+<section id="p-train">
+ <div class="rtabs" id="trTabs"></div>
+ <div id="trBody"></div>
 </section>
 <section id="p-rec">
  <div class="rtabs" id="recTabs"></div>
@@ -176,7 +197,7 @@ nav button{font-size:10.5px}
 </main>
 </div>
 <nav id="nav">
- <button data-p="dash" class="on"><b>▦</b>Dashboard</button><button data-p="body"><b>◉</b>Body</button><button data-p="vault"><b>▤</b>Vault</button><button data-p="coach"><b>◎</b>Coach</button><button data-p="rec"><b>✚</b>Records</button><button data-p="ai"><b>✦</b>AI</button>
+ <button data-p="dash" class="on"><b>▦</b>Home</button><button data-p="body"><b>◉</b>Body</button><button data-p="vault"><b>▤</b>Vault</button><button data-p="train"><b>⟲</b>Train</button><button data-p="coach"><b>◎</b>Coach</button><button data-p="rec"><b>✚</b>Records</button><button data-p="ai"><b>✦</b>AI</button>
 </nav>
 
 <div class="modal" id="modal"><div class="mc">
@@ -205,7 +226,7 @@ const BASE={chest:72,lats:72,quads:72,hamstrings:72,glutes:72,lowerback:72,shoul
 let W=[],H={metrics:[],labs:[],claude:[]},range="all",rsel=null,grp="week",grpAuto=true,charts={},page="dash",viewId=null;
 const VK="ironpulse_hub_view",PK="ironpulse_hub_packsnap",MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 const p2=n=>String(n).padStart(2,"0"),TD=()=>{const d=new Date();return d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate())};
-const D=s=>String(s||"").slice(0,10),num=v=>{const n=parseFloat(String(v??"").replace(/[^\d.\-]/g,""));return isFinite(n)?n:null};
+const D=s=>String(s||"").slice(0,10),num=v=>{const m=String(v??"").replace(/(\d),(?=\d{3}(?!\d))/g,"$1").match(/-?\d*\.?\d+/);if(!m)return null;const n=parseFloat(m[0]);return isFinite(n)?n:null};
 const addDays=(d,n)=>new Date(Date.parse(d)+n*864e5).toISOString().slice(0,10),avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
 /* numbers can arrive as text ("N/A", "1,200") from imports and AI parsing: coerce once so sums add instead of joining strings */
 const N0=v=>{const n=typeof v==="number"?v:num(v);return n==null||!isFinite(n)?0:n};
@@ -219,10 +240,10 @@ const saveDel=()=>{try{localStorage.setItem(DK,JSON.stringify(DEL))}catch{}};
 /* only these flat keys are body-composition numbers; anything else inside a workout's flat "labs" is not allowed to pose as body data */
 const BODYK=/^(bmi|bmr|bodyage|bodyfat|bodytype|bonemass|heartrate|leanbody|musclemass|fatmass|protein|skeletal|subcutaneous|visceral|water|weight)/i;
 const strayLabs=w=>{const L=w.labs;if(!L||typeof L!=="object")return null;const o={};for(const[k,v]of Object.entries(L)){if(v&&typeof v==="object")continue;if(!BODYK.test(k))o[k]=v}return Object.keys(o).length?o:null};
-const HARR=["metrics","labs","claude","coach","bp","vit","cond","meds","vax","visits","wear","ltxt","lrep","alg","glp","glpev"];
+const HARR=["metrics","labs","claude","coach","bp","vit","cond","meds","vax","visits","wear","ltxt","lrep","alg","glp","glpev","ride","skip"];
 let storeFull=false;
 const store=(k,v)=>{try{localStorage.setItem(k,v);return true}catch(e){storeFull=true;return false}};
-function load(){const a=jp(LK,[]);W=(Array.isArray(a)?a:[]).filter(w=>w&&!DEL[w.id]).map(nW);H=Object.assign({metrics:[],labs:[],claude:[],coach:[]},jp(HK,{}));HARR.forEach(k=>{if(!Array.isArray(H[k]))H[k]=[]});["refs","lflag","person"].forEach(k=>{if(!H[k]||typeof H[k]!=="object")H[k]={}})}
+function load(){const a=jp(LK,[]);W=(Array.isArray(a)?a:[]).filter(w=>w&&!DEL[w.id]).map(nW);H=Object.assign({metrics:[],labs:[],claude:[],coach:[]},jp(HK,{}));HARR.forEach(k=>{if(!Array.isArray(H[k]))H[k]=[]});["refs","lflag","person","exset"].forEach(k=>{if(!H[k]||typeof H[k]!=="object")H[k]={}})}
 const saveH=()=>{if(!store(HK,JSON.stringify(H)))toast("Storage full on this device — saved in memory only");push()};
 function toast(t){const e=$("toast");e.textContent=t;e.classList.add("on");setTimeout(()=>e.classList.remove("on"),1800)}
 function pill(t,bad){const p=$("pill");p.textContent=t;p.className="pill "+(bad?"bad":t==="Local"?"":"ok")}
@@ -245,7 +266,7 @@ async function pull(){const c=cfg();if(!c){pill("Local");return false}
  pill("Syncing…");let ok=false;
  try{const[a,b]=await Promise.all([jget(ep(c,"ironpulse_rooms")),jget(ep(c,"ironpulse_hub"))]);
   if(a)mergeDel(a.deleted);saveDel();if(a&&Array.isArray(a.workouts)){roomDirty=a.workouts.some(w=>w&&DEL[w.id]);const m=new Map(W.map(w=>[w.id,w]));a.workouts.forEach(w=>m.set(w.id,w));W=[...m.values()].filter(w=>w&&!DEL[w.id]).map(nW);store(LK,JSON.stringify(W))}
-  if(b)["refs","lflag","person"].forEach(k=>{if(b[k]&&typeof b[k]==="object")H[k]={...b[k],...(H[k]||{})}});
+  if(b)["refs","lflag","person","exset"].forEach(k=>{if(b[k]&&typeof b[k]==="object")H[k]={...b[k],...(H[k]||{})}});
   if(b)for(const k of HARR){const m=new Map((H[k]||[]).map(x=>[x.id,x]));(Array.isArray(b[k])?b[k]:Object.values(b[k]||{})).forEach(x=>m.set(x.id,x));H[k]=[...m.values()]}
   store(HK,JSON.stringify(H));pulledOK=true;lastErr="";ok=true;
   if(storeFull){pill("Storage full",1);$("pill").title="Synced, but this device's browser storage is full, so new data is kept in memory only. Tap API & Sync → Test connection to see what is using the space."}else{pill("Cloud live");$("pill").title=""}}catch(e){fail(e)}
@@ -280,7 +301,7 @@ function bounds(){const t=TD();
  if(range==="year"){const y=rsel||t.slice(0,4);return[y+"-01-01",y+"-12-31"]}
  return["0000-00-00","9999-99-99"]}
 const inR=a=>{const[f,t]=bounds();return a.filter(p=>{const d=D(p.d||p.start);return d>=f&&d<=t})};
-const sess=()=>inR(W.filter(isS)).sort((a,b)=>a.start.localeCompare(b.start));
+const sess=()=>inR([...W.filter(isS),...RW()]).sort((a,b)=>a.start.localeCompare(b.start));
 function periodOpts(){const t=TD(),ds=[...W.map(w=>D(w.start)),...H.metrics.map(m=>D(m.ts)),...H.labs.map(l=>D(l.date))].filter(d=>/^\d{4}-\d\d-\d\d$/.test(d));
  return{month:[...new Set([...ds.map(d=>d.slice(0,7)),t.slice(0,7)])].sort().reverse(),year:[...new Set([...ds.map(d=>d.slice(0,4)),t.slice(0,4)])].sort().reverse()}}
 function autoGrp(){if(range==="30"||range==="month")return"day";if(range==="all"){const ds=W.map(w=>D(w.start)).filter(Boolean).sort();return ds.length&&(Date.parse(TD())-Date.parse(ds[0]))/864e5>500?"month":"week"}return"week"}
@@ -335,7 +356,7 @@ function renderDash(){
  const{S,panels,comp}=build(),ss=sess(),[bf,bt]=bounds();
  const vol=ss.reduce((a,w)=>a+N0(w.vol),0),car=ss.reduce((a,w)=>a+N0(w.cardioMin),0),cal=ss.reduce((a,w)=>a+N0(w.cal),0);
  const L=a=>a.length?a[a.length-1]:null,wr=inR(S.weight),wl=L(wr)||L(S.weight),w0=wr.length>1?wr[0]:null,dlt=wl&&w0?(wl.v-w0.v):null,slp=inR(S.sleep);
- $("kpis").innerHTML=kp("Sessions",ss.length,"in range",C.c1)+kp("Strength volume",(vol>=1e6?(vol/1e6).toFixed(2)+"M":vol.toLocaleString())+" lb",vol>=1e6?vol.toLocaleString()+" lb total":"",C.c2)+kp("Cardio",car.toLocaleString()+" min",ss.filter(w=>w.cardioMin>0).length+" cardio sessions",C.c5)+kp("Active calories",cal.toLocaleString(),"burned in sessions",C.c4)+
+ $("kpis").innerHTML=kp("Sessions",ss.length,ss.filter(w=>w.ride).length?`${ss.filter(w=>!w.ride).length} strength · ${ss.filter(w=>w.ride).length} rides`:"in range",C.c1)+kp("Strength volume",(vol>=1e6?(vol/1e6).toFixed(2)+"M":vol.toLocaleString())+" lb",vol>=1e6?vol.toLocaleString()+" lb total":"",C.c2)+kp("Cardio",car.toLocaleString()+" min",ss.filter(w=>w.cardioMin>0).length+" cardio sessions",C.c5)+kp("Active calories",cal.toLocaleString(),"burned in sessions",C.c4)+
   kp("Weight",wl?wl.v+" lb":"—",dlt!=null?(dlt>0?"+":"")+dlt.toFixed(1)+" lb since first in range":"log weight to track",C.c4)+
   kp("Blood pressure",L(S.sys)?L(S.sys).v+"/"+L(S.dia).v:"—","latest",C.c3)+kp("Heart rate",L(S.hrR)?L(S.hrR).v+" bpm":(L(S.hrW)?L(S.hrW).v+" bpm":"—"),"latest",C.c3)+
   kp("Sleep",slp.length?avg(slp.map(p=>p.v)).toFixed(1)+" h":"—","average",C.c2)+kp("Blood panels",panels.length,panels.length?"latest "+L(panels).d:"add one in Vault",C.c1);
@@ -456,17 +477,17 @@ $("zprev").onclick=()=>zstep(-1);$("znext").onclick=()=>zstep(1);$("znew").oncli
 
 /* ----- consistency calendar ----- */
 const WK_GOAL=2;let HD={};
-function trainedDays(){const d={};W.filter(isS).forEach(w=>{const k=D(w.start),o=d[k]||(d[k]={n:0,vol:0,car:0,cal:0,t:[]});o.n++;o.vol+=w.vol;o.car+=w.cardioMin;o.cal+=w.cal;o.t.push(w.title)});return d}
+function trainedDays(){const d={};[...W.filter(isS),...RW()].forEach(w=>{const k=D(w.start),o=d[k]||(d[k]={n:0,vol:0,car:0,cal:0,t:[]});o.n++;o.vol+=w.vol;o.car+=w.cardioMin;o.cal+=w.cal;o.t.push(w.title)});return d}
 function streakAt(e,days){days=days||trainedDays();let d=e;if(!days[d])d=addDays(d,-1);let c=0;while(days[d]){c++;d=addDays(d,-1)}return c}
 function renderHeat(){
- const days=trainedDays();HD=days;const keys=Object.keys(days).sort(),t=TD();let[f,to]=bounds();if(to>t)to=t;if(range==="all"){f=keys[0]||addDays(t,-83);const cap=addDays(t,-3*365);if(f<cap)f=cap}
+ const days=trainedDays();HD=days;const SKM=skipMap();window.SKH=SKM;const keys=Object.keys(days).sort(),t=TD();let[f,to]=bounds();if(to>t)to=t;if(range==="all"){f=keys[0]||addDays(t,-83);const cap=addDays(t,-3*365);if(f<cap)f=cap}
  const ws=wkS(f),we=addDays(wkS(to),6),weeks=Math.round((Date.parse(we)-Date.parse(ws))/864e5/7)+1,cs=weeks<=14?24:weeks<=30?17:14;
  const lo=n=>n.vol/800+n.car/6||.5,loads=Object.values(days).map(lo).sort((a,b)=>a-b),q=p=>loads.length?loads[Math.min(loads.length-1,Math.floor(p*loads.length))]:0,q1=q(.25),q2=q(.5),q3=q(.75);
  const lv=n=>{if(!n)return 0;const v=lo(n);return v<=q1?1:v<=q2?2:v<=q3?3:4};
  let h="",lastM="";
  for(let w=0;w<weeks;w++){const m=addDays(ws,w*7+3).slice(0,7);if(m!==lastM){h+=`<span class="hl" style="grid-column:${w+2}/span 3;grid-row:1">${MON[+m.slice(5,7)-1]}${m.slice(5,7)==="01"||w===0?" '"+m.slice(2,4):""}</span>`;lastM=m}}
  ["Mon","","Wed","","Fri","",""].forEach((s,i)=>{if(s)h+=`<span class="hl wd" style="grid-column:1;grid-row:${i+2}">${s}</span>`});
- for(let w=0;w<weeks;w++)for(let r=0;r<7;r++){const d=addDays(ws,w*7+r),out=d<f||d>to,n=days[d];h+=`<i data-d="${d}" class="h${out?0:lv(n)}${out?" o":""}${d===t?" td":""}" style="grid-column:${w+2};grid-row:${r+2}"></i>`}
+ for(let w=0;w<weeks;w++)for(let r=0;r<7;r++){const d=addDays(ws,w*7+r),out=d<f||d>to,n=days[d];h+=`<i data-d="${d}" class="h${out?0:lv(n)}${out?" o":""}${d===t?" td":""}${!out&&!n&&SKM[d]?((SKM[d].r||[]).every(k=>k==="unl")?" unl":" off"):""}" style="grid-column:${w+2};grid-row:${r+2}"></i>`}
  const H_=$("heat");H_.style.cssText=`--cs:${cs}px;grid-template-columns:30px repeat(${weeks},${cs}px);grid-template-rows:16px repeat(7,${cs}px)`;H_.innerHTML=h;
  const wrap=$("heatWrap");wrap.scrollLeft=wrap.scrollWidth;
  /* streak stats */
@@ -478,7 +499,7 @@ function renderHeat(){
  $("heatSub").textContent=`· ${fmtDate(f)} → ${fmtDate(to)}`}
 const ht=$("htip");
 function showHT(i){const d=i.dataset.d,n=HD[d],r=i.getBoundingClientRect();
- ht.innerHTML=`<b>${new Date(d+"T12:00:00").toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric",year:"numeric"})}</b><br>`+(n?`${n.n} session${n.n>1?"s":""} · ${n.vol.toLocaleString()} lb${n.car?" · "+n.car+" min cardio":""}${n.cal?" · "+n.cal+" cal":""}<div class="sub" style="margin-top:3px">${n.t.slice(0,2).map(esc).join("<br>")}</div>`:`<span class="sub">Rest day</span>`);
+ ht.innerHTML=`<b>${new Date(d+"T12:00:00").toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric",year:"numeric"})}</b><br>`+(n?`${n.n} session${n.n>1?"s":""} · ${n.vol.toLocaleString()} lb${n.car?" · "+n.car+" min cardio":""}${n.cal?" · "+n.cal+" cal":""}<div class="sub" style="margin-top:3px">${n.t.slice(0,2).map(esc).join("<br>")}</div>`:((window.SKH||{})[d]?`<span class="sub">${(window.SKH[d].r||[]).every(k=>k==="unl")?"Trained (not logged)":"Day off"}: ${esc((window.SKH[d].r||[]).map(offName).join(", "))}${window.SKH[d].note?"<br>"+esc(window.SKH[d].note):""}</span>`:`<span class="sub">Rest day</span>`));
  ht.style.display="block";const x=Math.min(innerWidth-110,Math.max(110,r.left+r.width/2));ht.style.left=x+"px";ht.style.top=Math.max(8,r.top-8)+"px"}
 $("heat").addEventListener("mouseover",e=>{const i=e.target.closest("i[data-d]");if(i&&!i.classList.contains("o"))showHT(i)});
 $("heat").addEventListener("mouseleave",()=>ht.style.display="none");
@@ -511,6 +532,7 @@ function renderVault(){if(!$("cDate").value)$("cDate").value=nowL();
  const it=[];W.forEach(w=>it.push({d:w.start,c:C.c1,t:w.title,s:(w.vol?w.vol.toLocaleString()+" lb · ":"")+(w.cardioMin?w.cardioMin+" min cardio · ":"")+(w.weightLbs?w.weightLbs+" lb":"")}));
  H.metrics.forEach(m=>it.push({d:m.ts,c:C.c4,t:"Vitals logged",s:[m.weightLbs&&m.weightLbs+" lb",m.hrRest&&"rest HR "+m.hrRest,m.hrWorkout&&"workout HR "+m.hrWorkout,m.bp&&"BP "+m.bp,m.sleep&&m.sleep+" h sleep",m.intake&&m.intake+" cal",m.note].filter(Boolean).join(" · ")}));
  H.labs.forEach(l=>it.push({d:l.date,c:C.c5,t:"Blood report",s:Object.keys(l.values).length+" markers"}));
+ rides().forEach(r=>it.push({d:r.d+" "+(r.t||"12:00"),c:C.c5,t:"Ride · "+(r.kind||"Indoor Cycle"),s:[r.min!=null&&mmss(r.min)+" min",r.mi&&r.mi+" mi",r.pw&&r.pw+" W avg",r.hr&&r.hr+" bpm",r.src].filter(Boolean).join(" · ")}));skips().forEach(x=>it.push({d:x.d+" 12:00",c:C.c4,t:"Day off",s:(x.r||[]).map(offName).join(", ")+(x.note?" · "+x.note:"")}));
  H.claude.forEach(c=>it.push({d:c.ts,c:C.c3,t:"AI analysis",s:(c.data.summary||"").slice(0,140)}));
  $("tl").innerHTML=it.sort((a,b)=>b.d.localeCompare(a.d)).slice(0,40).map(i=>`<div class="ti" style="--d:${i.c}"><span class="dot"></span><div><b>${esc(i.t)}</b> <span class="sub">${esc(D(i.d))}</span><div class="sub">${esc(i.s)}</div></div></div>`).join("")||'<div class="sub">Nothing yet.</div>'}
 $("saveCap").onclick=()=>{const v=id=>$(id).value.trim(),e={id:"m_"+Date.now(),ts:(v("cDate")||nowL()).replace("T"," ")+":00",weightLbs:num(v("cW1")),hrRest:num(v("cHR1")),hrWorkout:num(v("cHR2")),bp:v("cBP1"),sleep:num(v("cSl")),intake:num(v("cIn")),note:v("cNote")};
@@ -574,7 +596,7 @@ const MET=[
  {k:"car",l:"Cardio (30d)",u:"min",g:"up",d:0},{k:"burn",l:"Active calories (30d)",u:"cal",g:"up",d:0},{k:"a1c",l:"Hemoglobin A1c",u:"%",g:"down",d:1},{k:"egfr",l:"eGFR",u:"",g:"up",d:0},{k:"ldl",l:"LDL cholesterol",u:"mg/dL",g:"down",d:0},{k:"hdl",l:"HDL cholesterol",u:"mg/dL",g:"up",d:0},{k:"tg",l:"Triglycerides",u:"mg/dL",g:"down",d:0},{k:"uric",l:"Uric acid",u:"mg/dL",g:"down",d:1},{k:"hs",l:"Home systolic (30d avg)",u:"",g:"down",d:0},{k:"hd",l:"Home diastolic (30d avg)",u:"",g:"down",d:0},
  {k:"streak",l:"Day streak",u:"d",g:"up",d:0},{k:"total",l:"Workouts logged (all time)",u:"",g:"up",d:0}];
 function snap(end){const e=end||TD(),st=addDays(e,-29),{S,comp,panels}=build(e),days=trainedDays(),labL=k=>{for(let i=panels.length-1;i>=0;i--){const v=num(panels[i].vals[k]);if(v!=null)return v}return null},hb=(H.bp||[]).filter(x=>x.src==="home"&&x.d<=e&&x.d>=st),last=a=>a.length?a[a.length-1].v:null,A=a=>a.length?avg(a):null,r=(v,n)=>v==null?null:+(+v).toFixed(n);
- const s30=W.filter(w=>isS(w)&&D(w.start)<=e&&D(w.start)>=st),eat=[];W.forEach(w=>{const d=D(w.start);if(w.intakeCal&&d<=e&&d>=st)eat.push(w.intakeCal)});H.metrics.forEach(m=>{const d=D(m.ts);if(m.intake&&d<=e&&d>=st)eat.push(+m.intake)});
+ const s30=[...W,...RW()].filter(w=>isS(w)&&D(w.start)<=e&&D(w.start)>=st),eat=[];W.forEach(w=>{const d=D(w.start);if(w.intakeCal&&d<=e&&d>=st)eat.push(w.intakeCal)});H.metrics.forEach(m=>{const d=D(m.ts);if(m.intake&&d<=e&&d>=st)eat.push(+m.intake)});
  const lc=comp.length?comp[comp.length-1]:{},sum=f=>s30.reduce((a,w)=>a+w[f],0);
  return{asOf:e,weight:last(S.weight),bf:last(S.bf),muscle:last(S.muscle),visc:num(lc.visceralFat),bage:num(lc.bodyAge),rhr:last(S.hrR),sys:last(S.sys),dia:last(S.dia),
   sleep:r(A(S.sleep.filter(p=>p.d>=st).map(p=>p.v)),2),intake:r(A(eat),0),ses:s30.length,vol:Math.round(sum("vol")),car:Math.round(sum("cardioMin")),burn:Math.round(sum("cal")),
@@ -586,11 +608,11 @@ function predCheck(prev){const{S}=build(),out=[];(((prev||{}).data||{}).predicti
  let best=null;src.forEach(q=>{const dd=Math.abs(Date.parse(q.d)-Date.parse(p.date));if(!best||dd<best.dd)best={...q,dd}});if(best&&best.dd<=10*864e5)out.push({metric:p.metric,date:p.date,predicted:p.value,actual:best.v,actualDate:best.d,diff:+(best.v-p.value).toFixed(1)})});return out}
 
 $("mkPack").onclick=async()=>{const{S,panels,comp}=build(),now=snap(),prev=lastC(),then=prev?snapOf(prev):null;
- const pk={sessions:W.filter(isS).sort((a,b)=>b.start.localeCompare(a.start)).slice(0,60).map(w=>({d:D(w.start),title:w.title,vol:w.vol,cardioMin:w.cardioMin,dur:w.dur,cal:w.cal,prim:w.prim,sec:w.sec,sets:(w.sets||[]).length})),series:S,bodyComp:comp.slice(-4),bloodPanels:panels.slice(-6),snapshotNow:now,
+ const pk={rides:ridePack(),daysOff:offPack(),sessions:W.filter(isS).sort((a,b)=>b.start.localeCompare(a.start)).slice(0,60).map(w=>({d:D(w.start),title:w.title,vol:w.vol,cardioMin:w.cardioMin,dur:w.dur,cal:w.cal,prim:w.prim,sec:w.sec,sets:(w.sets||[]).length})),series:S,bodyComp:comp.slice(-4),bloodPanels:panels.slice(-6),snapshotNow:now,
   previousAnalysis:prev?{savedAt:prev.ts,summary:prev.data.summary,insights:(prev.data.insights||[]).map(i=>({title:i.title,detail:i.detail})),goals:prev.data.goals||[],predictions:prev.data.predictions||[],nextWeek:prev.data.nextWeek||[],labFlags:prev.data.labFlags||[]}:null,
   snapshotThen:then,changesSinceThen:then?cmpRows(then,now).filter(r=>r.ch!=null).map(r=>({metric:r.l,unit:r.u,then:r.x,now:r.y,change:+r.ch.toFixed(2),pctChange:r.pct==null?null:+r.pct.toFixed(1),verdict:r.tone==="g"?"better":r.tone==="b"?"worse":"neutral"})):[],
   predictionCheck:prev?predCheck(prev):[]};
- const txt=`You are my personal health-data analyst. Below is my IronPulse data (weights in lb). Analyze trends in training load, weight and body composition, heart rate, blood pressure, sleep and blood markers. Give practical coaching and projections. This is not a diagnosis: flag anything worth raising with my doctor.\n${prev?"I have analyzed this before. previousAnalysis is your last report, snapshotThen/snapshotNow are my key metrics then and now, changesSinceThen lists what moved (verdict = better/worse for my health), and predictionCheck compares your earlier predictions with what actually happened. Start from that: say what improved, what slipped, whether the goals and predictions held, and adjust the plan instead of repeating old advice. Put that in \"sinceLast\".":"This is my first analysis, so previousAnalysis is null: leave \"sinceLast\" as an empty string."}\nReply with ONLY one JSON object (no prose, no markdown) in exactly this shape:\n${SCHEMA}\n\nDATA:\n${JSON.stringify(pk)}`;
+ const txt=`You are my personal health-data analyst. Below is my IronPulse data (weights in lb). rides = my indoor cycling sessions (power in watts, cadence, seat comfort 1-5) and daysOff = days I did not train with my reason; use both when judging consistency and cardio. Analyze trends in training load, weight and body composition, heart rate, blood pressure, sleep and blood markers. Give practical coaching and projections. This is not a diagnosis: flag anything worth raising with my doctor.\n${prev?"I have analyzed this before. previousAnalysis is your last report, snapshotThen/snapshotNow are my key metrics then and now, changesSinceThen lists what moved (verdict = better/worse for my health), and predictionCheck compares your earlier predictions with what actually happened. Start from that: say what improved, what slipped, whether the goals and predictions held, and adjust the plan instead of repeating old advice. Put that in \"sinceLast\".":"This is my first analysis, so previousAnalysis is null: leave \"sinceLast\" as an empty string."}\nReply with ONLY one JSON object (no prose, no markdown) in exactly this shape:\n${SCHEMA}\n\nDATA:\n${JSON.stringify(pk)}`;
  try{localStorage.setItem(PK,JSON.stringify({ts:Date.now(),snap:now}))}catch{}
  try{await navigator.clipboard.writeText(txt);toast("Packet copied — paste it into your AI chat")}catch{$("cIn2").value=txt;toast("Copy blocked — packet placed in the box")}
  $("packInfo").textContent=`${pk.sessions.length} sessions, ${panels.length} blood panels${prev?", your previous analysis and "+pk.changesSinceThen.length+" changes since then":""} · ${Math.round(txt.length/1000)}k characters.`};
@@ -639,7 +661,7 @@ const mkey=v=>{const t=String(v||"").toLowerCase().replace(/[^a-z]/g,"");return 
 const SUGG={chest:"Chest press machine, Pec dec, Cable fly",shoulders:"Machine shoulder press, Cable lateral raise, Rear-delt fly",traps:"Machine or dumbbell shrug, Cable face pull",lats:"Lat pulldown, Seated cable row, Assisted pull-up",lowerback:"45° back extension, Machine back extension, Cable pull-through",biceps:"Cable curl, Preacher curl",triceps:"Cable pushdown, Overhead cable extension",abs:"Cable crunch, Ab crunch machine, Hanging knee raise",obliques:"Cable woodchop, Pallof press, Side plank",quads:"Leg press, Leg extension, Hack squat",hamstrings:"Seated or lying leg curl, Romanian deadlift, Cable pull-through",glutes:"Hip-thrust machine, Glute kickback, Leg press (feet high)",abductors:"Hip abduction machine, Cable hip abduction",adductors:"Hip adduction machine, Copenhagen plank",calves:"Standing calf raise, Seated calf raise, Leg-press calf raise"};
 const wkKeys=n=>{const c=wkS(TD());return Array.from({length:n},(_,i)=>addDays(c,-7*(n-1-i)))};
 function coverage(nw=12){const ws=wkKeys(nw),idx={};ws.forEach((w,i)=>idx[w]=i);const per={};MKEY.forEach(k=>per[k]={weeks:Array(nw).fill(0),sec:Array(nw).fill(0),last:null,total:0});const cardio=Array(nw).fill(0),sess=Array(nw).fill(0);
- W.filter(isS).forEach(w=>{const d=D(w.start),i=idx[wkS(d)];(w.prim||[]).forEach(m=>{const p=per[mkey(m)];if(!p)return;p.total++;if(!p.last||d>p.last)p.last=d;if(i!=null)p.weeks[i]++});(w.sec||[]).forEach(m=>{const p=per[mkey(m)];if(p&&i!=null)p.sec[i]++});if(i!=null){cardio[i]+=N0(w.cardioMin);if(w.vol>0)sess[i]++}});
+ [...W.filter(isS),...RW()].forEach(w=>{const d=D(w.start),i=idx[wkS(d)];(w.prim||[]).forEach(m=>{const p=per[mkey(m)];if(!p)return;p.total++;if(!p.last||d>p.last)p.last=d;if(i!=null)p.weeks[i]++});(w.sec||[]).forEach(m=>{const p=per[mkey(m)];if(p&&i!=null)p.sec[i]++});if(i!=null){cardio[i]+=N0(w.cardioMin);if(w.vol>0)sess[i]++}});
  return{ws,per,cardio,sess,nw}}
 function covStat(p,nw){const l4=p.weeks.slice(nw-5,nw-1),avg=l4.reduce((a,b)=>a+b,0)/4,h12=p.weeks.reduce((a,b)=>a+b,0),ds=p.last?Math.round((Date.parse(TD())-Date.parse(p.last))/864e5):null;let st,c;
  if(!p.total||h12===0){st=p.total?"Not trained in 12+ weeks":"Never trained";c="#f87171"}else if(avg<.5){st="Neglected";c="#fb923c"}else if(avg<1){st="Light";c="#fbbf24"}else if(avg<2){st="On track";c="#4ade80"}else{st="Strong";c="#22d3ee"}
@@ -649,9 +671,9 @@ function targetsOf(plan){const t=((plan||{}).data||{}).weeklyTargets||{},mh={};i
  const base=!Object.keys(mh).length;if(base)MKEY.forEach(k=>mh[k]=1);const cm=((plan||{}).data||{}).cardio||{};
  return{mh,base,sess:num(t.strengthSessions)||3,car:num(t.cardioMinutes)||num(cm.minutesPerWeek)||150}}
 
-function renderCoach(){const cv=coverage(12),nw=cv.nw,T=targetsOf(activePlan()),rows=MKEY.map(k=>({k,p:cv.per[k],st:covStat(cv.per[k],nw)})).sort((a,b)=>a.st.avg-b.st.avg||(b.st.ds??9999)-(a.st.ds??9999));
+function renderCoach(){try{renderExSet()}catch(e){console.error(e)}const cv=coverage(12),nw=cv.nw,T=targetsOf(activePlan()),rows=MKEY.map(k=>({k,p:cv.per[k],st:covStat(cv.per[k],nw)})).sort((a,b)=>a.st.avg-b.st.avg||(b.st.ds??9999)-(a.st.ds??9999));
  $("covBoard").innerHTML=rows.map(({k,p,st})=>`<div class="crow"><div class="cn">${ML[k]}</div><div class="cs">${p.weeks.map((n,i)=>`<i class="${n>=3?"a3":n===2?"a2":n===1?"a1":""}${i===nw-1?" cur":""}" title="${esc(MON[+cv.ws[i].slice(5,7)-1]+" "+(+cv.ws[i].slice(8,10)))}: ${n} session${n===1?"":"s"}"></i>`).join("")}</div>
-  <div class="cm"><span class="chip2" style="background:${st.c}">${st.st}</span><span>${st.avg.toFixed(1)}/wk (last 4 full weeks)</span><span>${st.ds==null?"never logged":st.ds===0?"trained today":st.ds+" days since last"}</span></div>${st.avg<1?`<div class="sg">Try: ${esc(SUGG[k])}</div>`:""}</div>`).join("");
+  <div class="cm"><span class="chip2" style="background:${st.c}">${st.st}</span><span>${st.avg.toFixed(1)}/wk (last 4 full weeks)</span><span>${st.ds==null?"never logged":st.ds===0?"trained today":st.ds+" days since last"}</span></div>${st.avg<1?`<div class="sg">Try: ${esc(suggFor(k))}</div>`:""}</div>`).join("");
  /* AI plan */
  const pl=activePlan();$("coPlan").innerHTML=pl?planHTML(pl):`<h3>No plan yet</h3><div class="sub">The coverage above works on its own. For specific exercises and weekly targets, copy the coach packet into an AI and paste its reply back.</div>`;
  /* scorecard */
@@ -677,11 +699,11 @@ function planHTML(pl){const d=pl.data||{};
 const CO_SCHEMA='{"summary":"2-4 sentences","neglected":[{"muscle":"one of muscleKeys","why":"short reason","exercises":[{"name":"","sets":3,"reps":"10-12","note":""}]}],"weeklyTargets":{"strengthSessions":3,"cardioMinutes":150,"muscleHits":{"lats":2,"hamstrings":1}},"weekPlan":[{"day":"Mon","focus":"","muscles":["chest"],"exercises":["Chest press 3x10"]}],"cardio":{"minutesPerWeek":150,"notes":""},"tips":[""]}';
 $("coCopy").onclick=async()=>{const cv=coverage(12),nw=cv.nw,pl=activePlan(),T=targetsOf(pl),since=addDays(TD(),-120),ex={};
  W.filter(isS).filter(w=>D(w.start)>=since).forEach(w=>{const seen=new Set();w.sets.forEach(x=>{if(!x.exercise)return;const e=ex[x.exercise]||(ex[x.exercise]={exercise:x.exercise,sessions:0,sets:0,last:""});e.sets++;if(!seen.has(x.exercise)){seen.add(x.exercise);e.sessions++}if(D(w.start)>e.last)e.last=D(w.start)})});
- const exl=Object.values(ex).sort((a,b)=>b.sets-a.sets).slice(0,45),eq={machine:0,cable:0,dumbbell:0,barbell:0,smith:0,bodyweight_or_assisted:0};Object.values(ex).forEach(e=>{const n=e.exercise.toLowerCase();if(/machine|pec dec|leg press|pulldown|pull down|leg curl|leg extension/.test(n))eq.machine+=e.sets;if(/cable/.test(n))eq.cable+=e.sets;if(/dumbbell|\bdb\b/.test(n))eq.dumbbell+=e.sets;if(/barbell|\bbb\b/.test(n))eq.barbell+=e.sets;if(/smith/.test(n))eq.smith+=e.sets;if(/assisted|push.?up|pull.?up|plank/.test(n))eq.bodyweight_or_assisted+=e.sets});
+ const SPL=exSplit(),exl=SPL.act.map(e=>({exercise:e.exercise,sessions:e.sessions,sets:e.sets,last:e.last})).sort((a,b)=>b.sets-a.sets||b.last.localeCompare(a.last)).slice(0,45),dropped=SPL.drop.slice(0,40).map(e=>({exercise:e.exercise,lastDone:e.last})),eq={machine:0,cable:0,dumbbell:0,barbell:0,smith:0,bodyweight_or_assisted:0};exl.forEach(e=>{const n=e.exercise.toLowerCase();if(/machine|pec dec|leg press|pulldown|pull down|leg curl|leg extension/.test(n))eq.machine+=e.sets;if(/cable/.test(n))eq.cable+=e.sets;if(/dumbbell|\bdb\b/.test(n))eq.dumbbell+=e.sets;if(/barbell|\bbb\b/.test(n))eq.barbell+=e.sets;if(/smith/.test(n))eq.smith+=e.sets;if(/assisted|push.?up|pull.?up|plank/.test(n))eq.bodyweight_or_assisted+=e.sets});
  const cov={};MKEY.forEach(k=>{const p=cv.per[k],st=covStat(p,nw);cov[k]={label:ML[k],hitsPerWeek:p.weeks,secondaryHitsPerWeek:p.sec,avgPerWeekLast4FullWeeks:+st.avg.toFixed(2),daysSinceLastTrained:st.ds,everTrainedSessions:p.total,status:st.st}});
  const prev=pl?{savedAt:pl.ts,summary:(pl.data||{}).summary,targets:{strengthSessions:T.sess,cardioMinutes:T.car,muscleHits:T.base?"default 1 hit per muscle per week":T.mh},lastWeeksResult:{weeks:cv.ws.slice(-4),cardioMin:cv.cardio.slice(-4),strengthSessions:cv.sess.slice(-4)}}:null;
- const pk={today:TD(),weekStartsOn:"Monday (the last array entry is the current, partial week)",muscleKeys:MKEY,weeks:cv.ws,muscleCoverage:cov,cardioMinutesPerWeek:cv.cardio,strengthSessionsPerWeek:cv.sess,exercisesUsedLast120Days:exl,equipmentHint:eq,recentSessions:W.filter(isS).sort((a,b)=>b.start.localeCompare(a.start)).slice(0,8).map(w=>({d:D(w.start),title:w.title,primary:w.prim,cardioMin:w.cardioMin})),bodyNow:snap(),currentPlan:prev};
- const txt=`You are my strength & conditioning coach. Below is my IronPulse training data.\nTask: (1) find muscles that rarely or never get trained and say why that matters, (2) recommend specific exercises for each one - I mostly train on machines and cables (see equipmentHint), so prefer those and keep it practical, (3) set realistic weekly targets: strength sessions, hits per muscle per week, cardio minutes per week, (4) give a simple week plan. This is general fitness guidance, not medical advice; mention anything to check with a doctor or trainer.\n${pl?"currentPlan is the plan I saved last time with my recent results: review how I did and adjust the targets.":"currentPlan is null: this is my first plan."}\nReply with ONLY one JSON object (no prose, no markdown) in exactly this shape; use only the keys in muscleKeys for muscles:\n${CO_SCHEMA}\n\nDATA:\n${JSON.stringify(pk)}`;
+ const pk={today:TD(),weekStartsOn:"Monday (the last array entry is the current, partial week)",muscleKeys:MKEY,weeks:cv.ws,muscleCoverage:cov,cardioMinutesPerWeek:cv.cardio,strengthSessionsPerWeek:cv.sess,currentExercises:exl,droppedExercises:dropped,cycling:ridePack(),daysOff:offPack(),equipmentHint:eq,recentSessions:W.filter(isS).sort((a,b)=>b.start.localeCompare(a.start)).slice(0,8).map(w=>({d:D(w.start),title:w.title,primary:w.prim,cardioMin:w.cardioMin})),bodyNow:snap(),currentPlan:prev};
+ const txt=`You are my strength & conditioning coach. Below is my IronPulse training data.\nTask: (1) find muscles that rarely or never get trained and say why that matters, (2) recommend specific exercises for each one - I mostly train on machines and cables (see equipmentHint), so prefer those and keep it practical. Build the plan ONLY from currentExercises (the exercises I still do). droppedExercises are ones I no longer do: never recommend them. If none of my current exercises covers a muscle, suggest at most one or two NEW machine or cable exercises and label them "new". cycling is my indoor bike data (power, cadence, seat comfort) and daysOff says why I missed days (sickness, travel, work and family are not lack of discipline).  (3) set realistic weekly targets: strength sessions, hits per muscle per week, cardio minutes per week, (4) give a simple week plan. This is general fitness guidance, not medical advice; mention anything to check with a doctor or trainer.\n${pl?"currentPlan is the plan I saved last time with my recent results: review how I did and adjust the targets.":"currentPlan is null: this is my first plan."}\nReply with ONLY one JSON object (no prose, no markdown) in exactly this shape; use only the keys in muscleKeys for muscles:\n${CO_SCHEMA}\n\nDATA:\n${JSON.stringify(pk)}`;
  try{await navigator.clipboard.writeText(txt);toast("Coach packet copied — paste it into your AI chat")}catch{$("coIn").value=txt;toast("Copy blocked — packet placed in the box")}
  $("coInfo").textContent=`${exl.length} exercises, 12 weeks of coverage${pl?", plus your current plan":""} · ${Math.round(txt.length/1000)}k characters.`};
 $("coSave").onclick=()=>{let t=$("coIn").value.replace(/```json|```/g,"");const a=t.indexOf("{"),b=t.lastIndexOf("}");
@@ -858,6 +880,7 @@ function recAll(full){const L=labSeries(),labs=[...L.entries()].sort((a,b)=>a[0]
   mounjaro:(()=>{const g=glpState();return{doses:glpDoses().map(x=>({d:x.d,time:x.t||undefined,mg:x.mg,site:x.site||undefined,note:x.note||undefined})),currentMg:g.mg,status:g.stopped?"stopped":"active",daysBetweenDoses:g.iv,nextDue:g.next,daysSinceLastDose:g.sinceLast,averageGapDays:g.avgGap==null?null:+g.avgGap.toFixed(1),planChanges:glpEv().map(e=>({d:e.d,type:e.type,mg:e.mg,days:e.days,note:e.note||undefined}))}})(),
   training:{totalSessions:ss.length,sessions:(full?ss:ss.slice(0,40)).map(w=>({d:D(w.start),title:w.title,vol:w.vol,cardioMin:w.cardioMin,cal:w.cal,primary:w.prim})),bodyMetrics:H.metrics.slice(-60)},
   previousAnalyses:[...H.claude].sort((a,b)=>b.ts.localeCompare(a.ts)).slice(0,full?6:2).map(c=>({savedAt:c.ts,scope:c.scope||"training",summary:(c.data||{}).summary,insights:((c.data||{}).insights||[]).map(i=>i.title+": "+i.detail),questionsForDoctor:(c.data||{}).questionsForDoctor,followUpTests:(c.data||{}).followUpTests})),coachPlan:activePlan()?(activePlan().data||{}).summary:null};
+ o.cycling=ridePack(true);o.daysOff=offPack(true);
  return o}
 function rData(){const n=k=>rec(k).length,tot=["bp","vit","cond","meds","vax","visits","wear","ltxt","lrep"].reduce((a,k)=>a+n(k),0)+H.labs.length,list=[...H.claude].filter(c=>c.scope==="records").sort((a,b)=>b.ts.localeCompare(a.ts)),prev=list[0];
  $("recBody").innerHTML=`<div class="g"><h3>① Import your records file <small>one time · safe to repeat</small></h3><p class="sub">Choose <b>ironpulse_records_pack.json</b>. It adds your labs, blood pressure, vitals, conditions, medications, vaccines, visits and wearable report. Running it again never duplicates anything. Everything then syncs to your other devices.</p><input type="file" id="rpFile" accept=".json,application/json"><div class="sub" id="rpMsg" style="margin-top:8px">${tot?`Currently stored: ${H.labs.length} lab panels · ${n("bp")} BP readings · ${n("vit")} clinic vitals · ${n("cond")} conditions · ${n("meds")} medication records · ${n("vax")} vaccines · ${n("visits")} visit notes · ${n("wear")} wearable reports.`:"Nothing imported yet."}</div></div>
@@ -983,9 +1006,251 @@ function rChk(){const S=chkScan(),tot=S.stray.length+S.EXACT.length+S.NEAR.lengt
   store(LK,JSON.stringify(W));let ok=true;if(cfg())ok=await pushRoom();
   toast(ok?"Cleaned and synced ✓":"Cleaned on this device. Cloud update failed, will retry on next sync");go("rec")}}
 
+
+/* ---------- Train: cycling rides (power, cadence, zones, seat comfort) + days off with reasons ---------- */
+const TRK="ironpulse_train_tab",OBK="ironpulse_offban_dismiss";
+let trtab="ride";try{trtab=localStorage.getItem(TRK)||"ride"}catch{}
+let offAll=false,rideMode="paste",rideEditId=null,ridePrev=null,rideBusy="",offRange="30",offPick=[],offRows=null;
+const subLine=()=>{$("sub").textContent=`${W.length} workouts · ${rides().length} rides · ${H.metrics.length} vitals · ${build().panels.length} blood reports · ${H.claude.length} AI analyses`};
+const rides=()=>rec("ride").filter(x=>!x.del).sort((a,b)=>(a.d+(a.t||"")).localeCompare(b.d+(b.t||"")));
+const skips=()=>rec("skip").filter(x=>!x.del).sort((a,b)=>a.d.localeCompare(b.d));
+/* rides also count as cardio sessions everywhere (dashboard, streaks, Coach cardio minutes) */
+const RW=()=>rides().map(r=>({id:"ride_"+r.id,start:r.d+" "+(r.t||"12:00")+":00",title:(r.kind||"Indoor Cycle")+(r.src?" ("+r.src+")":""),vol:0,cardioMin:Math.round(N0(r.min)),dur:Math.round(N0(r.min)),cal:N0(r.act),sets:[],prim:[],sec:[],ride:1}));
+const tmin=v=>{if(v==null||v==="")return null;const s=String(v).trim(),m=/^(\d+):(\d{2})(?::(\d{2}))?$/.exec(s);if(m)return m[3]!=null?+m[1]*60+ +m[2]+ +m[3]/60:+m[1]+ +m[2]/60;return num(s)};
+const mmss=min=>{if(min==null||!isFinite(min))return"—";const s=Math.round(min*60),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return h?`${h}:${p2(m)}:${p2(x)}`:`${m}:${p2(x)}`};
+const lastKg=()=>{const{S}=build(),w=S.weight.at(-1);return w?w.v/2.20462:null};
+const PCK=[["s5","5 sec",5],["m1","1 min",60],["m5","5 min",300],["m10","10 min",600],["m20","20 min",1200],["m30","30 min",1800],["m60","60 min",3600]];
+const pcKey=t=>{const m=/^(\d+)\s*(s|sec|m|min|h|hr)$/i.exec(String(t).trim());if(!m)return null;const n=+m[1],u=m[2][0].toLowerCase(),sec=u==="s"?n:u==="m"?n*60:n*3600,f=PCK.find(x=>x[2]===sec);return f?f[0]:null};
+const rideId=r=>"rd_"+r.d.replace(/-/g,"")+"_"+(r.t||"0000").replace(":","")+"_"+String(r.src||"x").toLowerCase().replace(/[^a-z0-9]/g,"").slice(0,8);
+const nn=v=>{const n=num(v);return n==null||!isFinite(n)?null:n};
+const clean=o=>{const r={};for(const[k,v]of Object.entries(o))if(v!==null&&v!==undefined&&v!==""&&!(Array.isArray(v)&&!v.some(x=>x!=null))&&!(typeof v==="object"&&!Array.isArray(v)&&!Object.keys(v).length))r[k]=v;return r};
+
+/* ----- read a ride out of pasted text (Apple Fitness summary, Matrix screen, or the format I give you) ----- */
+function parseOne(b){
+ const g=re=>{const m=re.exec(b);return m?m[1]:null},n1=re=>nn(g(re));
+ let d=null,t=null;const iso=/(\d{4})-(\d{2})-(\d{2})/.exec(b);
+ if(iso)d=iso[0];else{const m=/([A-Za-z]{3,9})\.?\s+(\d{1,2}),?\s+(\d{4})/.exec(b);if(m)d=toISO(m[0])}
+ const h24=(h,mi,ap)=>{h=+h;if(ap){ap=ap.toUpperCase();if(ap==="PM"&&h<12)h+=12;if(ap==="AM"&&h===12)h=0}return p2(h)+":"+mi};
+ const tr=/(\d{1,2}):(\d{2})\s*(AM|PM)?\s*(?:[–—\-]|to)\s*(\d{1,2}):(\d{2})\s*(AM|PM)?/i.exec(b);
+ if(tr)t=h24(tr[1],tr[2],tr[3]||tr[6]);else{const m=/\b(\d{1,2}):(\d{2})\s*(AM|PM)\b/i.exec(b)||/\d{4}-\d{2}-\d{2}[ T](\d{2}):(\d{2})()/.exec(b);if(m)t=h24(m[1],m[2],m[3])}
+ const du=re=>{const m=re.exec(b);if(!m)return null;const s=m[1];return /^\d+(?::\d{2}){1,2}$/.test(s)?tmin(s):nn(s)};
+ const min=du(/(?:workout time|moving time|duration|ride time)\s*[:\-]?\s*(\d+(?::\d{2}){1,2}|\d+(?:\.\d+)?)\s*(?:min|m)?\b/i),el=du(/elapsed(?:\s*time)?\s*[:\-]?\s*(\d+(?::\d{2}){1,2}|\d+(?:\.\d+)?)/i);
+ let mi=null;{const m=/distance\s*[:\-]?\s*([\d.]+)\s*(mi|miles?|km)?/i.exec(b);if(m){mi=nn(m[1]);if(mi!=null&&m[2]&&/km/i.test(m[2]))mi=+(mi*.621371).toFixed(2)}}
+ const plainCal=(()=>{const re=/(\w+\s+)?\bcal(?:ories)?\s*[:\-]?\s*([\d,.]+)/gi;let m;while((m=re.exec(b))){if(!m[1]||!/^(total|resting|basal)\s/i.test(m[1]))return nn(m[2])}return null})();
+ const act=n1(/active\s*(?:cal(?:ories)?|energy)\s*[:\-]?\s*([\d,.]+)/i)??plainCal,tot=n1(/total\s*cal(?:ories)?\s*[:\-]?\s*([\d,.]+)/i);
+ const pw=n1(/(?:avg\.?|average)\s*power\s*[:\-]?\s*([\d.]+)/i),pmax=n1(/(?:max\.?|maximum|peak)\s*power\s*[:\-]?\s*([\d.]+)/i),cad=n1(/(?:avg\.?|average)?\s*cadence\s*[:\-]?\s*([\d.]+)/i);
+ const hr=n1(/(?:avg\.?|average)\s*(?:heart\s*rate|hr)\s*[:\-]?\s*([\d.]+)/i),hmax=n1(/(?:max\.?|maximum|peak)\s*(?:heart\s*rate|hr)\s*[:\-]?\s*([\d.]+)/i),ef=n1(/effort\s*[:\-]?\s*(\d{1,2})\b/i);
+ const pc={};{const re=/\b(\d+\s?(?:s|sec|m|min|h|hr))\s*[:=\-–]?\s*(\d{2,4})\s*(?:w|watts)\b/gi;let m;while((m=re.exec(b))){const k=pcKey(m[1]);if(k)pc[k]=+m[2]}}
+ const z=[null,null,null,null,null];{const re=/zone\s*([1-5])\s*[:\-]?\s*(\d+:\d{2})/gi;let m;while((m=re.exec(b)))z[+m[1]-1]=+tmin(m[2]).toFixed(2)}
+ let post=null;{const m=/post(?:[- ]?workout)?\s*(?:hr|heart rate)\s*[:\-]?\s*(\d{2,3})\s*[\/,>→\-]+\s*(\d{2,3})\s*[\/,>→\-]+\s*(\d{2,3})/i.exec(b);if(m)post=[+m[1],+m[2],+m[3]]}
+ const seat=n1(/seat(?:\s*comfort)?\s*[:\-]?\s*([1-5])\b/i),stop=/stopped early because of (?:the )?seat\s*[:\-]?\s*(yes|true)/i.test(b)?true:null,fix=(g(/seat setup\s*[:\-]?\s*([^\n]+)/i)||"").trim()||null,note=(g(/notes?\s*[:\-]\s*([^\n]+)/i)||"").trim()||null;
+ let src=g(/source\s*[:\-]\s*([^\n·,]+)/i)||g(/\b(matrix|apple watch|peloton|garmin|wahoo|zwift|schwinn|life fitness|technogym)\b/i);if(src){src=src.trim();src=/^matrix$/i.test(src)?"Matrix":/^apple watch$/i.test(src)?"Apple Watch":src.replace(/\b\w/g,c=>c.toUpperCase())}
+ const kraw=g(/(indoor cycle|outdoor cycle|indoor cycling|outdoor cycling|spin(?:ning)?|cycling)/i)||"",kind=/outdoor/i.test(kraw)?"Outdoor Cycle":/spin/i.test(kraw)?"Spin class":"Indoor Cycle";
+ if(min==null&&mi==null&&pw==null&&act==null)return null;
+ return clean({d,t,src,kind,min,el,mi,act,tot,pw,pmax,cad,hr,hmax,ef,z,pc,post,seat,seatStop:stop,seatFix:fix,note,_dateGuess:d?null:true})}
+function parseRideText(text){return String(text||"").split(/\n\s*(?:-{3,}|={3,}|_{3,})\s*\n/).map(b=>b.trim()).filter(Boolean).map(parseOne).filter(Boolean)}
+function fromObjs(arr){return(Array.isArray(arr)?arr:[]).map(o=>{if(!o||typeof o!=="object")return null;const z=Array.isArray(o.z)?o.z.map(nn):null,pc={};if(o.pc&&typeof o.pc==="object")for(const[k,v]of Object.entries(o.pc)){const kk=PCK.some(x=>x[0]===k)?k:pcKey(k);if(kk&&nn(v)!=null)pc[kk]=nn(v)}
+  const d=/^\d{4}-\d{2}-\d{2}$/.test(o.d||"")?o.d:null,t=/^\d{1,2}:\d{2}$/.test(o.t||"")?p2(+o.t.split(":")[0])+":"+o.t.split(":")[1]:null;
+  const r=clean({d,t,src:o.src||null,kind:o.kind||"Indoor Cycle",min:tmin(o.min),el:tmin(o.el),mi:nn(o.mi),act:nn(o.act),tot:nn(o.tot),pw:nn(o.pw),pmax:nn(o.pmax),cad:nn(o.cad),hr:nn(o.hr),hmax:nn(o.hmax),ef:nn(o.ef),z,pc,post:Array.isArray(o.post)?o.post.map(nn):null,seat:nn(o.seat),note:o.note||null,_dateGuess:d?null:true});
+  return r.min!=null||r.mi!=null||r.pw!=null||r.act!=null?r:null}).filter(Boolean)}
+
+/* ----- save (same date + start time + source = update, so pasting twice never duplicates) ----- */
+function saveRides(list){let add=0,upd=0;const kg=lastKg();
+ list.forEach(r0=>{const r={...r0};delete r._dateGuess;if(!r.d)r.d=TD();const id=r.id||rideId(r),ex=H.ride.find(x=>x.id===id);const o={...(ex||{}),...r,id,kg:r.kg||(ex&&ex.kg)||(kg?+kg.toFixed(1):undefined)};delete o.del;
+  if(ex){Object.assign(ex,o);delete ex.del;upd++}else{H.ride.push(o);add++}});
+ saveH();offBanner();try{subLine()}catch{}return{add,upd}}
+
+/* ----- derived numbers ----- */
+const drv=r=>{const kg=r.kg||lastKg(),sec=N0(r.min)*60;return{kj:r.pw&&r.min?r.pw*sec/1000:null,mph:r.mi&&r.min?r.mi/(r.min/60):null,wkg:r.pw&&kg?r.pw/kg:null,eff:r.pw&&r.hr?r.pw/r.hr:null,kg}};
+const rlab=r=>r.d+(r.t?" "+r.t:"");
+const ZC=["#60a5fa","#2dd4bf","#a3e635","#fb923c","#f43f5e"],ZN=["Z1","Z2","Z3","Z4","Z5"];
+
+/* ----- Gemini: read screenshots ----- */
+const SHOT_PROMPT=`You read screenshots of cycling workouts (Apple Fitness / Apple Health summary screens, Matrix bike screens, power graphs, power curve, heart-rate zones, post-workout heart rate). Several screenshots can show the SAME workout: merge them into ONE ride (same date and start time). Different start times are different rides. Ignore strength-training screens.
+Reply with ONLY this JSON: {"rides":[{"d":"YYYY-MM-DD from the date shown, or null if no date is visible","t":"HH:MM 24-hour start time (the first time of a range like 9:33-9:48 AM), or null","src":"Matrix | Apple Watch | other source name","kind":"Indoor Cycle","min":workout time in decimal minutes,"el":elapsed time in decimal minutes or null,"mi":distance in miles or null,"act":active calories,"tot":total calories,"pw":average power watts,"pmax":max power watts (top of the power graph) or null,"cad":average cadence rpm,"hr":average heart rate,"hmax":max heart rate or null,"ef":effort 1-10,"z":[minutes in heart-rate zone 1,2,3,4,5 as decimals, null if not shown],"pc":{"s5":watts,"m1":watts,"m5":watts,"m10":watts,"m20":watts,"m30":watts,"m60":watts},"post":[heart rate at end of workout, after 1 min, after 2 min]}]}
+Use numbers only, null for anything you cannot see, and never invent values or dates.`;
+async function shrink(f){return new Promise((ok,no)=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const k=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL("image/jpeg",.85).split(",")[1])};im.onerror=()=>{URL.revokeObjectURL(u);no(new Error("Couldn't open "+f.name))};im.src=u})}
+async function readShots(files){const key=(localStorage.getItem(GK)||"").trim();if(!key)throw new Error("Add your Gemini API key in ⚙ API & Sync first.");
+ const parts=[{text:SHOT_PROMPT+`\nToday is ${TD()} (only for sanity checks; never use it as a ride date).`}];for(const f of files)parts.push({inline_data:{mime_type:"image/jpeg",data:await shrink(f)}});
+ const mods=[...new Set([localStorage.getItem(GM)||"gemini-3.5-flash-lite","gemini-3.8-flash","gemini-3.5-flash-lite"])];let last;
+ for(const m of mods){try{const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent?key=${encodeURIComponent(key)}`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({contents:[{parts}],generationConfig:{responseMimeType:"application/json",temperature:.1}})});
+  if(!r.ok){last=new Error(`${m} (${r.status}): ${(await r.text()).slice(0,110)}`);continue}const j=await r.json(),raw=(((j.candidates||[])[0]||{}).content||{}).parts;const txt=raw&&raw[0]&&raw[0].text||"";if(!txt.trim()){last=new Error(m+": empty answer");continue}return JSON.parse(txt)}catch(e){last=e}}
+ throw last||new Error("Gemini didn't answer")}
+
+/* ----- the Train page ----- */
+const TRTABS=[["ride","Cycling"],["off","Days off"]];
+function renderTrain(){recDestroy();
+ $("trTabs").innerHTML=TRTABS.map(([k,l])=>`<button data-t="${k}" class="${k===trtab?"on":""}">${l}</button>`).join("");
+ try{(trtab==="off"?tOff:tRide)()}catch(e){console.error(e);$("trBody").innerHTML=`<div class="g"><h3>Display problem</h3><div class="sub">${esc(e.message||e)}</div></div>`}}
+$("trTabs").onclick=e=>{const b=e.target.closest("button");if(!b)return;trtab=b.dataset.t;try{localStorage.setItem(TRK,trtab)}catch{}renderTrain();$("scroll").scrollTop=0};
+
+const fld=(id,l,v,ph,t)=>`<div><label>${l}</label><input id="${id}" ${t==="n"?'type="text" inputmode="decimal"':t==="d"?'type="date"':t==="t"?'type="time"':'type="text"'} value="${esc(v??"")}" ${ph?`placeholder="${esc(ph)}"`:""} autocomplete="off"></div>`;
+function rideForm(r){r=r||{};const pc=r.pc||{},z=r.z||[],po=r.post||[];
+ return`<div class="f">${fld("rD","Date",r.d||TD(),"","d")}${fld("rT","Start time",r.t||p2(new Date().getHours())+":"+p2(new Date().getMinutes()),"","t")}
+  <div><label>Source</label><select id="rS">${["Matrix","Apple Watch","Peloton","Other"].map(o=>`<option ${o===(r.src||"Matrix")?"selected":""}>${o}</option>`).join("")}</select></div>
+  <div><label>Type</label><select id="rK">${["Indoor Cycle","Outdoor Cycle","Spin class"].map(o=>`<option ${o===(r.kind||"Indoor Cycle")?"selected":""}>${o}</option>`).join("")}</select></div></div>
+  <div class="f">${fld("rMin","Workout time (mm:ss)",r.min!=null?mmss(r.min):"","15:16")}${fld("rEl","Elapsed (mm:ss)",r.el!=null?mmss(r.el):"","15:22")}${fld("rMi","Distance (mi)",r.mi,"3.91","n")}${fld("rAct","Active cal",r.act,"119","n")}${fld("rTot","Total cal",r.tot,"151","n")}</div>
+  <div class="f">${fld("rPw","Avg power (W)",r.pw,"89","n")}${fld("rPm","Max power (W)",r.pmax,"184","n")}${fld("rCad","Avg cadence (rpm)",r.cad,"69","n")}${fld("rHr","Avg heart rate",r.hr,"131","n")}${fld("rHm","Max heart rate",r.hmax,"","n")}${fld("rEf","Effort (1–10)",r.ef,"8","n")}</div>
+  <details${Object.keys(pc).length||z.some(x=>x!=null)||po.length?" open":""} style="margin:4px 0 10px"><summary class="sub" style="cursor:pointer;color:var(--c1);font-weight:700">Power curve, heart-rate zones, post-workout heart rate</summary>
+   <div class="f" style="margin-top:8px">${PCK.map(([k,l])=>fld("rP_"+k,"Best "+l+" (W)",pc[k],"","n")).join("")}</div>
+   <div class="f">${ZN.map((l,i)=>fld("rZ"+i,l+" time (mm:ss)",z[i]!=null?mmss(z[i]):"","")).join("")}</div>
+   <div class="f">${fld("rH0","HR at end",po[0],"","n")}${fld("rH1","HR after 1 min",po[1],"","n")}${fld("rH2","HR after 2 min",po[2],"","n")}</div></details>
+  <div class="f"><div><label>Seat comfort (1 = very painful, 5 = great)</label><select id="rSeat"><option value="">—</option>${[1,2,3,4,5].map(v=>`<option ${v===r.seat?"selected":""}>${v}</option>`).join("")}</select></div>
+   <div><label>Seat setup</label><select id="rFix">${["","Gym seat, no cushion","Gel seat cover","Padded cycling shorts","Gel cover + padded shorts","Own saddle"].map(o=>`<option ${o===(r.seatFix||"")?"selected":""} value="${o}">${o||"—"}</option>`).join("")}</select></div></div>
+  <label style="display:flex;gap:8px;align-items:center;margin:0 0 8px;font-size:12px"><input type="checkbox" id="rStop" style="width:auto" ${r.seatStop?"checked":""}> I cut the ride short because of the seat</label>
+  <label>Note</label><input id="rNote" value="${esc(r.note||"")}" placeholder="How it felt, resistance level, what you watched…" style="margin-bottom:10px">
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn p" id="rSave">${rideEditId?"Save changes":"Save ride"}</button>${rideEditId?`<button class="btn" id="rCancel">Cancel</button>`:""}</div>`}
+function readForm(){const v=id=>$(id).value.trim(),pc={};PCK.forEach(([k])=>{const x=nn(v("rP_"+k));if(x!=null)pc[k]=x});const z=[0,1,2,3,4].map(i=>{const s=v("rZ"+i);return s?+tmin(s).toFixed(2):null}),po=[nn(v("rH0")),nn(v("rH1")),nn(v("rH2"))];
+ return clean({d:v("rD"),t:v("rT"),src:v("rS"),kind:v("rK"),min:tmin(v("rMin")),el:tmin(v("rEl")),mi:nn(v("rMi")),act:nn(v("rAct")),tot:nn(v("rTot")),pw:nn(v("rPw")),pmax:nn(v("rPm")),cad:nn(v("rCad")),hr:nn(v("rHr")),hmax:nn(v("rHm")),ef:nn(v("rEf")),pc,z,post:po,seat:nn(v("rSeat")),seatFix:v("rFix"),seatStop:$("rStop").checked?true:null,note:v("rNote")})}
+
+const SAMPLE_RIDE=`Indoor Cycle · Matrix
+Date: 2026-12-27 09:33-09:48
+Workout Time: 15:16
+Elapsed: 15:22
+Distance: 3.91 mi
+Active Calories: 119
+Total Calories: 151
+Avg Power: 89 W
+Max Power: 184 W
+Avg Cadence: 69 rpm
+Avg Heart Rate: 131 bpm
+Effort: 8
+Power Curve: 5s 178W, 1m 138W, 5m 108W
+Post HR: 118 / 116 / 110
+Seat comfort: 2
+Seat setup: Gym seat, no cushion
+Stopped early because of seat: yes`;
+function previewHTML(){if(!ridePrev)return"";const n=ridePrev.filter(x=>x.on).length;
+ return`<div class="g" style="margin-top:12px"><h3>Check before saving <small>${ridePrev.length} ride${ridePrev.length>1?"s":""} found</small></h3><p class="sub">Dates and times come from what you pasted or from the screenshots. Nothing is dated "today" unless it says so below.</p>${ridePrev.map((x,i)=>{const r=x.r,s=[r.min!=null&&mmss(r.min)+" min",r.mi!=null&&r.mi+" mi",r.pw!=null&&r.pw+" W avg",r.pmax!=null&&r.pmax+" W max",r.cad!=null&&r.cad+" rpm",r.hr!=null&&r.hr+" bpm",r.act!=null&&r.act+" cal"].filter(Boolean).join(" · "),ex=H.ride.find(y=>y.id===rideId({d:r.d||TD(),t:r.t,src:r.src}));
+  return`<label class="pv"><input type="checkbox" data-pv="${i}" ${x.on?"checked":""}><span><b>${esc(r.d||TD())}${r.t?" · "+esc(r.t):""}</b> · ${esc(r.src||"source ?")} · ${esc(r.kind||"Indoor Cycle")}${r._dateGuess?` <b style="color:#fbbf24">· no date found, will use today (${TD()})</b>`:""}${ex?` <span class="chip good">updates an existing ride</span>`:""}<br><span class="sub">${esc(s)||"no numbers found"}</span></span></label>`}).join("")}
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn p" id="pvSave" ${n?"":"disabled"}>Save ${n} ride${n===1?"":"s"}</button><button class="btn" id="pvCancel">Cancel</button></div></div>`}
+
+function tRide(){const R=rides(),t=TD(),r30=R.filter(r=>r.d>=addDays(t,-29)),pr=R.filter(r=>r.pw),l5=pr.slice(-5),best5=R.filter(r=>r.pc&&r.pc.m5).sort((a,b)=>b.pc.m5-a.pc.m5)[0],sr=R.filter(r=>r.seat),lng=[...R].sort((a,b)=>N0(b.min)-N0(a.min))[0];
+ const kpi=`<div class="grid k">${stc("Rides · last 30 days",r30.length,`${Math.round(r30.reduce((a,r)=>a+N0(r.min),0))} min · ${fmt(r30.reduce((a,r)=>a+N0(r.mi),0),1)} mi`,C.c1)}${stc("Avg power · recent rides",l5.length?fmt(mean(l5.map(r=>r.pw)),0)+"<small> W</small>":"—",l5.length?(drv(l5.at(-1)).wkg?fmt(mean(l5.map(r=>drv(r).wkg).filter(x=>x)),2)+" W/kg":""):"log a ride with power",C.c5)}${stc("Best 5-min power",best5?best5.pc.m5+"<small> W</small>":"—",best5?fmtDate(best5.d):"needs a power curve",C.c4)}${stc("Avg cadence",l5.filter(r=>r.cad).length?fmt(mean(l5.filter(r=>r.cad).map(r=>r.cad)),0)+"<small> rpm</small>":"—","recent rides",C.c2)}${stc("Longest ride",lng?mmss(lng.min)+"<small> min</small>":"—",lng?fmtDate(lng.d):"",C.c3)}${stc("Seat comfort",sr.length?sr.at(-1).seat+"<small> / 5</small>":"—",sr.length?`avg ${fmt(mean(sr.map(r=>r.seat)),1)} · ${sr.length} rated`:"rate it when you log a ride",sr.length&&sr.at(-1).seat<=2?"#f87171":C.c5)}</div>`;
+ const modes=[["paste","Paste text"],["shots","Screenshots"],["type","Type it in"]];
+ const body=rideEditId?rideForm(H.ride.find(x=>x.id===rideEditId)):rideMode==="type"?rideForm():rideMode==="shots"?`<p class="sub">Choose the Apple Fitness / Matrix screenshots of one or more rides (several screens of the same ride are merged). Gemini reads them and shows you what it found <b>before</b> anything is saved.</p><input type="file" id="rShots" accept="image/*" multiple><div class="sub" id="rBusy" style="margin-top:8px">${esc(rideBusy)}</div>`:
+  `<p class="sub">Paste the numbers from Apple Fitness or the Matrix screen as text. Labels like <i>Workout Time, Distance, Active Calories, Avg. Power, Avg. Cadence, Avg. Heart Rate, Effort, Zone 2 05:51, 5s 178 W</i> are understood. Separate several rides with a line of <code>---</code>.</p><textarea id="rTxt" placeholder="${esc(SAMPLE_RIDE)}" style="min-height:150px"></textarea><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn p" id="rRead">Read it</button><button class="btn" id="rSample">Fill in the example</button></div>`;
+ const charts=R.length?`<div class="grid c2" style="margin-top:12px">${rcard("r_cyp","Power per ride","bars = average · line = max",230)}${rcard("r_cyh","Heart rate & cadence","per ride",230)}${rcard("r_cye","Efficiency","watts per heartbeat — higher = fitter at the same effort",230)}${rcard("r_cyw","Weekly volume","minutes and miles",230)}${R.some(r=>r.pc&&Object.keys(r.pc).length)?rcard("r_cyc","Power curve","best 5 sec / 1 min / 5 min per ride",230):""}${sr.length?rcard("r_cys","Seat comfort","1 = very painful · 5 = great",230):""}${R.some(r=>r.z&&r.z.some(x=>x))?rcard("r_cyz","Heart-rate zones","minutes per zone",230):""}</div>`:"";
+ const list=[...R].reverse().slice(0,60).map(r=>{const q=drv(r),zt=(r.z||[]).reduce((a,b)=>a+N0(b),0);
+  return`<div class="g rrow"><div class="rh"><div><b>${fmtDate(r.d)}${r.t?" · "+esc(r.t):""}</b> <span class="chip">${esc(r.src||"?")}</span> <span class="sub">${esc(r.kind||"Indoor Cycle")}</span></div><div><button class="btn" data-re="${esc(r.id)}">Edit</button> <button class="btn" data-rd="${esc(r.id)}">Delete</button></div></div>
+   <div class="rm">${r.min!=null?`<span><b>${mmss(r.min)}</b> min</span>`:""}${r.mi!=null?`<span><b>${r.mi}</b> mi</span>`:""}${r.pw!=null?`<span><b>${r.pw}</b> W avg</span>`:""}${r.pmax!=null?`<span><b>${r.pmax}</b> W max</span>`:""}${r.cad!=null?`<span><b>${r.cad}</b> rpm</span>`:""}${r.hr!=null?`<span><b>${r.hr}</b> bpm</span>`:""}${r.act!=null?`<span><b>${r.act}</b> cal</span>`:""}${r.ef!=null?`<span>effort <b>${r.ef}</b>/10</span>`:""}${r.seat?`<span>seat <b style="color:${r.seat<=2?"#f87171":r.seat>=4?"#34d399":"#fbbf24"}">${r.seat}</b>/5${r.seatStop?" · cut short":""}</span>`:""}</div>
+   <details><summary>More</summary><div class="sub" style="margin-top:6px">${[q.mph&&`${fmt(q.mph,1)} mph`,q.kj&&`${fmt(q.kj,0)} kJ of work`,q.wkg&&`${fmt(q.wkg,2)} W/kg (at ${fmt(q.kg*2.20462,0)} lb)`,q.eff&&`${fmt(q.eff,2)} W per bpm`,r.tot!=null&&`${r.tot} total cal`,r.el!=null&&`${mmss(r.el)} elapsed`,r.hmax&&`max HR ${r.hmax}`,r.seatFix&&`seat: ${r.seatFix}`].filter(Boolean).map(esc).join(" · ")}</div>
+   ${r.pc&&Object.keys(r.pc).length?`<div class="sub" style="margin-top:4px">Power curve: ${PCK.filter(([k])=>r.pc[k]).map(([k,l])=>`${l} <b>${r.pc[k]} W</b>${q.kg?` (${fmt(r.pc[k]/q.kg,2)} W/kg)`:""}`).join(" · ")}</div>`:""}
+   ${zt?`<div class="zb">${r.z.map((x,i)=>x?`<i style="width:${x/zt*100}%;background:${ZC[i]}" title="${ZN[i]} ${mmss(x)}"></i>`:"").join("")}</div><div class="sub">${r.z.map((x,i)=>x?`${ZN[i]} ${mmss(x)}`:"").filter(Boolean).join(" · ")}</div>`:""}
+   ${r.post&&r.post.some(x=>x)?`<div class="sub" style="margin-top:4px">Heart rate after: ${r.post.filter(x=>x).join(" → ")} bpm (end, 1 min, 2 min)</div>`:""}${r.note?`<div class="sub" style="margin-top:4px">${esc(r.note)}</div>`:""}</details></div>`}).join("");
+ $("trBody").innerHTML=kpi+`<div class="g" style="margin-top:12px"><div class="bar" style="margin:0 0 10px"><h3 style="margin:0">${rideEditId?"Edit ride":"Log a ride"} <small>Matrix bike or Apple Watch</small></h3>${rideEditId?"":`<div class="seg" id="rMode">${modes.map(([k,l])=>`<button data-m="${k}" class="${k===rideMode?"on":""}">${l}</button>`).join("")}</div>`}</div>${body}</div>`+previewHTML()+charts+
+  `<div class="g" style="margin-top:12px"><h3>Ride log <small>${R.length} ride${R.length===1?"":"s"}</small></h3>${R.length?"":`<div class="sub">No rides yet. Paste today's numbers above.</div>`}</div>${list}`;
+ /* wiring */
+ if($("rMode"))$("rMode").onclick=e=>{const b=e.target.closest("button");if(b){rideMode=b.dataset.m;ridePrev=null;tRide()}};
+ if($("rSample"))$("rSample").onclick=()=>{$("rTxt").value=SAMPLE_RIDE};
+ if($("rRead"))$("rRead").onclick=()=>{const p=parseRideText($("rTxt").value);if(!p.length)return toast("Couldn't find ride numbers in that text");ridePrev=p.map(r=>({r,on:true}));tRide();$("pvSave")&&$("pvSave").scrollIntoView({behavior:"smooth",block:"center"})};
+ if($("rShots"))$("rShots").onchange=async e=>{const fs=[...e.target.files];e.target.value="";if(!fs.length)return;rideBusy=`Reading ${fs.length} screenshot${fs.length>1?"s":""} with Gemini…`;$("rBusy").textContent=rideBusy;
+  try{const j=await readShots(fs),p=fromObjs(j&&j.rides);rideBusy="";if(!p.length){rideBusy="Gemini didn't find a ride in those screenshots. Try the Paste text option.";return tRide()}ridePrev=p.map(r=>({r,on:true}));tRide()}catch(err){rideBusy="✗ "+(err.message||err);tRide()}};
+ document.querySelectorAll("[data-pv]").forEach(c=>c.onchange=()=>{ridePrev[+c.dataset.pv].on=c.checked;tRide()});
+ if($("pvCancel"))$("pvCancel").onclick=()=>{ridePrev=null;tRide()};
+ if($("pvSave"))$("pvSave").onclick=()=>{const sel=ridePrev.filter(x=>x.on).map(x=>x.r);if(!sel.length)return;const o=saveRides(sel);ridePrev=null;toast(`Saved ✓ ${o.add?o.add+" new":""}${o.add&&o.upd?", ":""}${o.upd?o.upd+" updated":""}`);tRide();$("scroll").scrollTop=0};
+ if($("rSave"))$("rSave").onclick=()=>{const r=readForm();if(!r.d)return toast("Pick the date");if(r.min==null&&r.mi==null&&r.pw==null&&r.act==null)return toast("Add at least the time, distance or power");
+  if(rideEditId){r.id=rideEditId;const ex=H.ride.find(x=>x.id===rideEditId);if(ex){["pc","z","post","seat","seatFix","seatStop","note","pmax","hmax","ef","el","tot","cad","hr","pw","mi","act"].forEach(k=>{if(r[k]===undefined)delete ex[k]});}}
+  saveRides([r]);rideEditId=null;toast("Saved ✓");tRide()};
+ if($("rCancel"))$("rCancel").onclick=()=>{rideEditId=null;tRide()};
+ document.querySelectorAll("[data-re]").forEach(b=>b.onclick=()=>{rideEditId=b.dataset.re;tRide();$("rSave").scrollIntoView({behavior:"smooth",block:"center"})});
+ document.querySelectorAll("[data-rd]").forEach(b=>b.onclick=()=>{if(!confirm("Delete this ride?"))return;const x=H.ride.find(y=>y.id===b.dataset.rd);if(x){x.del=1;saveH();offBanner();tRide()}});
+ /* charts */
+ if(R.length){const lb=R.map(r=>rl(rlab(r))),pts=(f)=>R.map(r=>f(r)??null);
+  rmk("r_cyp","bar",{labels:lb,datasets:[{label:"Avg power (W)",data:pts(r=>r.pw),backgroundColor:AL(C.c5),borderRadius:5,maxBarThickness:26},ln("Max power (W)",pts(r=>r.pmax),C.c4,{type:"line",backgroundColor:"transparent",tension:.15,pointRadius:4,showLine:R.length>1})]});
+  rmk("r_cyh","line",{labels:lb,datasets:[ln("Avg heart rate (bpm)",pts(r=>r.hr),C.c3,{pointRadius:4}),ln("Cadence (rpm)",pts(r=>r.cad),C.c1,{yAxisID:"y1",pointRadius:4})]},{scales:{x:axX,y:ax,y1:{...ax,position:"right",grid:{display:false}}}});
+  rmk("r_cye","line",{labels:lb,datasets:[ln("Watts per bpm",pts(r=>{const q=drv(r);return q.eff?+q.eff.toFixed(2):null}),C.c2,{fill:true,pointRadius:4}),ln("Speed (mph)",pts(r=>{const q=drv(r);return q.mph?+q.mph.toFixed(1):null}),C.c4,{yAxisID:"y1",pointRadius:4,backgroundColor:"transparent"})]},{scales:{x:axX,y:ax,y1:{...ax,position:"right",grid:{display:false}}}});
+  {const m=new Map();R.forEach(r=>{const k=wkS(r.d),o=m.get(k)||m.set(k,{min:0,mi:0}).get(k);o.min+=N0(r.min);o.mi+=N0(r.mi)});const ks=[...m.keys()].sort();
+   rmk("r_cyw","bar",{labels:ks.map(rl),datasets:[{label:"Minutes",data:ks.map(k=>Math.round(m.get(k).min)),backgroundColor:AL(C.c1),borderRadius:5,maxBarThickness:26},ln("Miles",ks.map(k=>+m.get(k).mi.toFixed(1)),C.c5,{type:"line",yAxisID:"y1",pointRadius:4,backgroundColor:"transparent"})]},{scales:{x:axX,y:ax,y1:{...ax,position:"right",grid:{display:false}}}})}
+  if($("r_cyc")){const cols={s5:C.c3,m1:C.c4,m5:C.c5,m10:C.c1,m20:C.c2,m30:"#fb923c",m60:"#a3e635"},ks=PCK.filter(([k])=>R.some(r=>r.pc&&r.pc[k]));
+   rmk("r_cyc","line",{labels:lb,datasets:ks.map(([k,l])=>ln(l,pts(r=>r.pc&&r.pc[k]),cols[k],{pointRadius:4,backgroundColor:"transparent"}))},{})}
+  if($("r_cys")){const S=R.filter(r=>r.seat);rmk("r_cys","line",{labels:S.map(r=>rl(rlab(r))),datasets:[ln("Seat comfort",S.map(r=>r.seat),C.c3,{pointRadius:S.map(r=>r.seatStop?8:4),pointStyle:S.map(r=>r.seatStop?"crossRot":"circle"),fill:true}),ln("Ride minutes",S.map(r=>Math.round(N0(r.min))),C.c1,{yAxisID:"y1",borderDash:[5,4],backgroundColor:"transparent",pointRadius:3})]},{scales:{x:axX,y:{...ax,min:0,max:5,ticks:{...ax.ticks,stepSize:1}},y1:{...ax,position:"right",grid:{display:false}}}})}
+  if($("r_cyz")){const Z=R.filter(r=>r.z&&r.z.some(x=>x));rmk("r_cyz","bar",{labels:Z.map(r=>rl(rlab(r))),datasets:ZN.map((l,i)=>({label:l,data:Z.map(r=>r.z[i]||0),backgroundColor:ZC[i],borderRadius:3,maxBarThickness:30}))},{scales:{x:{...axX,stacked:true},y:{...ax,stacked:true}}})}}}
+
+/* ---------------- days off ---------------- */
+const OFFR=[["work","💼","Work"],["sick","🤒","Sick"],["travel","✈️","Vacation / travel"],["family","👨‍👩‍👧","Family"],["rest","😴","Planned rest day"],["sore","🦵","Sore / recovering"],["injury","🩹","Injury / pain"],["tired","🥱","Low energy / poor sleep"],["meds","💉","Medication side effects"],["weather","❄️","Weather / roads"],["closed","🔒","Gym closed / holiday"],["appt","📅","Appointment / errands"],["motiv","😐","Low motivation"],["unl","🏋️","Trained, didn't log it"],["other","➕","Other"]];
+const OFFC={work:"#60a5fa",sick:"#f87171",travel:"#22d3ee",family:"#f472b6",rest:"#34d399",sore:"#fbbf24",injury:"#fb7185",tired:"#a78bfa",meds:"#2dd4bf",weather:"#93c5fd",closed:"#94a3b8",appt:"#fdba74",motiv:"#cbd5e1",unl:"#8bf3ff",other:"#e879f9"};
+const offName=k=>{const o=OFFR.find(x=>x[0]===k);return o?o[1]+" "+o[2]:k};
+const WDN=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],wdOf=d=>new Date(d+"T12:00:00").getDay();
+const mxs=(a,b)=>a>b?a:b;
+const skipMap=()=>{const m={};skips().forEach(s=>m[s.d]=s);return m};
+/* state of each past day: trained / unlogged (trained but not logged) / off (reason) / none (nothing logged) */
+function dayRows(from,to){const days=trainedDays(),sk=skipMap(),rows=[];for(let d=from;d<=to;d=addDays(d,1)){const s=sk[d],unlOnly=s&&(s.r||[]).length>0&&(s.r||[]).every(k=>k==="unl");rows.push({d,st:days[d]?"trained":s?(unlOnly?"unl":"off"):"none",s,n:days[d]})}return rows}
+const firstAct=()=>{const k=Object.keys(trainedDays()).sort();return k[0]||TD()};
+function noneDays(n){const y=addDays(TD(),-1),f=mxs(addDays(TD(),-n),firstAct());return f>y?[]:dayRows(f,y).filter(r=>r.st==="none")}
+function saveOff(dates,reasons,note){dates.forEach(d=>{const id="sk_"+d.replace(/-/g,""),ex=H.skip.find(x=>x.id===id);const o={id,d,r:reasons,note:note||(ex&&!ex.del?ex.note:"")||"",ts:Date.now()};if(ex){Object.assign(ex,o);delete ex.del}else H.skip.push(o)});saveH();offBanner()}
+function tOff(){const t=TD(),fa=firstAct(),rng={"30":30,"90":90,"180":180,"365":365,all:99999}[offRange],from=mxs(addDays(t,-rng+1),fa),to=addDays(t,-1);
+ const rows=from<=to?dayRows(from,to):[],today=dayRows(t,t)[0],cnt={trained:0,unl:0,off:0,none:0};rows.forEach(r=>cnt[r.st]++);if(today.st!=="none")cnt[today.st]++;
+ const tot=rows.length+(today.st!=="none"?1:0),rc={},wd=Array(7).fill(0);rows.concat(today.st==="off"?[today]:[]).forEach(r=>{if(r.st==="off"){(r.s.r||[]).filter(k=>k!=="unl").forEach(k=>rc[k]=(rc[k]||0)+1);wd[wdOf(r.d)]++}});
+ const top=Object.entries(rc).sort((a,b)=>b[1]-a[1]),nd=noneDays(14).reverse(),wn=Array(7).fill(0);rows.forEach(r=>{if(r.st==="none"||r.st==="off")wn[wdOf(r.d)]++});
+ const worstWd=wn.indexOf(Math.max(...wn)),lastT=Object.keys(trainedDays()).sort().at(-1),gap=lastT?dayDiff(lastT,t):null;
+ const tip=[top.length?`Most common reason: <b>${esc(offName(top[0][0]))}</b> (${top[0][1]} day${top[0][1]>1?"s":""}).`:"",Math.max(...wn)>=3?`<b>${WDN[worstWd]}</b> is the day you most often miss (${wn[worstWd]} times in this view).`:"",gap!=null&&gap>=3?`It has been <b>${gap} days</b> since your last logged workout.`:"",cnt.none>=3?`${cnt.none} days have nothing logged and no reason.`:""].filter(Boolean);
+ const chips=OFFR.map(([k,e,l])=>`<button class="rchip ${offPick.includes(k)?"on":""}" data-or="${k}">${e} ${l}</button>`).join("");
+ const log=[...skips()].reverse().slice(0,60);
+ const udr=r=>`<div class="udrow"><div class="ud">${WDN[wdOf(r.d)]} ${fmtDate(r.d).slice(0,-6)}</div><div>${["work","sick","travel","family","rest","tired","unl","other"].map(k=>`<button class="rchip mini" data-q="${r.d}|${k}">${offName(k)}</button>`).join("")}</div></div>`;
+ $("trBody").innerHTML=`${nd.length?`<div class="g" style="border-color:rgba(251,191,36,.45)"><h3>Days with nothing logged <small>last 14 days · tap a reason to save it</small></h3><div class="udrow" style="background:rgba(251,191,36,.08);border-radius:10px;padding:9px 10px"><div class="ud">All ${nd.length} days</div><div>${["unl","work","sick","travel","rest"].map(k=>`<button class="rchip mini" data-qa="${k}">${offName(k)}</button>`).join("")}</div></div>${(offAll?nd:nd.slice(0,7)).map(udr).join("")}${nd.length>7?`<button class="btn" id="oMore" style="margin-top:8px">${offAll?"Show fewer":"Show "+(nd.length-7)+" older days"}</button>`:""}</div>`:`<div class="g"><h3>Every recent day is accounted for ✓</h3><div class="sub">Each of the last 14 days has a workout or a reason.</div></div>`}
+ <div class="g" style="margin-top:12px"><h3>Log a day off <small>why didn't you work out?</small></h3>
+  <div class="f"><div><label>Date</label><input type="date" id="oD" value="${t}"></div><div id="oEw" style="display:none"><label>Through (for several days)</label><input type="date" id="oE" value="${t}"></div></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px"><button class="btn" id="oToday">Today</button><button class="btn" id="oYest">Yesterday</button><button class="btn" id="oMulti">Several days…</button></div>
+  <label>Reason (pick one or more)</label><div id="oChips" style="margin-top:4px">${chips}</div>
+  <label>Note (optional)</label><input id="oN" placeholder="e.g. flu, kid's recital, deadline week…" style="margin-bottom:10px"><button class="btn p" id="oSave">Save</button></div>
+ <div class="g" style="margin-top:12px"><div class="bar" style="margin:0 0 8px"><h3 style="margin:0">Training vs days off</h3><select id="oRange" style="width:auto;padding:6px 10px;font-size:12px">${[["30","Last 30 days"],["90","Last 90 days"],["180","Last 6 months"],["365","Last year"],["all","All time"]].map(([v,l])=>`<option value="${v}" ${v===offRange?"selected":""}>${l}</option>`).join("")}</select></div>
+  <div class="grid k">${stc("Trained",cnt.trained,tot?Math.round(cnt.trained/tot*100)+"% of days":"",C.c5)}${stc("Day off, reason logged",cnt.off,tot?Math.round(cnt.off/tot*100)+"% of days":"",C.c4)}${stc("Trained, not logged",cnt.unl,"",C.c1)}${stc("Nothing logged",cnt.none,"no workout, no reason",cnt.none?"#f87171":C.c5)}</div>
+  ${tip.length?`<div class="since" style="margin-top:10px">${tip.join("<br>")}</div>`:""}</div>
+ <div class="grid c2" style="margin-top:12px">${top.length?rcard("r_of1","Why you skipped","days per reason",Math.max(180,top.length*30+40)):""}${top.length?rcard("r_of2","Days off by weekday","reason logged",220):""}${rcard("r_of3","Month by month","trained · off · unlogged · nothing",240)}</div>
+ <div class="g" style="margin-top:12px"><h3>Days-off log <small>${skips().length} entr${skips().length===1?"y":"ies"}</small></h3>${log.length?`<table class="tbl">${log.map(s=>`<tr><td><b>${fmtDate(s.d)}</b><div class="sub">${WDN[wdOf(s.d)]}</div></td><td>${(s.r||[]).map(k=>`<span class="chip" style="background:${OFFC[k]||"#888"}33">${esc(offName(k))}</span>`).join("")}${s.note?`<div class="sub">${esc(s.note)}</div>`:""}</td><td><button class="btn" data-od="${esc(s.id)}">✕</button></td></tr>`).join("")}</table>`:`<div class="sub">Nothing logged yet.</div>`}</div>`;
+ if(top.length){$("r_of1").parentElement.style.height=Math.max(180,top.length*30+40)+"px";
+  rmk("r_of1","bar",{labels:top.map(([k])=>offName(k)),datasets:[{label:"Days",data:top.map(([,v])=>v),backgroundColor:top.map(([k])=>OFFC[k]||"#888"),borderRadius:5,barThickness:16}]},{indexAxis:"y",plugins:{legend:{display:false}},scales:{x:{...ax,ticks:{...ax.ticks,precision:0}},y:{ticks:{color:"#dbe4f7",font:{size:11}},grid:{display:false}}}});
+  rmk("r_of2","bar",{labels:WDN,datasets:[{label:"Days off",data:wd,backgroundColor:AL(C.c4),borderRadius:6}]},{plugins:{legend:{display:false}},scales:{x:axX,y:{...ax,ticks:{...ax.ticks,precision:0}}}})}
+ {const all=dayRows(fa,to),mo={};all.concat(today.st!=="none"?[today]:[]).forEach(r=>{const k=r.d.slice(0,7),o=mo[k]||(mo[k]={trained:0,off:0,unl:0,none:0});o[r.st]++});const ks=Object.keys(mo).sort().slice(-12);
+  rmk("r_of3","bar",{labels:ks.map(rl),datasets:[["trained","Trained",C.c5],["unl","Trained, not logged",C.c1],["off","Day off (reason)",C.c4],["none","Nothing logged","rgba(255,255,255,.18)"]].map(([k,l,c])=>({label:l,data:ks.map(m=>mo[m][k]),backgroundColor:c,borderRadius:2,maxBarThickness:30}))},{scales:{x:{...axX,stacked:true},y:{...ax,stacked:true,ticks:{...ax.ticks,precision:0}}}})}
+ $("oChips").onclick=e=>{const b=e.target.closest("[data-or]");if(!b)return;const k=b.dataset.or;offPick=offPick.includes(k)?offPick.filter(x=>x!==k):[...offPick,k];b.classList.toggle("on")};
+ $("oToday").onclick=()=>{$("oD").value=t;$("oE").value=t};$("oYest").onclick=()=>{$("oD").value=addDays(t,-1);$("oE").value=addDays(t,-1)};$("oMulti").onclick=()=>{$("oEw").style.display=""};
+ $("oSave").onclick=()=>{const d=$("oD").value,e=$("oEw").style.display==="none"?d:($("oE").value||d);if(!d)return toast("Pick the date");if(!offPick.length)return toast("Pick at least one reason");if(e<d)return toast("“Through” can't be before the first date");
+  const ds=[];for(let x=d;x<=e&&ds.length<60;x=addDays(x,1))ds.push(x);if(ds.length>1&&!confirm(`Save ${ds.length} days (${d} → ${e}) as: ${offPick.map(offName).join(", ")}?`))return;
+  saveOff(ds,offPick,$("oN").value.trim());offPick=[];toast("Saved ✓");tOff()};
+ if($("oMore"))$("oMore").onclick=()=>{offAll=!offAll;tOff()};
+ document.querySelectorAll("[data-qa]").forEach(b=>b.onclick=()=>{const k=b.dataset.qa;if(!confirm(`Mark all ${nd.length} days with nothing logged (${nd.at(-1).d} → ${nd[0].d}) as: ${offName(k)}?`))return;saveOff(nd.map(r=>r.d),[k],"");toast("Saved ✓");tOff()});
+ document.querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>{const[d,k]=b.dataset.q.split("|");saveOff([d],[k],"");toast("Saved ✓");tOff()});
+ document.querySelectorAll("[data-od]").forEach(b=>b.onclick=()=>{const x=H.skip.find(y=>y.id===b.dataset.od);if(x&&confirm("Remove this entry?")){x.del=1;saveH();offBanner();tOff()}});
+ $("oRange").onchange=()=>{offRange=$("oRange").value;tOff()}}
+/* a reminder on every page while recent days have neither a workout nor a reason */
+function offBanner(){const b=$("offBan");if(!b)return;let n=0;try{n=noneDays(7).length}catch{}let dis="";try{dis=localStorage.getItem(OBK)||""}catch{}
+ if(!n||dis===TD()){b.style.display="none";return}b.style.display="";b.className="glpb warn";b.innerHTML=`<span>📝 ${n} of the last 7 days ${n===1?"has":"have"} no workout and no reason logged</span><small>tap to fill in <button class="rchip mini" id="offX" style="margin:0 0 0 8px">Hide today</button></small>`;
+ b.onclick=e=>{if(e.target.id==="offX"){try{localStorage.setItem(OBK,TD())}catch{}b.style.display="none";return}trtab="off";try{localStorage.setItem(TRK,"off")}catch{}go("train")}}
+const offPack=full=>{const sk=skips(),f=full?"0000":addDays(TD(),-90),rows=sk.filter(s=>s.d>=f).map(s=>({d:s.d,reasons:(s.r||[]).map(k=>{const o=OFFR.find(x=>x[0]===k);return o?o[2]:k}),note:s.note||undefined})),rc={};sk.forEach(s=>(s.r||[]).forEach(k=>rc[offName(k).replace(/^\S+\s/,"")]=(rc[offName(k).replace(/^\S+\s/,"")]||0)+1));
+ const t=TD(),y=addDays(t,-1),f90=mxs(addDays(t,-89),firstAct()),rws=f90<=y?dayRows(f90,y):[],c={trained:0,unl:0,off:0,none:0};rws.forEach(r=>c[r.st]++);
+ return{note:"Days with no workout and the reason I gave. 'Trained, didn't log it' means I did train but it isn't in the data. Days with no reason are simply unlogged.",last90Days:{trained:c.trained,trainedButNotLogged:c.unl,offWithReason:c.off,nothingLogged:c.none},reasonCountsAllTime:rc,entries:rows}};
+const ridePack=full=>{const R=rides(),kg=lastKg();return{note:"Indoor cycling sessions. pw = average watts, cad = rpm, seat = comfort 1 (very painful) to 5 (great); seatStop = ride cut short because of the saddle.",count:R.length,rides:(full?R:R.slice(-30)).map(r=>{const q=drv(r);return clean({d:r.d,t:r.t,src:r.src,min:r.min!=null?+(+r.min).toFixed(1):null,mi:r.mi,act:r.act,pw:r.pw,pmax:r.pmax,cad:r.cad,hr:r.hr,effort:r.ef,wPerKg:q.wkg?+q.wkg.toFixed(2):null,wPerBpm:q.eff?+q.eff.toFixed(2):null,powerCurveW:r.pc,hrZoneMin:r.z,hrAfter:r.post,seat:r.seat,seatStop:r.seatStop,seatSetup:r.seatFix,note:r.note})})}};
+
+/* ---------- Coach: only suggest exercises you still do ---------- */
+const EXRX={chest:/fly|pec|chest|bench|push-?up/i,shoulders:/lateral|delt|shoulder|rear|overhead/i,traps:/shrug|trap|face pull|upright/i,lats:/\blat\b|pull ?down|pull-?up|\brow\b/i,lowerback:/back extension|hyperext|deadlift|good morning/i,biceps:/curl/i,triceps:/tricep|pushdown|skull|dip/i,abs:/crunch|\bab\b|plank|leg raise|core/i,obliques:/oblique|pallof|woodchop|twist|side bend/i,quads:/leg extension|leg press|squat|lunge/i,hamstrings:/hamstring|leg curl|deadlift|rdl/i,glutes:/glute|hip thrust|bridge|abduction|kickback|squat/i,abductors:/abduction/i,adductors:/adduction/i,calves:/calf|calves/i};
+const CARDIOX=/cycle|cycling|\bbike\b|cardio|treadmill|elliptical|stair ?master|stepper/i;
+const exBase=n=>String(n||"").replace(/\s*\((?:warm|cool)[\s-]*(?:up|down)\)\s*/ig," ").replace(/\s+/g," ").trim();
+const exJac=(a,b)=>{let i=0;a.forEach(t=>{if(b.has(t))i++});return a.size&&b.size?i/(a.size+b.size-i):0};
+/* one entry per real exercise: warm-up / cool-down copies and small name variants are merged */
+function exStats(){const m={},cut=addDays(TD(),-120);W.filter(isS).forEach(w=>{const d=D(w.start),seen=new Set();(w.sets||[]).forEach(x=>{const n=exBase(x.exercise);if(!n||CARDIOX.test(n))return;const e=m[n]||(m[n]={exercise:n,sessions:0,sets:0,last:"",total:0});e.total++;if(d>=cut){e.sets++;if(!seen.has(n)){seen.add(n);e.sessions++}}if(d>e.last)e.last=d})});
+ const all=Object.values(m).sort((a,b)=>b.last.localeCompare(a.last)||b.total-a.total),cl=[];
+ all.forEach(e=>{const t=ckNorm(e.exercise);const c=cl.find(x=>t.size&&exJac(x.t,t)>=.67);if(c){const r=c.e;r.total+=e.total;r.sets+=e.sets;r.sessions+=e.sessions;if(e.last>r.last)r.last=e.last}else cl.push({e:{...e},t})});
+ return cl.map(x=>x.e)}
+const exOv=n=>(H.exset||{})["ex:"+n]||"auto",exDays=()=>+(H.exset||{}).days||45;
+const exAge=e=>Math.round((Date.parse(TD())-Date.parse(e.last))/864e5);
+const exActive=e=>{const o=exOv(e.exercise);return o==="on"?true:o==="off"?false:exAge(e)<=exDays()};
+function exSplit(){const a=exStats().sort((x,y)=>y.last.localeCompare(x.last)||y.total-x.total);return{act:a.filter(exActive),drop:a.filter(e=>!exActive(e))}}
+function suggFor(k){const{act,drop}=exSplit(),rx=EXRX[k],mine=act.filter(e=>rx&&rx.test(e.exercise)&&!(k==="biceps"&&/leg|hamstring/i.test(e.exercise))).slice(0,4).map(e=>e.exercise);
+ if(mine.length)return"your current exercises — "+mine.join(", ");const dn=drop.map(e=>ckNorm(e.exercise)),ok=String(SUGG[k]||"").split(/,\s*/).filter(s=>{const t=ckNorm(s);return!dn.some(d=>{let i=0;t.forEach(x=>{if(d.has(x))i++});return i>0&&i/(t.size+d.size-i)>=.5})});
+ return"none of your current exercises cover this"+(ok.length?" — ideas: "+ok.join(", "):"")}
+function renderExSet(){const{act,drop}=exSplit(),el=$("coEx");if(!el)return;
+ const chip=(e,off)=>`<button class="exchip ${off?"off":""}" data-ex="${esc(e.exercise)}" title="Last done ${esc(e.last)}">${esc(e.exercise)}<small>${exAge(e)===0?"today":exAge(e)+"d"}</small></button>`;
+ el.innerHTML=`<div class="bar" style="margin:0 0 8px"><h3 style="margin:0">Exercises you do now <small>the Coach only suggests from these</small></h3><select id="exDays" style="width:auto;padding:6px 10px;font-size:12px">${[30,45,60,90,180].map(v=>`<option value="${v}" ${v===exDays()?"selected":""}>drop after ${v} days</option>`).join("")}</select></div>
+ <p class="sub" style="margin:0 0 8px">An exercise you haven't done for a while is treated as dropped. Tap any one to flip it: cyan = still doing it, grey = dropped.</p>
+ <div>${act.map(e=>chip(e,false)).join("")||'<span class="sub">No recent exercises yet.</span>'}</div>${drop.length?`<details style="margin-top:6px"><summary class="sub" style="cursor:pointer;color:var(--c1);font-weight:700">Dropped (${drop.length}) — tap one to bring it back</summary><div style="margin-top:8px">${drop.slice(0,60).map(e=>chip(e,true)).join("")}</div></details>`:""}`;
+ $("exDays").onchange=()=>{H.exset=H.exset||{};H.exset.days=+$("exDays").value;saveH();renderCoach()};
+ el.querySelectorAll("[data-ex]").forEach(b=>b.onclick=()=>{const n=b.dataset.ex,e=exStats().find(x=>x.exercise===n);if(!e)return;H.exset=H.exset||{};H.exset["ex:"+n]=exActive(e)?"off":"on";saveH();renderCoach()})}
+
 /* ---------- shell ---------- */
 function go(p){page=p;W=W.map(nW);$("scroll").scrollTop=0;document.querySelectorAll("section").forEach(s=>s.classList.toggle("on",s.id==="p-"+p));document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.p===p));history.replaceState(0,0,"#"+p);
- try{({dash:renderDash,body:renderBody,vault:renderVault,ai:renderAI,coach:renderCoach,rec:renderRec})[p]()}catch(e){console.error(e);toast("Display problem: "+(e.message||e))}try{glpBanner()}catch{}$("sub").textContent=`${W.length} workouts · ${H.metrics.length} vitals · ${build().panels.length} blood reports · ${H.claude.length} AI analyses`}
+ try{({dash:renderDash,body:renderBody,vault:renderVault,ai:renderAI,coach:renderCoach,rec:renderRec,train:renderTrain})[p]()}catch(e){console.error(e);toast("Display problem: "+(e.message||e))}try{glpBanner()}catch{}try{offBanner()}catch{}$("sub").textContent=`${W.length} workouts · ${rides().length} rides · ${H.metrics.length} vitals · ${build().panels.length} blood reports · ${H.claude.length} AI analyses`}
 $("nav").onclick=e=>{const b=e.target.closest("button");if(b)go(b.dataset.p)};
 $("rng").onclick=e=>{const b=e.target.closest("button");if(!b)return;range=b.dataset.r;rsel=null;if(grpAuto)grp=autoGrp();saveView();renderDash()};
 $("rsel").onchange=()=>{rsel=$("rsel").value;saveView();renderDash()};
@@ -1014,7 +1279,7 @@ $("sTest").onclick=async()=>{const m=$("sMsg"),u=cleanURL($("sFU").value),room=c
  L.push("Done.");m.innerHTML=L.join("<br>")};
 $("setBtn").onclick=openSet;$("pill").onclick=openSet;$("pill").style.cursor="pointer";$("sClose").onclick=()=>$("modal").classList.remove("on");$("sSave").onclick=saveSet;
 $("sPull").onclick=async()=>{$("sMsg").textContent="Pulling…";const ok=await pull();$("sMsg").innerHTML=ok?"Pulled latest ✓":"✗ "+bad(lastErr)};$("sPush").onclick=async()=>{$("sMsg").textContent="Pushing…";if(!pulledOK)await pull();const ok=await push();$("sMsg").innerHTML=ok?"Pushed ✓":"✗ "+bad(lastErr)};
-load();if(grpAuto)grp=autoGrp();hi();go((h=>["dash","body","vault","ai","coach","rec"].includes(h)?h:h==="claude"?"ai":"dash")(location.hash.slice(1)));pull();
+load();if(grpAuto)grp=autoGrp();hi();go((h=>["dash","body","vault","ai","coach","rec","train"].includes(h)?h:h==="claude"?"ai":"dash")(location.hash.slice(1)));pull();
 </script>
 
 
