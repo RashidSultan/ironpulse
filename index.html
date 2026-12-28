@@ -112,6 +112,15 @@ nav b{line-height:1}
 .lvrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}.lvbig{width:100%;padding:18px;font-size:17px;border-radius:16px}
 .lvm{display:flex;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--bd)}.lvm b{font-size:13px}
 .ic{stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto;vertical-align:-4px}nav b .ic{display:block;margin:0 auto 3px}.btn .ic,.rtabs button .ic{margin-right:4px;vertical-align:-3px}.rtabs button .ic{vertical-align:-3px}.sbar{margin-bottom:6px}.sbar button{font-size:13px;padding:8px 14px}nav{padding-top:2px}
+/* Safari/iPad form fixes: date and time boxes keep their own width and height */
+.f>*,.grid>*,.g{min-width:0}
+.f{grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));align-items:end}
+input[type=date],input[type=time],input[type=datetime-local],input[type=month]{-webkit-appearance:none;appearance:none;display:block;width:100%;min-width:0;max-width:100%;height:42px;min-height:42px;margin:0;line-height:1.2;text-align:left;overflow:hidden;background-clip:padding-box}
+input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and-time-value,input[type=datetime-local]::-webkit-date-and-time-value{text-align:left;min-height:1.2em;margin:0;padding:0}
+.f input:not([type=checkbox]):not([type=radio]):not([type=file]),.f select{height:42px;min-height:42px}
+.f textarea{min-height:80px}
+input[type=checkbox],input[type=radio]{width:20px;height:20px;min-height:0;padding:0;margin:0;flex:0 0 auto;accent-color:#22d3ee}
+.f+button,.f+.btn{margin-top:6px}
 </style></head><body>
 <div id="scroll">
 <header>
@@ -1117,18 +1126,19 @@ function rChk(){const S=chkScan(),tot=S.stray.length+S.EXACT.length+S.NEAR.lengt
   if(!confirm(`Remove ${rm.length} entr${rm.length===1?"y":"ies"}${doRec?`, ${S.REC.length} repeated health records`:""}${doNames?`, merge ${S.NAMES.length} exercise spellings`:""}${rr.length?`, ${rr.length} cycling or vaccine copies`:""}${doOpt?`, merge cable attachment names`:""}${fixDur?` and convert ${S.dur.length} durations to minutes`:""}?\n\nA backup file will download first.`))return;
   ckDl({exportedAt:new Date().toISOString(),note:"IronPulse backup taken just before a Data check cleanup",workouts:W,deleted:DEL,hub:H},"ironpulse_backup_before_cleanup_"+TD()+".json");
   if(cfg()){await pull();if(!pulledOK){alert("Couldn't reach the cloud copy, so nothing was changed. Check API & Sync, then try again.");return}}
-  S.RICH.forEach(it=>{if(!rm.includes(it.w.id))return;const k=W.find(x=>x.id===it.o.id);if(k){if(!k.dur||k.dur>240)k.dur=it.w.dur>0&&it.w.dur<=240?it.w.dur:k.dur;if(!k.cal&&it.w.cal)k.cal=it.w.cal}});
-  S.NONW.forEach(it=>{if(!rm.includes(it.w.id))return;const w=it.w,id="c_"+w.id;if(w.coachNote&&String(w.coachNote).length>40&&!H.claude.some(c=>c.id===id))H.claude.push({id,ts:String(w.start).slice(0,19),scope:"records",data:{summary:w.coachNote,insights:[]}})});
+  const SS=chkScan();
+  SS.RICH.forEach(it=>{if(!rm.includes(it.w.id))return;const k=W.find(x=>x.id===it.o.id);if(k){if(!k.dur||k.dur>240)k.dur=it.w.dur>0&&it.w.dur<=240?it.w.dur:k.dur;if(!k.cal&&it.w.cal)k.cal=it.w.cal}});
+  SS.NONW.forEach(it=>{if(!rm.includes(it.w.id))return;const w=it.w,id="c_"+w.id;if(w.coachNote&&String(w.coachNote).length>40&&!H.claude.some(c=>c.id===id))H.claude.push({id,ts:String(w.start).slice(0,19),scope:"records",data:{summary:w.coachNote,insights:[]}})});
   const ts=Date.now();rm.forEach(id=>{DEL[id]=ts});saveDel();W=W.filter(w=>!DEL[w.id]);
   if(fixDur)W.forEach(w=>{if(w.dur>240)w.dur=Math.round(w.dur/60)});
   if(doNames)W.forEach(w=>(w.sets||[]).forEach(x=>{const raw=String(x.exercise||"").trim(),m=EXSUF.exec(raw),c=exCanon(raw);if(c!==x.exercise){if(m)x.kind=/^warm/i.test(m[2])?"warmup":"cooldown";x.exercise=c}}));
   if(doOpt)W.forEach(w=>(w.sets||[]).forEach(x=>{const c=exCanon(x.exercise);if(EXALIAS2[c])x.exercise=EXALIAS2[c]}));
-  S.RIDE.concat(S.VAX).forEach(it=>{if(!rr.includes(it.x.id))return;const k=it.keep;if(it.x.hr&&!k.hr)k.hr=it.x.hr;if(it.x.hmax&&!k.hmax)k.hmax=it.x.hmax;if(it.x.note&&!k.note&&it.x.kind)k.note=it.x.note;it.x.del=1});
-  if(doRec)S.REC.forEach(it=>{it.x.del=1});
+  SS.RIDE.concat(SS.VAX).forEach(it=>{if(!rr.includes(it.x.id))return;const k=it.keep;if(it.x.hr&&!k.hr)k.hr=it.x.hr;if(it.x.hmax&&!k.hmax)k.hmax=it.x.hmax;if(it.x.note&&!k.note&&it.x.kind)k.note=it.x.note;it.x.del=1});
+  if(doRec)SS.REC.forEach(it=>{it.x.del=1});
   if(rr.length)saveH();
-  if(doRec||rm.some(id=>S.NONW.some(it=>it.w.id===id)))saveH();
+  if(doRec||rm.some(id=>SS.NONW.some(it=>it.w.id===id)))saveH();
   store(LK,JSON.stringify(W));let ok=true;if(cfg())ok=await pushRoom();
-  toast(ok?"Cleaned and synced ✓":"Cleaned on this device. Cloud update failed, will retry on next sync");go("rec")}}
+  const left=(()=>{try{return chkCount()}catch{return 0}})();toast((ok?"Cleaned and synced ✓":"Cleaned on this device. Cloud update failed, will retry on next sync")+(left?` · ${left} optional item${left===1?"":"s"} left for you to decide`:""));go("rec")}}
 
 
 
