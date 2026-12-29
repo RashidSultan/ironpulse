@@ -216,7 +216,7 @@ input[type=checkbox],input[type=radio]{width:20px;height:20px;min-height:0;paddi
  <div id="trBody"></div>
 </section>
 <section id="p-rec">
- <div class="rtabs" id="recTabs"></div>
+ <div class="rtabs" id="recTabs"></div><div class="rtabs" id="recRng" style="margin-top:8px"></div>
  <div id="recBody"></div><div id="recBody2"></div>
 </section>
 <section id="p-ai">
@@ -823,7 +823,10 @@ $("coSave").onclick=()=>{let t=$("coIn").value.replace(/```json|```/g,"");const 
 const RTABS=[["over","Overview"],["bp","Blood pressure"],["labs","Labs"],["body","Body & vitals"],["wear","Wearable"],["glp","Mounjaro"],["cond","Conditions"],["meds","Medications"],["vax","Vaccines"],["visits","Visits"],["chk","Data & AI"]];
 let rtab="over";try{rtab=localStorage.getItem("ironpulse_rec_tab")||"over"}catch{}
 let rsrc="all",rbg="day",rcat="All",rsel_m=null,rq="",rvn=60,rvk="All";
-const RC={},rec=k=>H[k]||[],rid=p=>p+"_"+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+let RFILT=false,rrng=(()=>{try{return localStorage.getItem("ironpulse_rec_rng")||"all"}catch{return"all"}})();
+const RRNG=[["1m","1 month",30],["3m","3 months",91],["6m","6 months",183],["1y","1 year",365],["all","All time",0]],RRFK=["bp","vit","visits","wear","metrics"];
+const rcut=()=>{const r=RRNG.find(x=>x[0]===rrng);return r&&r[2]?addDays(TD(),-r[2]):null};
+const RC={},rec=k=>{const a=H[k]||[];if(RFILT&&RRFK.includes(k)){const c=rcut();if(c)return a.filter(x=>(x.d||String(x.ts||"").slice(0,10))>=c)}return a},rid=p=>p+"_"+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 const rmk=(id,type,data,extra)=>{if(type==="line")data.datasets.forEach(d=>{if(d.tension!==0)d.tension=.12});RC[id]={type,data,extra:extra||{}};mk(id,type,data,extra||{})};
 const rcard=(id,title,sub,h)=>`<div class="g" style="position:relative"><h3 data-z="${id}" style="cursor:pointer;padding-right:38px">${esc(title)} ${sub?`<small>${esc(sub)}</small>`:""}</h3><button class="zbtn" data-z="${id}" aria-label="Enlarge chart">⤢</button><div class="cv" style="height:${h||230}px"><canvas id="${id}"></canvas></div></div>`;
 const stc=(l,v,s,c)=>`<div class="st" style="--a:${c||C.c1}"><div class="sl">${esc(l)}</div><div class="sv">${v}</div><div class="sd">${s||""}</div></div>`;
@@ -831,7 +834,8 @@ const rl=k=>k.length===7?MON[+k.slice(5,7)-1]+" '"+k.slice(2,4):MON[+k.slice(5,7
 const mean=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
 const yrAgo=n=>addDays(TD(),-n);
 /* labs: every marker's history comes from the same store as the Vault */
-function labSeries(){const{panels}=build(),m=new Map();panels.forEach(p=>{for(const[k,raw]of Object.entries(p.vals)){const v=num(raw);if(v==null)continue;(m.get(k)||m.set(k,[]).get(k)).push({d:p.d,v,raw:String(raw)})}});m.forEach(a=>a.sort((x,y)=>x.d.localeCompare(y.d)));return m}
+function labSeries(){const m=labSeries0();if(!RFILT)return m;const c=rcut();if(!c)return m;const o=new Map();m.forEach((a,k)=>{const b=a.filter(x=>x.d>=c);if(b.length)o.set(k,b)});return o}
+function labSeries0(){const{panels}=build(),m=new Map();panels.forEach(p=>{for(const[k,raw]of Object.entries(p.vals)){const v=num(raw);if(v==null)continue;(m.get(k)||m.set(k,[]).get(k)).push({d:p.d,v,raw:String(raw)})}});m.forEach(a=>a.sort((x,y)=>x.d.localeCompare(y.d)));return m}
 const unitOf=raw=>String(raw||"").replace(/^[<>=\s\d.,\-]+/,"").trim();
 const refOf=k=>(H.refs||{})[k]||null;
 function labFlag(k,d,v){const f=(H.lflag||{})[d],r0=refOf(k);if(f){if(!f.includes(k))return"";return r0&&r0.lo!=null&&v<r0.lo?"L":r0&&r0.hi!=null&&v>r0.hi?"H":(r0&&r0.lo!=null&&r0.hi==null?"L":"H")}const r=r0;if(!r||(r.lo==null&&r.hi==null))return"";if(r.hi!=null&&v>r.hi)return"H";if(r.lo!=null&&v<r.lo)return"L";return""}
@@ -847,7 +851,11 @@ function recDestroy(){Object.keys(charts).filter(k=>k.startsWith("r_")).forEach(
 function renderRec(){recDestroy();if(rtab==="data")rtab="chk";
  $("recTabs").innerHTML=RTABS.map(([k,l])=>`<button data-t="${k}" class="${k===rtab?"on":""}">${ic(RTI[k]||"dot")}${esc(l)}</button>`).join("");
  const f={over:rOver,bp:()=>{rBP();bpExtra()},labs:rLabs,body:()=>{rBody();bodyExtra()},wear:rWear,glp:rGlp,cond:rCond,meds:rMeds,vax:()=>{rVax();vaxExtra()},visits:rVisits,chk:()=>{rChk();const a=$("recBody"),b=$("recBody2");a.id="recBodyA";b.id="recBody";try{rData()}finally{b.id="recBody2";a.id="recBody"}},data:rData}[rtab]||rOver;
- try{f();if(rtab!=="chk"){const n=chkCount();if(n)$("recBody").insertAdjacentHTML("afterbegin",`<div class="glpb warn" id="ckBan"><span>⚠ ${n} item${n>1?"s":""} in your data need${n>1?"":"s"} a look</span><small>tap to review</small></div>`);if($("ckBan"))$("ckBan").onclick=()=>{rtab="chk";try{localStorage.setItem("ironpulse_rec_tab","chk")}catch{}renderRec();$("scroll").scrollTop=0}}}catch(e){console.error(e);$("recBody").innerHTML=`<div class="g">Couldn't draw this section: ${esc(e.message||e)}</div>`}}
+ const RT=["bp","labs","body","visits"].includes(rtab);$("recRng").style.display=RT?"":"none";
+ if(RT)$("recRng").innerHTML='<span class="sub" style="align-self:center;margin-right:2px">Show</span>'+RRNG.map(([k,l])=>`<button data-r="${k}" class="${k===rrng?"on":""}">${l}</button>`).join("");
+ RFILT=RT;
+ try{f();if(rtab!=="chk"){const n=chkCount();if(n)$("recBody").insertAdjacentHTML("afterbegin",`<div class="glpb warn" id="ckBan"><span>⚠ ${n} item${n>1?"s":""} in your data need${n>1?"":"s"} a look</span><small>tap to review</small></div>`);if($("ckBan"))$("ckBan").onclick=()=>{rtab="chk";try{localStorage.setItem("ironpulse_rec_tab","chk")}catch{}renderRec();$("scroll").scrollTop=0}}}catch(e){console.error(e);$("recBody").innerHTML=`<div class="g">Couldn't draw this section: ${esc(e.message||e)}</div>`}finally{RFILT=false}}
+$("recRng").onclick=e=>{const b=e.target.closest("button");if(!b)return;rrng=b.dataset.r;try{localStorage.setItem("ironpulse_rec_rng",rrng)}catch{}renderRec()};
 $("recTabs").onclick=e=>{const b=e.target.closest("button");if(!b)return;rtab=b.dataset.t;try{localStorage.setItem("ironpulse_rec_tab",rtab)}catch{}renderRec();$("scroll").scrollTop=0};
 const emptyRec=`<div class="g"><h3>No records imported yet</h3><p class="sub">Go to the <b>Data &amp; AI</b> tab and import your records file once. After that, everything here fills in, syncs to your other devices and keeps growing as you add more.</p><button class="btn p" onclick="rtab='data';renderRec()">Open Data &amp; AI</button></div>`;
 const hasRec=()=>["bp","vit","cond","meds","vax","visits","wear"].some(k=>rec(k).length)||H.labs.length>0;
@@ -871,7 +879,7 @@ function rBP(){const src=rsrc,rows=rec("bp").filter(x=>src==="all"||x.src===src)
  const am=home.filter(x=>x.t&&x.t<"12:00"),pm=home.filter(x=>x.t&&x.t>="12:00"),b30=bpAvg(home.filter(x=>x.d>=yrAgo(30))),b90=bpAvg(home.filter(x=>x.d>=yrAgo(90))),last5=bpAvg([...clin].sort((a,b)=>b.d.localeCompare(a.d)).slice(0,6));
  const recent=[...rec("bp")].sort((a,b)=>(b.d+b.t).localeCompare(a.d+a.t)).slice(0,25);
  $("recBody").innerHTML=`<div class="bar"><div class="seg" id="bpSrc">${[["all","All"],["home","Home"],["clinic","Clinic"]].map(([k,l])=>`<button data-v="${k}" class="${k===src?"on":""}">${l}</button>`).join("")}</div><div class="seg" id="bpGrp">${[["reading","Each reading"],["day","Day"],["week","Week"],["month","Month"]].map(([k,l])=>`<button data-v="${k}" class="${k===rbg?"on":""}">${l}</button>`).join("")}</div></div>
- <div class="grid k">${stc("Home · last 30 days",bpTxt(b30),b30?`${b30.n} readings ${bpTag(b30)}`:"no readings",C.c3)}${stc("Home · last 90 days",bpTxt(b90),b90?`${b90.n} readings ${bpTag(b90)}`:"no readings",C.c3)}${stc("Home · all time",bpTxt(bpAvg(home)),home.length+" readings",C.c3)}${stc("Clinic · last 6 visits",bpTxt(last5),last5?`${last5.n} readings ${bpTag(last5)}`:"",C.c2)}${stc("Home morning vs evening",`${bpTxt(bpAvg(am))} · ${bpTxt(bpAvg(pm))}`,`${am.length} AM · ${pm.length} PM readings`,C.c1)}</div>
+ <div class="grid k">${stc("Home · last 30 days",bpTxt(b30),b30?`${b30.n} readings ${bpTag(b30)}`:"no readings",C.c3)}${stc("Home · last 90 days",bpTxt(b90),b90?`${b90.n} readings ${bpTag(b90)}`:"no readings",C.c3)}${stc(rrng==="all"?"Home · all time":"Home · "+RRNG.find(x=>x[0]===rrng)[1],bpTxt(bpAvg(home)),home.length+" readings",C.c3)}${stc("Clinic · last 6 visits",bpTxt(last5),last5?`${last5.n} readings ${bpTag(last5)}`:"",C.c2)}${stc("Home morning vs evening",`${bpTxt(bpAvg(am))} · ${bpTxt(bpAvg(pm))}`,`${am.length} AM · ${pm.length} PM readings`,C.c1)}</div>
  <div style="margin-top:12px" class="grid c2">${rcard("r_bp","Blood pressure over time",rows.length+" readings · dashed lines = 130 / 80 (AHA stage 1)",250)}${rcard("r_bpc","How readings classify","AHA categories",250)}</div>
  <div class="g" style="margin-top:12px"><h3>Add a home reading</h3><div class="f"><div><label>Date</label><input type="date" id="bpD" value="${TD()}"></div><div><label>Time</label><input type="time" id="bpT" value="${p2(new Date().getHours())}:${p2(new Date().getMinutes())}"></div><div><label>Systolic</label><input type="number" id="bpS" inputmode="numeric" placeholder="120"></div><div><label>Diastolic</label><input type="number" id="bpDi" inputmode="numeric" placeholder="80"></div></div><button class="btn p" id="bpAdd">Save reading</button></div>
  <div class="g" style="margin-top:12px"><h3>Latest readings</h3><table class="tbl"><tr><th>Date</th><th>Time</th><th>BP</th><th>Source</th><th></th></tr>${recent.map(r=>`<tr><td>${fmtDate(r.d)}</td><td>${esc(r.t||"")}</td><td><b>${r.sys}/${r.dia}</b></td><td class="sub">${r.src==="home"?"Home":"Clinic"+(r.site?" · "+esc(r.site):"")}</td><td><span class="chip2" style="background:${BPCOL[bpClass(r.sys,r.dia)]}">${BPN[bpClass(r.sys,r.dia)]}</span></td></tr>`).join("")}</table></div>`;
@@ -881,7 +889,7 @@ function rBP(){const src=rsrc,rows=rec("bp").filter(x=>src==="all"||x.src===src)
  $("bpSrc").onclick=e=>{const b=e.target.closest("button");if(b){rsrc=b.dataset.v;rBP()}};$("bpGrp").onclick=e=>{const b=e.target.closest("button");if(b){rbg=b.dataset.v;rBP()}};
  $("bpAdd").onclick=()=>{const s=+$("bpS").value,d=+$("bpDi").value,dt=$("bpD").value,t=$("bpT").value;if(!(s>60&&s<260&&d>30&&d<160&&dt))return toast("Enter a valid date, systolic and diastolic");const id=`bph_${dt}_${t.replace(":","")}`;H.bp=H.bp.filter(x=>x.id!==id);H.bp.push({id,d:dt,t,sys:s,dia:d,src:"home"});saveH();toast("Reading saved ✓");rBP()}}
 /* ---- Labs ---- */
-function rLabs(){const L=labSeries();if(!L.size){$("recBody").innerHTML=emptyRec;return}
+function rLabs(){const L=labSeries();if(!L.size){$("recBody").innerHTML=rrng!=="all"&&labSeries0().size?`<div class="g"><h3>No lab results in this period</h3><div class="sub">Pick a longer period above to see your older results.</div></div>`:emptyRec;return}
  const names=[...L.keys()],cats=["All",...new Set(names.map(catOf))].sort((a,b)=>a==="All"?-1:b==="All"?1:a.localeCompare(b));
  if(!cats.includes(rcat))rcat="All";const q=rq.toLowerCase();
  const list=names.filter(k=>(rcat==="All"||catOf(k)===rcat)&&(!q||k.toLowerCase().includes(q))).sort((a,b)=>{const fa=flagNow(a),fb=flagNow(b);return (fb?1:0)-(fa?1:0)||a.localeCompare(b)});
@@ -900,7 +908,8 @@ function rLabs(){const L=labSeries();if(!L.size){$("recBody").innerHTML=emptyRec
  $("labCat").onclick=e=>{const b=e.target.closest("button");if(b){rcat=b.dataset.c;rLabs()}};
  $("labQ").oninput=e=>{rq=e.target.value;const pos=e.target.selectionStart;rLabs();const q2=$("labQ");q2.focus();q2.setSelectionRange(pos,pos)};
  $("labTbl").onclick=e=>{const r=e.target.closest("tr[data-m]");if(r){rsel_m=r.dataset.m;rLabs();$("scroll").scrollTop=0}}}
-function homeWeights(){const m=new Map();const put=(ts,v)=>{v=num(v);if(v==null||v<=0||!ts)return;ts=String(ts);const d=D(ts),o=m.get(d);if(!o||ts>=o.ts)m.set(d,{ts,d,v})};
+function homeWeights(){const a=homeWeights0();if(!RFILT)return a;const c=rcut();return c?a.filter(x=>x.d>=c):a}
+function homeWeights0(){const m=new Map();const put=(ts,v)=>{v=num(v);if(v==null||v<=0||!ts)return;ts=String(ts);const d=D(ts),o=m.get(d);if(!o||ts>=o.ts)m.set(d,{ts,d,v})};
  (H.metrics||[]).forEach(x=>put(x.ts,x.weightLbs));W.forEach(w=>put(w.start,w.weightLbs));
  return[...m.values()].sort((a,b)=>a.d.localeCompare(b.d))}
 const hwDelta=a=>{const l=a.at(-1);if(!l||a.length<2)return"";const t=addDays(l.d,-28),p=[...a].reverse().find(x=>x.d<=t);if(!p)return"";const x=l.v-p.v;return` · ${x>0?"+":""}${fmt(x,1)} lb vs ${fmtDate(p.d)}`};
