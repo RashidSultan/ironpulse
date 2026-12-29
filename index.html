@@ -121,6 +121,7 @@ input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and
 .f textarea{min-height:80px}
 input[type=checkbox],input[type=radio]{width:20px;height:20px;min-height:0;padding:0;margin:0;flex:0 0 auto;accent-color:#22d3ee}
 .f+button,.f+.btn{margin-top:6px}
+.rtabs{flex-wrap:wrap;overflow:visible}.rem{padding:10px 0;border-bottom:1px solid var(--bd)}.rem:last-of-type{border-bottom:0}.remb{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 .lvx.lvss{border-left:3px solid #a78bfa}.lvs.lvw .n{color:#fbbf24}.lvs.lvw input{border-style:dashed;opacity:.9}.lvs.lvw .lvck.on{background:#fbbf24;border-color:#fbbf24}
 </style></head><body>
 <div id="scroll">
@@ -216,7 +217,7 @@ input[type=checkbox],input[type=radio]{width:20px;height:20px;min-height:0;paddi
 </section>
 <section id="p-rec">
  <div class="rtabs" id="recTabs"></div>
- <div id="recBody"></div>
+ <div id="recBody"></div><div id="recBody2"></div>
 </section>
 <section id="p-ai">
  <div class="rtabs sbar"></div>
@@ -279,7 +280,7 @@ const saveDel=()=>{try{localStorage.setItem(DK,JSON.stringify(DEL))}catch{}};
 /* only these flat keys are body-composition numbers; anything else inside a workout's flat "labs" is not allowed to pose as body data */
 const BODYK=/^(bmi|bmr|bodyage|bodyfat|bodytype|bonemass|heartrate|leanbody|musclemass|fatmass|protein|skeletal|subcutaneous|visceral|water|weight)/i;
 const strayLabs=w=>{const L=w.labs;if(!L||typeof L!=="object")return null;const o={};for(const[k,v]of Object.entries(L)){if(v&&typeof v==="object")continue;if(!BODYK.test(k))o[k]=v}return Object.keys(o).length?o:null};
-const HARR=["metrics","labs","claude","coach","bp","vit","cond","meds","vax","visits","wear","ltxt","lrep","alg","glp","glpev","ride","skip"];
+const HARR=["metrics","labs","claude","coach","bp","vit","cond","meds","vax","visits","wear","ltxt","lrep","alg","glp","glpev","ride","skip","snz","avoid"];
 let storeFull=false;
 const store=(k,v)=>{try{localStorage.setItem(k,v);return true}catch(e){storeFull=true;return false}};
 function load(){const a=jp(LK,[]);W=(Array.isArray(a)?a:[]).filter(w=>w&&!DEL[w.id]).map(nW);H=Object.assign({metrics:[],labs:[],claude:[],coach:[]},jp(HK,{}));HARR.forEach(k=>{if(!Array.isArray(H[k]))H[k]=[]});["refs","lflag","person","exset"].forEach(k=>{if(!H[k]||typeof H[k]!=="object")H[k]={}})}
@@ -388,7 +389,7 @@ function aggr(rows,spec){const m=new Map();rows.forEach(r=>{const k=bk(r.d);let 
  return{m,val:(keys,f,zero)=>keys.map(k=>{const o=m.get(k),v=o?red(o[f],spec[f]):null;return v==null&&zero?0:v})}}
 
 /* ----- stat cards for charts with 1-2 readings ----- */
-function showCards(id,html){const cv=$(id).closest(".cv"),sc=$("sc-"+id);
+function showCards(id,html){const cv=$(id).closest(".cv"),sc=$("sc-"+id);const zb=cv.closest(".g").querySelector(".zbtn");if(zb)zb.style.display=html==null?"":"none";
  if(html==null){cv.style.display="";sc.style.display="none";return false}
  if(charts[id]){charts[id].destroy();delete charts[id]}cv.style.display="none";sc.style.display="grid";sc.innerHTML=html;return true}
 function dl(cur,prev,unit,good,d=1){if(prev==null||cur==null)return"";const c=cur-prev;if(Math.abs(c)<1e-9)return`<div class="sx neu">● no change vs previous</div>`;const up=c>0,tone=!good?"neu":(up===(good==="up")?"ok":"bad");return`<div class="sx ${tone}">${up?"▲ +":"▼ "}${fmt(c,d)}${unit?" "+esc(unit):""} vs previous</div>`}
@@ -413,13 +414,12 @@ function dashAll(){const box=$("allHealth");if(!box)return;
   labT("Hemoglobin A1c","Hemoglobin A1c",C.c4),labT("LDL Cholesterol","LDL cholesterol",C.c1),labT("eGFR","Kidney function (eGFR)",C.c5),labT("Vitamin D (25-OH)","Vitamin D",C.c4),
   dates.length?go2("labs",stc("Lab panels",dates.length,flagged?`<b style="color:#f87171">${flagged} flagged</b> in the latest 2 panels`:"nothing flagged in the latest 2",flagged?"#f87171":C.c5)):"",
   g.ds.length?go2("glp",stc("Mounjaro",g.stopped?"stopped":g.left>0?g.left+"<small> day"+(g.left===1?"":"s")+" to next dose</small>":g.left===0?"Dose today":Math.abs(g.left)+"<small> day"+(g.left===-1?"":"s")+" late</small>",`${g.mg} mg · last ${fmtDate(g.last.d)} · ${g.ds.length} doses`,C.c5)):"",
-  (()=>{const a=homeWeights(),l=a.at(-1);return l?go2("body",stc("Weight · home",fmt(l.v,1)+"<small> lb</small>",fmtDate(l.d)+hwDelta(a),C.c4)):""})(),
-  lw?go2("body",stc("Weight · clinic",fmt(lw.wlb,1)+"<small> lb</small>",fmtDate(lw.d)+(lw.bmi?` · BMI ${fmt(lw.bmi,1)}`:""),C.c2)):"",
+  (()=>{const a=homeWeights(),h=a.at(-1),useC=lw&&(!h||lw.d>h.d),v=useC?lw.wlb:h&&h.v,d=useC?lw.d:h&&h.d;if(v==null)return"";return go2("body",stc("Weight",fmt(v,1)+"<small> lb</small>",fmtDate(d)+(useC?" · at the clinic":" · home scale"+hwDelta(a))+(lw&&!useC?`<br>last clinic visit: ${fmt(lw.wlb,1)} lb, ${fmtDate(lw.d)}`:""),C.c2))})(),
   go2("meds",stc("Medications",drugs,`${rec("meds").length} records on file`,C.c2)),go2("cond",stc("Conditions",rec("cond").length,"on file",C.c3)),go2("vax",stc("Vaccines",rec("vax").length,"on file",C.c1)),go2("visits",stc("Visits & notes",rec("visits").length,"on file",C.c4)),
   go2("wear",stc("Wearable reports",rec("wear").length,rec("wear").length?"latest "+fmtDate([...rec("wear")].sort((a,b)=>a.d.localeCompare(b.d)).at(-1).d):"",C.c1)),
   stc("Cycling",cycR.length+"<small> rides</small>",cycR.length?`${fmt(cycR.reduce((a,r)=>a+N0(r.mi),0),0)} mi · ${fmt(cycR.reduce((a,r)=>a+N0(r.min),0)/60,0)} h${cg?` · ↑ ${ftx(cg)} ft`:""}`:"none in this range",C.c5)].filter(Boolean).join("");
  const hasCyc=cycR.length>1,labPanels=H.labs.filter(l=>inD(l.date)).length,glpIn=g.ds.filter(x=>inD(x.d)).length;
- box.innerHTML=`<div class="g" style="margin-top:12px"><h3>All your health records <small>tap a tile to open it · follows the date range above</small></h3><div class="grid k">${tiles}</div></div>
+ box.innerHTML=remHTML()+`<div class="g" style="margin-top:12px"><h3>All your health records <small>tap a tile to open it · follows the date range above</small></h3><div class="grid k">${tiles}</div></div>
  <div class="grid c2" style="margin-top:12px">${hasCyc?rcard("r_dcm","Cycling · miles & climb","per month, all rides incl. history",230)+rcard("r_dcs","Cycling speed","10-ride average, mph",230):""}${glpIn>1?rcard("r_dgl","Mounjaro doses","mg per injection",230):""}${labPanels>1?rcard("r_dlf","Lab results flagged","out-of-range values per panel",230):""}${rcard("r_drc","Records on file","entries per year, by type",230)}</div>`;
  box.onclick=e=>{const b=e.target.closest("[data-hgo]");if(!b)return;const k=b.dataset.hgo;rtab=k;go("rec");$("scroll").scrollTop=0};
  const AX={x:axX,y:ax},AX2={x:axX,y:ax,y1:{...ax,position:"right",grid:{display:false}}};
@@ -499,7 +499,7 @@ function renderDash(){
  /* body composition scans -> stat cards when 1-2 scans */
  {const all=comp,r=inR(all),out=!r.length&&all.length,sc=out?all.slice(-2):r,ser=k=>sc.map(c=>({d:c.d,v:num(c[k])})).filter(p=>p.v!=null);
   if(!all.length)showCards("cComp",`<div class="scn" style="font-size:12px">No body-composition scans yet. Add one under Vault, Quick capture.</div>`);
-  else if(sc.length<=2)showCards("cComp",stat1("Body fat",ser("bodyFatPercent"),"%",C.c3,{good:"down"})+stat1("Skeletal muscle",ser("skeletalMuscleMassLbs"),"lb",C.c5,{good:"up"})+stat1("Visceral fat",ser("visceralFat"),"",C.c4,{good:"down",d:0})+stat1("Body age",ser("bodyAge"),"yrs",C.c2,{good:"down",d:0})+note(out?OUT:NOTE));
+  else if(sc.length<2)showCards("cComp",stat1("Body fat",ser("bodyFatPercent"),"%",C.c3,{good:"down"})+stat1("Skeletal muscle",ser("skeletalMuscleMassLbs"),"lb",C.c5,{good:"up"})+stat1("Visceral fat",ser("visceralFat"),"",C.c4,{good:"down",d:0})+stat1("Body age",ser("bodyAge"),"yrs",C.c2,{good:"down",d:0})+note(out?OUT:NOTE));
   else{showCards("cComp",null);const ks=sc.map(c=>c.d);mk("cComp","line",{labels:labsOf(ks),datasets:[ln("Body fat %",sc.map(c=>num(c.bodyFatPercent)),C.c3,{pointRadius:5}),ln("Skeletal muscle (lb)",sc.map(c=>num(c.skeletalMuscleMassLbs)),C.c5,{yAxisID:"y1",pointRadius:5}),ln("Visceral fat",sc.map(c=>num(c.visceralFat)),C.c4,{pointRadius:5}),ln("Body age",sc.map(c=>num(c.bodyAge)),C.c2,{pointRadius:5})]},{scales:{x:axX,y:ax,y1:{...ax,position:"right",grid:{drawOnChartArea:false}}}})}}
 
  /* strength progression (picker lists every exercise ever logged, chart follows the range) */
@@ -539,7 +539,10 @@ function capture(g){const sv=[range,rsel,grp];range="all";rsel=null;grp=g;CAP={}
 function zoomDraw(){let o;const sl=$("zs"),sel=$("zw");
  if(zrec){o=RC[zid];$("zg").style.display="none"}else{$("zg").style.display="";o=capture(zg)[zid];document.querySelectorAll("#zg button").forEach(b=>b.classList.toggle("on",b.dataset.g===zg))}
  if(zch){zch.destroy();zch=null}
- if(!o||o.type==="doughnut"||!o.data.labels.length){$("zlab").textContent="Not enough readings yet to draw this chart over time.";sl.disabled=true;sel.innerHTML="";return}
+ if(o&&o.type==="scatter"&&o.data.datasets.some(d=>d.data.length)){document.querySelector("#zoom .zct").style.display="none";zn=1;
+  const op=optsFor(o.type,o.extra);op.scales=JSON.parse(JSON.stringify(op.scales));op.animation=false;
+  zch=new Chart($("cZoom"),{type:"scatter",data:{datasets:o.data.datasets.map(d=>({...d,data:d.data.slice()}))},options:op});$("zlab").textContent="Each dot is one ride";return}
+ if(!o||o.type==="doughnut"||!o.data.labels.length){document.querySelector("#zoom .zct").style.display="none";$("zlab").textContent="Only one reading so far. Add another and the trend will draw here.";sl.disabled=true;sel.innerHTML="";return}
  zn=o.data.labels.length;zlabs=o.data.labels.slice();const horiz=o.extra&&o.extra.indexAxis==="y";
  let opts;if(zrec){opts=[10,20,40,80,160].filter(v=>v<zn).map(v=>[v,"Last "+v]).concat([[0,"All "+zn]]);if(horiz)opts=[[0,"All"]]}else opts=ZW[zg];
  sel.innerHTML=opts.map(([v,l])=>`<option value="${v}">${l}</option>`).join("");sel.selectedIndex=zrec?Math.max(0,opts.findIndex(x=>x[0]===0||x[0]>=Math.min(zn,40))):Math.min(zg==="week"?2:1,opts.length-1);
@@ -549,8 +552,8 @@ function zoomDraw(){let o;const sl=$("zs"),sel=$("zw");
 function zsize(){if(!zch)return;const size=+$("zw").value||zn,sl=$("zs");sl.disabled=size>=zn;sl.max=Math.max(0,zn-size);zapply(Math.max(0,zn-size))}
 function zapply(start){if(!zch)return;const size=+$("zw").value||zn,s0=Math.max(0,Math.min(start,zn-size)),e=Math.min(zn-1,s0+size-1),x=zch.options.scales.x;
  if(size>=zn){delete x.min;delete x.max}else{x.min=s0;x.max=e}zch.$win=e-s0+1;zch.update("none");$("zs").value=s0;
- $("zlab").textContent=`${zlabs[s0]} → ${zlabs[e]} · ${e-s0+1} of ${zn} ${zrec?"points":zg==="day"?"days":zg==="week"?"weeks":"months"} shown`}
-function zoomOpen(id){zid=id;zrec=!!RC[id];zg=grp;const h=$(id).closest(".g").querySelector("h3");$("zt").textContent=(h.childNodes[0]||{}).textContent?h.childNodes[0].textContent.trim():id;$("zoom").classList.add("on");document.body.style.overflow="hidden";zoomDraw()}
+ const few=zrec&&zn<=8;document.querySelector("#zoom .zct").style.display=few?"none":"";$("zlab").textContent=few?"Tap outside the chart or Close to go back":`${zlabs[s0]} → ${zlabs[e]} · ${e-s0+1} of ${zn} ${zrec?"points":zg==="day"?"days":zg==="week"?"weeks":"months"} shown`}
+function zoomOpen(id){const cvx=$(id).closest(".cv");if(cvx&&cvx.style.display==="none")return;zid=id;zrec=!!RC[id];zg=grp;const h=$(id).closest(".g").querySelector("h3");$("zt").textContent=(h.childNodes[0]||{}).textContent?h.childNodes[0].textContent.trim():id;$("zoom").classList.add("on");document.body.style.overflow="hidden";zoomDraw()}
 function zoomClose(){$("zoom").classList.remove("on");if(zch){zch.destroy();zch=null}document.body.style.overflow=""}
 ZIDS.forEach(id=>{const g=$(id).closest(".g");if(!g)return;g.style.position="relative";const h=g.querySelector("h3");if(h){h.dataset.z=id;h.style.cursor="pointer";h.style.paddingRight="38px"}g.insertAdjacentHTML("beforeend",`<button class="zbtn" data-z="${id}" title="Enlarge and slide through time" aria-label="Enlarge chart">⤢</button>`)});
 document.addEventListener("click",e=>{const z=e.target.closest("[data-z]");if(z)zoomOpen(z.dataset.z)});
@@ -809,7 +812,7 @@ $("coSave").onclick=()=>{let t=$("coIn").value.replace(/```json|```/g,"");const 
   const c={id:"co_"+Date.now(),ts:new Date().toISOString().slice(0,19).replace("T"," "),from:wkS(TD()),data:d};H.coach.push(c);saveH();$("coIn").value="";toast("Plan saved ✓ — scorecard updated");renderCoach()}catch{toast("That doesn't look like the JSON reply")}};
 
 /* ---------- Records: clinic, home BP, labs, wearable, meds, visits ---------- */
-const RTABS=[["over","Overview"],["bp","Blood pressure"],["labs","Labs"],["body","Body & vitals"],["wear","Wearable"],["glp","Mounjaro"],["cond","Conditions"],["meds","Medications"],["vax","Vaccines"],["visits","Visits"],["chk","Data check"],["data","Data & AI"]];
+const RTABS=[["over","Overview"],["bp","Blood pressure"],["labs","Labs"],["body","Body & vitals"],["wear","Wearable"],["glp","Mounjaro"],["cond","Conditions"],["meds","Medications"],["vax","Vaccines"],["visits","Visits"],["chk","Data & AI"]];
 let rtab="over";try{rtab=localStorage.getItem("ironpulse_rec_tab")||"over"}catch{}
 let rsrc="all",rbg="day",rcat="All",rsel_m=null,rq="",rvn=60,rvk="All";
 const RC={},rec=k=>H[k]||[],rid=p=>p+"_"+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
@@ -833,9 +836,9 @@ const bpTag=b=>b?`<span class="chip2" style="background:${BPCOL[bpClass(b.s,b.d)
 /* the BP + clinic weight feed the Dashboard series too */
 const adm=(p,d)=>d?`<span class="sub">${esc(p)} ${fmtDate(d)}</span>`:"";
 function recDestroy(){Object.keys(charts).filter(k=>k.startsWith("r_")).forEach(k=>{charts[k].destroy();delete charts[k]})}
-function renderRec(){recDestroy();
+function renderRec(){recDestroy();if(rtab==="data")rtab="chk";
  $("recTabs").innerHTML=RTABS.map(([k,l])=>`<button data-t="${k}" class="${k===rtab?"on":""}">${ic(RTI[k]||"dot")}${esc(l)}</button>`).join("");
- const f={over:rOver,bp:rBP,labs:rLabs,body:rBody,wear:rWear,glp:rGlp,cond:rCond,meds:rMeds,vax:rVax,visits:rVisits,chk:rChk,data:rData}[rtab]||rOver;
+ const f={over:rOver,bp:()=>{rBP();bpExtra()},labs:rLabs,body:rBody,wear:rWear,glp:rGlp,cond:rCond,meds:rMeds,vax:()=>{rVax();vaxExtra()},visits:rVisits,chk:()=>{rChk();const a=$("recBody"),b=$("recBody2");a.id="recBodyA";b.id="recBody";try{rData()}finally{b.id="recBody2";a.id="recBody"}},data:rData}[rtab]||rOver;
  try{f();if(rtab!=="chk"){const n=chkCount();if(n)$("recBody").insertAdjacentHTML("afterbegin",`<div class="glpb warn" id="ckBan"><span>⚠ ${n} item${n>1?"s":""} in your data need${n>1?"":"s"} a look</span><small>tap to review</small></div>`);if($("ckBan"))$("ckBan").onclick=()=>{rtab="chk";try{localStorage.setItem("ironpulse_rec_tab","chk")}catch{}renderRec();$("scroll").scrollTop=0}}}catch(e){console.error(e);$("recBody").innerHTML=`<div class="g">Couldn't draw this section: ${esc(e.message||e)}</div>`}}
 $("recTabs").onclick=e=>{const b=e.target.closest("button");if(!b)return;rtab=b.dataset.t;try{localStorage.setItem("ironpulse_rec_tab",rtab)}catch{}renderRec();$("scroll").scrollTop=0};
 const emptyRec=`<div class="g"><h3>No records imported yet</h3><p class="sub">Go to the <b>Data &amp; AI</b> tab and import your records file once. After that, everything here fills in, syncs to your other devices and keeps growing as you add more.</p><button class="btn p" onclick="rtab='data';renderRec()">Open Data &amp; AI</button></div>`;
@@ -893,11 +896,56 @@ function homeWeights(){const m=new Map();const put=(ts,v)=>{v=num(v);if(v==null|
  (H.metrics||[]).forEach(x=>put(x.ts,x.weightLbs));W.forEach(w=>put(w.start,w.weightLbs));
  return[...m.values()].sort((a,b)=>a.d.localeCompare(b.d))}
 const hwDelta=a=>{const l=a.at(-1);if(!l||a.length<2)return"";const t=addDays(l.d,-28),p=[...a].reverse().find(x=>x.d<=t);if(!p)return"";const x=l.v-p.v;return` · ${x>0?"+":""}${fmt(x,1)} lb vs ${fmtDate(p.d)}`};
+
+/* ---- Omron CSV import ---- */
+function omronParse(txt){const MO={jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,oct:10,nov:11,dec:12},out=[];
+ txt.split(/\r?\n/).slice(1).forEach(l=>{const c=l.split(",").map(x=>x.trim());if(c.length<4)return;const dm=c[0].match(/^([A-Za-z]{3})\w*\s+(\d{1,2})\s+(\d{4})$/),tm=(c[1]||"").match(/^(\d{1,2}):(\d{2})\s*([ap]m)$/i);if(!dm||!tm)return;
+  let h=+tm[1]%12;if(/p/i.test(tm[3]))h+=12;const d=`${dm[3]}-${String(MO[dm[1].toLowerCase()]).padStart(2,"0")}-${String(+dm[2]).padStart(2,"0")}`,t=`${String(h).padStart(2,"0")}:${tm[2]}`,sys=+c[2],dia=+c[3],pulse=+c[4];
+  if(sys>50&&sys<300&&dia>30&&dia<200)out.push({d,t,sys,dia,pulse:pulse>0?pulse:undefined})});return out}
+function bpExtra(){$("recBody").querySelectorAll(".omtop").forEach(x=>x.remove());$("recBody").insertAdjacentHTML("beforeend",`<div class="g omtop" style="margin-top:12px"><h3>Import Omron readings <small>CSV from the OMRON connect app</small></h3><p class="sub">Only readings that are not already here get added.</p><label class="btn" style="cursor:pointer;display:inline-block">Choose Omron CSV<input type="file" id="omIn" accept=".csv,text/csv" style="display:none"></label><div class="sub" id="omMsg" style="margin-top:6px"></div></div>`);
+ $("omIn").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;try{const rows=omronParse(await f.text());if(!rows.length){$("omMsg").textContent="I couldn't find readings in that file.";return}
+  const have=new Set(H.bp.filter(x=>x.src==="home").map(x=>[x.d,x.t,x.sys,x.dia].join("|"))),ids=new Set(H.bp.map(x=>x.id));let add=0;
+  rows.forEach(r=>{const k=[r.d,r.t,r.sys,r.dia].join("|");if(have.has(k))return;let id="bph_"+r.d+"_"+r.t.replace(":","");while(ids.has(id))id+="x";ids.add(id);have.add(k);H.bp.push({id,d:r.d,t:r.t,sys:r.sys,dia:r.dia,pulse:r.pulse,src:"home"});add++});
+  if(add)saveH();$("omMsg").textContent=add?`Added ${add} new reading${add>1?"s":""}. ${rows.length-add} were already here.`:`All ${rows.length} readings were already here.`;if(add)setTimeout(renderRec,900)}catch(er){$("omMsg").textContent="✗ "+(er.message||er)}}}
+
+/* ---- vaccine reminders with snooze ---- */
+const vaxLast=re=>[...rec("vax")].filter(x=>re.test(x.n||"")).sort((a,b)=>b.d.localeCompare(a.d))[0]||null;
+const snoozed=k=>{const x=(H.snz||[]).find(z=>z.k===k);return !!(x&&x.until>TD())};
+function vaxDue(){const t=TD(),y=+t.slice(0,4),b=(H.person&&H.person.dob)||"1975-09-24",age=Math.floor((new Date(t)-new Date(b))/31557600000),out=[];
+ const ss=(t.slice(5)>="08-01"?y:y-1)+"-08-01",ns=(+ss.slice(0,4)+1)+"-08-01";
+ const fl=vaxLast(/influenza|flu/i);if(!fl||fl.d<ss)out.push({k:"flu"+ss.slice(0,4),t:"Flu shot",why:fl?`Your last one was ${fmtDate(fl.d)}. A new one is recommended every season.`:"No flu shot on record.",next:ns});
+ const cv=vaxLast(/covid/i);if(!cv||cv.d<ss)out.push({k:"cov"+ss.slice(0,4),t:"COVID-19 vaccine",why:cv?`Your last one was ${fmtDate(cv.d)}. Ask your clinic whether you should get this season's dose.`:"No COVID-19 vaccine on record.",next:ns});
+ const td=vaxLast(/tdap|tetanus|\btd\b/i);if(!td)out.push({k:"td0",t:"Tetanus booster (Td or Tdap)",why:"None on record. A booster is recommended every 10 years.",next:addDays(t,365)});else{const due=addDays(td.d,3652);if(due<=addDays(t,90))out.push({k:"td"+due.slice(0,4),t:"Tetanus booster (Td or Tdap)",why:`Needed every 10 years. Your last was ${fmtDate(td.d)}, so it is due ${fmtDate(due)}.`,next:addDays(due,3652)})}
+ if(age>=50){if(!vaxLast(/zoster|shingrix|shingles|rzv/i))out.push({k:"zos",t:"Shingles vaccine (2 doses)",why:"Recommended for adults 50 and older. None on record here.",next:addDays(t,365)});
+  if(!vaxLast(/pneumo|prevnar|pcv|ppsv|capvaxive/i))out.push({k:"pcv",t:"Pneumococcal vaccine",why:"Recommended for adults 50 and older who haven't had a pneumococcal conjugate vaccine. None on record here.",next:addDays(t,365)})}
+ if(age<=59&&!vaxLast(/hepatitis b|hep ?b|heplisav|engerix|recombivax/i))out.push({k:"hepb",t:"Hepatitis B vaccine",why:"Recommended for adults through age 59. None on record here.",next:addDays(t,365)});
+ return out}
+function remHTML(){const d=vaxDue().filter(r=>!snoozed(r.k));if(!d.length)return"";return`<div class="g" style="margin-top:12px"><h3>Vaccine reminders <small>${d.length} to look at</small></h3>${d.map(r=>`<div class="rem"><b>${esc(r.t)}</b><div class="sub">${esc(r.why)}</div><div class="remb"><button class="rchip" data-snz="${r.k}|7">Snooze 1 week</button><button class="rchip" data-snz="${r.k}|30">Snooze 1 month</button><button class="rchip" data-snz="${r.k}|s">Skip this time</button></div></div>`).join("")}<div class="sub" style="margin-top:8px">Based on the CDC adult schedule and the vaccines in your records. Your clinic may have more complete records. This is not medical advice.</div></div>`}
+function vaxExtra(){const h=remHTML();$("recBody").querySelectorAll(".remtop").forEach(x=>x.remove());if(h)$("recBody").insertAdjacentHTML("afterbegin",h.replace('<div class="g"','<div class="g remtop"'))}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-snz]");if(!b)return;e.stopPropagation();const[k,m]=b.dataset.snz.split("|");let until;
+ if(m==="s"){const r=vaxDue().find(x=>x.k===k);until=r?r.next:addDays(TD(),365)}else until=addDays(TD(),+m);
+ H.snz=(H.snz||[]).filter(x=>x.k!==k);H.snz.push({id:"snz_"+k,k,until,ts:Date.now()});saveH();toast(m==="s"?"Skipped. I'll remind you next cycle.":"Snoozed until "+fmtDate(until));
+ try{offBanner()}catch{}try{go(page)}catch{}},true);
+
+/* ---- days off cleanup ---- */
+function offExtra(){const a=skips();$("trBody").insertAdjacentHTML("beforeend",`<div class="g" style="margin-top:12px"><h3>Clear days off <small>${a.length} on file</small></h3><p class="sub">Removes every logged day off and its reason. A backup file downloads first. Cleared days with no workout will show up again as days without a reason.</p><button class="btn" id="offClr"${a.length?"":" disabled"}>Clear all ${a.length} days off</button></div>`);
+ $("offClr").onclick=()=>{if(!confirm("Clear all "+a.length+" days off? A backup file downloads first."))return;ckDl({skip:H.skip},"ironpulse-days-off-backup-"+TD()+".json");H.skip.forEach(x=>{x.del=1});saveH();try{offBanner()}catch{}tOff();offExtra();toast("Days off cleared")}}
+
+/* ---- exercises to avoid ---- */
+function lvAvoid(){if(!Array.isArray(H.avoid))H.avoid=[];if(!H.avoidSeed){H.avoidSeed=1;["back extension","smith machine shrug"].forEach(x=>{if(!H.avoid.includes(x))H.avoid.push(x)});try{saveH()}catch{}}return H.avoid}
+const lvAvoided=n=>{n=String(n||"").toLowerCase();return lvAvoid().some(p=>p&&n.includes(p))};
+function lvAvoidHTML(){const av=lvAvoid(),cn=rec("cond").map(c=>c.n||"").join(" | "),sug=[];
+ if(/lumbar|low back|radiculopathy|sciatica|back pain/i.test(cn))sug.push("back extension","good morning","deadlift");if(/shoulder|neck pain/i.test(cn)||true)sug.push("smith machine shrug","upright row");if(/achilles/i.test(cn))sug.push("jump","box jump");
+ const left=[...new Set(sug)].filter(x=>!av.includes(x));
+ return`<div style="margin:8px 0"><div class="sub">Never suggested: ${av.length?av.map((a,i)=>`<span class="rchip on" style="margin:2px">${esc(a)} <button data-a="avrm" data-i="${i}" aria-label="Remove ${esc(a)}" style="background:none;border:0;color:inherit;cursor:pointer;padding:0 0 0 4px">✕</button></span>`).join(""):"nothing yet"}</div>
+  ${left.length?`<div class="sub" style="margin-top:4px">Ideas from your conditions and past chats, tap to avoid: ${left.map(x=>`<button class="rchip" data-a="avsug" data-v="${esc(x)}" style="margin:2px">+ ${esc(x)}</button>`).join("")}</div>`:""}
+  <div style="display:flex;gap:6px;margin-top:6px"><input id="avIn" placeholder="Add an exercise to avoid" style="flex:1;height:36px"><button class="btn" data-a="avadd">Add</button></div><div class="sub" style="margin-top:4px">A list for your own planning, not medical advice. Check with your doctor about what is safe for your back and shoulder.</div></div>`}
+
 /* ---- Body & vitals ---- */
 function rBody(){const v=[...rec("vit")].sort((a,b)=>a.d.localeCompare(b.d)),hw=homeWeights();if(!v.length&&!hw.length){$("recBody").innerHTML=emptyRec;return}
  const w=v.filter(x=>x.wlb),lw=w.at(-1),fw=w[0],bm=v.filter(x=>x.bmi),pu=v.filter(x=>x.pulse),hs=v.filter(x=>x.hcm).at(-1),ath=[...rec("wear")].sort((a,b)=>b.d.localeCompare(a.d)).find(x=>x.body);
- $("recBody").innerHTML=`<div class="grid k">${hw.length?stc("Weight (home)",fmt(hw.at(-1).v,1)+"<small> lb</small>",fmtDate(hw.at(-1).d)+hwDelta(hw),C.c4):""}${lw?stc("Weight (clinic)",fmt(lw.wlb,1)+"<small> lb</small>",fmtDate(lw.d)+(fw&&fw!==lw?`<br>${fmt(lw.wlb-fw.wlb,1)} lb since ${fw.d.slice(0,4)}`:""),C.c2):""}${bm.length?stc("BMI",fmt(bm.at(-1).bmi,1),fmtDate(bm.at(-1).d),C.c4):""}${hs?stc("Height",fmt(hs.hcm/2.54,1)+"<small> in</small>",fmt(hs.hcm,1)+" cm",C.c1):""}${pu.length?stc("Pulse (clinic)",fmt(pu.at(-1).pulse,0)+"<small> bpm</small>",fmtDate(pu.at(-1).d),C.c3):""}${ath?stc("Body fat (wearable scale)",fmt(ath.body.bodyFatPct,1)+"<small> %</small>","lean "+fmt(ath.body.leanPct,1)+"% · "+fmtDate(ath.d),C.c5):""}</div>
- <div class="grid c2" style="margin-top:12px">${hw.length>1?rcard("r_hwt","Weight at home","your scale, one reading per day (lb)",230):""}${rcard("r_wt","Weight at clinic visits","lb",230)}${rcard("r_bmi","BMI","kg/m²",230)}${rcard("r_pul","Pulse at clinic visits","bpm",230)}</div>
+ $("recBody").innerHTML=`<div class="grid k">${(()=>{const h=hw.at(-1),useC=lw&&(!h||lw.d>h.d),v=useC?lw.wlb:h&&h.v,d=useC?lw.d:h&&h.d;return v==null?"":stc("Weight",fmt(v,1)+"<small> lb</small>",fmtDate(d)+(useC?" · at the clinic":" · home scale"+hwDelta(hw))+(lw&&!useC?`<br>last clinic visit: ${fmt(lw.wlb,1)} lb, ${fmtDate(lw.d)}`:"")+(lw&&fw&&fw!==lw?`<br>clinic: ${fmt(lw.wlb-fw.wlb,1)} lb since ${fw.d.slice(0,4)}`:""),C.c2)})()}${bm.length?stc("BMI",fmt(bm.at(-1).bmi,1),fmtDate(bm.at(-1).d),C.c4):""}${hs?stc("Height",fmt(hs.hcm/2.54,1)+"<small> in</small>",fmt(hs.hcm,1)+" cm",C.c1):""}${pu.length?stc("Pulse (clinic)",fmt(pu.at(-1).pulse,0)+"<small> bpm</small>",fmtDate(pu.at(-1).d),C.c3):""}${ath?stc("Body fat (wearable scale)",fmt(ath.body.bodyFatPct,1)+"<small> %</small>","lean "+fmt(ath.body.leanPct,1)+"% · "+fmtDate(ath.d),C.c5):""}</div>
+ <div class="grid c2" style="margin-top:12px">${hw.length>1?rcard("r_hwt","Weight at home","your scale, one reading per day (lb). Clinic weights are in the chart next to it",230):""}${rcard("r_wt","Weight at clinic visits","lb",230)}${rcard("r_bmi","BMI","kg/m²",230)}${rcard("r_pul","Pulse at clinic visits","bpm",230)}</div>
  <div class="g" style="margin-top:12px"><h3>All clinic vitals <small>${v.length} visits</small></h3><div style="overflow:auto"><table class="tbl"><tr><th>Date</th><th>Weight</th><th>BMI</th><th>Pulse</th><th>SpO₂</th><th>Temp</th><th>Resp</th></tr>${[...v].reverse().map(x=>`<tr><td>${fmtDate(x.d)}</td><td>${x.wlb?fmt(x.wlb,1)+" lb":"—"}</td><td>${x.bmi?fmt(x.bmi,1):"—"}</td><td>${x.pulse??"—"}</td><td>${x.spo2!=null?x.spo2+"%":"—"}</td><td>${x.tempF!=null?x.tempF+"°F":"—"}</td><td>${x.resp??"—"}</td></tr>`).join("")}</table></div></div>`;
  if(hw.length>1)rmk("r_hwt","line",{labels:hw.map(x=>rl(x.d)),datasets:[ln("Weight (lb)",hw.map(x=>x.v),C.c4,{fill:true,pointRadius:hw.length>60?0:3})]},{plugins:{legend:{display:false}}});
  if(w.length)rmk("r_wt","line",{labels:w.map(x=>rl(x.d)),datasets:[ln("Weight (lb)",w.map(x=>x.wlb),C.c2,{fill:true,pointRadius:4})]},{plugins:{legend:{display:false}}});
@@ -907,10 +955,10 @@ function rBody(){const v=[...rec("vit")].sort((a,b)=>a.d.localeCompare(b.d)),hw=
 function rWear(){const ws=[...rec("wear")].sort((a,b)=>a.d.localeCompare(b.d)),cur=ws.at(-1);
  const add=`<div class="g" style="margin-top:12px"><h3>Add a wearable check-in <small>quick values from Athlytic, Apple Health, Whoop…</small></h3><div class="f"><div><label>Date</label><input type="date" id="wD" value="${TD()}"></div><div><label>HRV (ms)</label><input type="number" id="wH" inputmode="decimal"></div><div><label>Resting HR</label><input type="number" id="wR" inputmode="decimal"></div><div><label>Resp rate</label><input type="number" id="wB" inputmode="decimal"></div><div><label>SpO₂ %</label><input type="number" id="wO" inputmode="decimal"></div><div><label>Wrist temp °F</label><input type="number" id="wT" inputmode="decimal"></div><div><label>Sleep (h)</label><input type="number" id="wS" inputmode="decimal"></div><div><label>Steps/day</label><input type="number" id="wP" inputmode="numeric"></div></div><button class="btn p" id="wAdd">Save check-in</button><div class="sub" style="margin-top:6px">For a whole new report (like the Athlytic PDF), use Data &amp; AI → "Convert a new document".</div></div>`;
  if(!ws.length){$("recBody").innerHTML=`<div class="g"><h3>No wearable data yet</h3><div class="sub">Import your records file in Data &amp; AI, or add a check-in below.</div></div>`+add;wBind();return}
- const mnames=[...new Set(ws.flatMap(x=>Object.keys(x.metrics||{})))];
- $("recBody").innerHTML=`<div class="g"><h3>${esc(cur.src||"Wearable")} <small>${esc(cur.kind||"")} · ${fmtDate(cur.d)}${cur.from?` · covers ${fmtDate(cur.from)} → ${fmtDate(cur.to||cur.d)}`:""}</small></h3>
+ const per=cur.from?`${fmtDate(cur.from)} → ${fmtDate(cur.to||cur.d)}`:fmtDate(cur.d),mnames=[...new Set(ws.flatMap(x=>Object.keys(x.metrics||{})))];
+ $("recBody").innerHTML=`<div class="sub" style="margin-bottom:8px">Everything on this page comes from <b>one source: your ${esc(cur.src||"wearable")} ${esc(cur.kind||"report")}</b> dated ${fmtDate(cur.d)}${cur.from?`, covering <b>${per}</b>`:""}. It holds averages and totals for that period, not daily values.</div><div class="g"><h3>${esc(cur.src||"Wearable")} <small>${esc(cur.kind||"")} · ${fmtDate(cur.d)}${cur.from?` · covers ${fmtDate(cur.from)} → ${fmtDate(cur.to||cur.d)}`:""}</small></h3>
  <div class="grid k">${Object.entries(cur.metrics||{}).map(([k,m])=>{const dv=m.base!=null&&m.cur!=null?m.cur-m.base:null,bad=/HRV|oxygen/i.test(k)?dv<0:dv>0;return stc(k,fmt(m.cur,1),`${m.base!=null?`baseline ${fmt(m.base,1)}`:""}${m.hi!=null?` · range ${fmt(m.lo,1)}–${fmt(m.hi,1)}`:""}${dv?`<br><b style="color:${bad?"#f87171":"#34d399"}">${dv>0?"▲":"▼"} ${fmt(Math.abs(dv),1)} vs baseline</b>`:""}${m.trend?`<br>trend: ${esc(m.trend)}`:""}`,bad&&dv?C.c3:C.c5)}).join("")}${cur.activity&&cur.activity.stepsPerDay?stc("Steps per day",fmt(cur.activity.stepsPerDay,0),"average",C.c1):""}${cur.sleep&&cur.sleep.avgH?stc("Sleep per night",fmt(cur.sleep.avgH,1)+"<small> h</small>",cur.sleep.goalH?"goal "+cur.sleep.goalH+" h":"",C.c2):""}</div>${cur.note?`<div class="sub" style="margin-top:8px">${esc(cur.note)}</div>`:""}</div>
- <div class="grid c2" style="margin-top:12px">${cur.sleep&&cur.sleep.remMin!=null?rcard("r_sl","Average night by sleep stage","minutes",230):""}${(cur.workouts||[]).length?rcard("r_wk","Workouts in this period","count by type",230):""}${ws.length>1?rcard("r_wt2","Check-ins over time","pick a metric below",230):""}</div>
+ <div class="grid c2" style="margin-top:12px">${cur.sleep&&cur.sleep.remMin!=null?rcard("r_sl","Average night by sleep stage","minutes per night · "+per,230):""}${(cur.workouts||[]).length?rcard("r_wk","Workouts in the report period","number of workouts by type · "+per,230):""}${ws.length>1?rcard("r_wt2","Check-ins over time","pick a metric below",230):""}</div>
  ${ws.length>1?`<div class="g" style="margin-top:12px"><label>Metric for the trend chart</label><select id="wMet">${mnames.map(n=>`<option>${esc(n)}</option>`).join("")}</select></div>`:""}${cur.sleep&&cur.sleep.bedtimeVarMin?`<div class="g" style="margin-top:12px"><h3>Sleep consistency</h3><div class="sub">Bedtime varies by about ±${cur.sleep.bedtimeVarMin} min and wake time by ±${cur.sleep.wakeVarMin} min. Lower variability is associated with better sleep.</div></div>`:""}${add}
  <div class="g" style="margin-top:12px"><h3>All wearable entries <small>${ws.length}</small></h3>${[...ws].reverse().map(x=>`<div class="sub" style="margin:4px 0"><b>${fmtDate(x.d)}</b> · ${esc(x.src||"")} ${esc(x.kind||"")} · ${Object.keys(x.metrics||{}).length} metrics</div>`).join("")}</div>`;
  if(cur.sleep&&cur.sleep.remMin!=null)rmk("r_sl","bar",{labels:["REM","Core","Deep","Awake"],datasets:[{label:"min",data:[cur.sleep.remMin,cur.sleep.coreMin,cur.sleep.deepMin,cur.sleep.awakeMin],backgroundColor:[C.c2,C.c1,"#3b82f6",C.c3],borderRadius:6}]},{plugins:{legend:{display:false}}});
@@ -1245,7 +1293,7 @@ async function readShots(files){const key=(localStorage.getItem(GK)||"").trim();
 const TRTABS=[["log","Log"],["ride","Cycling"],["climb","Explore"],["off","Days off"]];
 function renderTrain(){recDestroy();{const o=$("xSheet");if(o)o.remove()}$("trBody").onclick=null;$("trBody").oninput=null;$("trBody").onchange=null;
  $("trTabs").innerHTML=TRTABS.map(([k,l])=>`<button data-t="${k}" class="${k===trtab?"on":""}">${ic(TRI[k]||"dot")}${l}</button>`).join("");
- try{(trtab==="log"?tLog:trtab==="off"?tOff:trtab==="climb"?tClimb:tRide)()}catch(e){console.error(e);$("trBody").innerHTML=`<div class="g"><h3>Display problem</h3><div class="sub">${esc(e.message||e)}</div></div>`}}
+ try{(trtab==="log"?tLog:trtab==="off"?(()=>{tOff();offExtra()}):trtab==="climb"?tClimb:tRide)()}catch(e){console.error(e);$("trBody").innerHTML=`<div class="g"><h3>Display problem</h3><div class="sub">${esc(e.message||e)}</div></div>`}}
 $("trTabs").onclick=e=>{const b=e.target.closest("button");if(!b)return;trtab=b.dataset.t;try{localStorage.setItem(TRK,trtab)}catch{}renderTrain();$("scroll").scrollTop=0};
 
 const fld=(id,l,v,ph,t)=>`<div><label>${l}</label><input id="${id}" ${t==="n"?'type="text" inputmode="decimal"':t==="d"?'type="date"':t==="t"?'type="time"':'type="text"'} value="${esc(v??"")}" ${ph?`placeholder="${esc(ph)}"`:""} autocomplete="off"></div>`;
@@ -1389,8 +1437,8 @@ function tOff(){const t=TD(),fa=firstAct(),rng={"30":30,"90":90,"180":180,"365":
  $("oRange").onchange=()=>{offRange=$("oRange").value;tOff()}}
 /* a reminder on every page while recent days have neither a workout nor a reason */
 function offBanner(){const b=$("offBan");if(!b)return;let n=0;try{n=noneDays(7).length}catch{}let dis="";try{dis=localStorage.getItem(OBK)||""}catch{}
- if(!n||dis===TD()){b.style.display="none";return}b.style.display="";b.className="glpb warn";b.innerHTML=`<span>📝 ${n} of the last 7 days ${n===1?"has":"have"} no workout and no reason logged</span><small>tap to fill in <button class="rchip mini" id="offX" style="margin:0 0 0 8px">Hide today</button></small>`;
- b.onclick=e=>{if(e.target.id==="offX"){try{localStorage.setItem(OBK,TD())}catch{}b.style.display="none";return}trtab="off";try{localStorage.setItem(TRK,"off")}catch{}go("train")}}
+ if(!n||dis===TD()||snoozed("off")){b.style.display="none";return}b.style.display="";b.className="glpb warn";b.innerHTML=`<span>📝 ${n} of the last 7 days ${n===1?"has":"have"} no workout and no reason logged</span><small>tap to fill in <button class="rchip mini" id="offX" style="margin:0 0 0 8px">Hide today</button><button class="rchip mini" data-snz="off|7" style="margin:0 0 0 6px">Snooze 1 week</button><button class="rchip mini" data-snz="off|30" style="margin:0 0 0 6px">Snooze 1 month</button></small>`;
+ b.onclick=e=>{if(e.target.closest("[data-snz]"))return;if(e.target.id==="offX"){try{localStorage.setItem(OBK,TD())}catch{}b.style.display="none";return}trtab="off";try{localStorage.setItem(TRK,"off")}catch{}go("train")}}
 const offPack=full=>{const sk=skips(),f=full?"0000":addDays(TD(),-90),rows=sk.filter(s=>s.d>=f).map(s=>({d:s.d,reasons:(s.r||[]).map(k=>{const o=OFFR.find(x=>x[0]===k);return o?o[2]:k}),note:s.note||undefined})),rc={};sk.forEach(s=>(s.r||[]).forEach(k=>rc[offName(k).replace(/^\S+\s/,"")]=(rc[offName(k).replace(/^\S+\s/,"")]||0)+1));
  const t=TD(),y=addDays(t,-1),f90=mxs(addDays(t,-89),firstAct()),rws=f90<=y?dayRows(f90,y):[],c={trained:0,unl:0,off:0,none:0};rws.forEach(r=>c[r.st]++);
  return{note:"Days with no workout and the reason I gave. 'Trained, didn't log it' means I did train but it isn't in the data. Days with no reason are simply unlogged.",last90Days:{trained:c.trained,trainedButNotLogged:c.unl,offWithReason:c.off,nothingLogged:c.none},reasonCountsAllTime:rc,entries:rows}};
@@ -1924,7 +1972,7 @@ const lvMed=a=>{if(!a.length)return 0;const s=a.slice().sort((x,y)=>x-y),m=s.len
 const lvFtab=g=>g<=10?1:g<=14?.97:g<=21?.93:g<=28?.9:g<=42?.85:g<=60?.8:g<=90?.72:g<=180?.65:.55;
 /* every exercise you use, grouped by movement, with each day's working weight */
 function lvPool(){const m=new Map();
- W.filter(isS).slice().sort((a,b)=>b.start.localeCompare(a.start)).forEach(w=>{const d=D(w.start);(w.sets||[]).forEach(x=>{if(!insWorkSet(x))return;const raw=exCanon(exBase(x.exercise));if(!raw||INSCARD.test(raw)||LVNOT.test(raw))return;const n=lvFam(raw),mu=insMus(n);if(!mu)return;
+ W.filter(isS).slice().sort((a,b)=>b.start.localeCompare(a.start)).forEach(w=>{const d=D(w.start);(w.sets||[]).forEach(x=>{if(!insWorkSet(x))return;const raw=exCanon(exBase(x.exercise));if(!raw||INSCARD.test(raw)||LVNOT.test(raw)||lvAvoided(raw))return;const n=lvFam(raw),mu=insMus(n);if(!mu)return;
   let e=m.get(n);if(!e)m.set(n,e={n,mu,days:[],by:new Map(),cnt:0});let s=e.by.get(d);if(!s){e.by.set(d,s=[]);e.days.push(d)}s.push({w:N0(x.weight),r:N0(x.reps),rest:N0(x.rest)});e.cnt++})});
  m.forEach(e=>{e.sess=e.days.map(d=>{const ss=e.by.get(d).filter(x=>x.w>0&&x.r>0);if(!ss.length)return null;const c=new Map();ss.forEach(x=>c.set(x.w,(c.get(x.w)||0)+1));
    let ww=0,bc=0;c.forEach((k,w)=>{if(k>bc||k===bc&&w>ww){bc=k;ww=w}});const at=ss.filter(x=>x.w===ww);return{d,ww,r:at.reduce((a,x)=>a+x.r,0)/at.length,top:Math.max(...ss.map(x=>x.w)),n:ss.length,reps:ss.map(x=>x.r),rest:lvMed(ss.map(x=>x.rest).filter(Boolean))}}).filter(Boolean)});
@@ -1983,7 +2031,7 @@ function lvPlanHTML(){const p=LVPLAN||lvPlanNow(),c=p.ctx,chip=(a,v,on,l)=>`<but
  return`<div class="g lvhero"><h3>Today's workout <small>${p.src==="ai"?"from your AI":"built from your recovery and your numbers"}</small></h3>
   <div class="sub">Strength exercises</div><div class="lvrow" style="margin:4px 0 8px">${[2,3,4,5,6].map(n=>chip("pn",n,LVP.n===n,n)).join("")}</div>
   <div class="sub">Cardio after</div><div class="lvrow" style="margin:4px 0 8px">${[0,15,20,30].map(n=>chip("pc",n,LVP.cardio===n,n?n+" min":"None")).join("")}${chip("plow",1,LVP.low,"Low energy or sick")}</div>
-  ${brk}
+  ${brk}${lvAvoidHTML()}
   ${p.ex.length?`<div style="margin-top:6px"><div class="sub" style="margin-bottom:4px"><b>${esc(p.title||"Workout")}</b> · about ${p.mins} min${p.cardio?` incl. ${p.cardio.min} min ${esc(p.cardio.n.toLowerCase())}`:""}</div>${rows}${p.cardio?`<div class="lvm" style="cursor:default"><div style="flex:1"><b>${esc(p.cardio.n)}</b><div class="sub">${p.cardio.min} min after lifting</div></div></div>`:""}</div>`:`<div class="sub">Not enough history to build a plan yet. Log a few sessions first.</div>`}
   <div class="lvrow" style="margin-top:10px"><button class="btn p lvbig" data-a="pgo"${p.ex.length||p.cardio?"":" disabled"}>Start this workout</button></div>
   <div class="lvrow"><button class="btn" data-a="pgen">Shuffle</button><button class="btn" data-a="ptpl">Save as a template</button><button class="btn" data-a="pai">Use Claude or Gemini instead</button></div>
@@ -1994,7 +2042,7 @@ let LVAIOPEN=false;
 function lvAiPrompt(){const st=lvStat(),pool=lvPool(),ctx=lvCtx(),ago=addDays(TD(),-180),n=LVP.n;
  const mus=Object.keys(ML).map(m=>{const s=st[m];return`${ML[m]}: ${s.wk.toFixed(1)} sets/week (target ${s.tg}), last trained ${s.last?s.days+" days ago":"never"}, ${Math.round(Math.min(1,s.ready)*100)}% recovered`}).join("\n");
  const ex=[...pool.values()].filter(e=>e.sess.length&&e.days[0]>=ago&&e.cnt>=8).sort((a,b)=>b.cnt-a.cnt).slice(0,45).map(e=>{const L=e.sess[0],rec=e.sess.filter(s=>s.d>=addDays(TD(),-120)&&s.r>=6);return`${e.n} | ${ML[e.mu]} | last ${L.d} | ${L.ww} lb x ${Math.round(L.r)} | best recent ${rec.length?Math.max(...rec.map(s=>s.ww)):L.ww} lb | step ${lvInc(e)} lb`}).join("\n");
- const brk=ctx.kind==="return"?`I last trained strength ${ctx.gap} days ago, so I am returning from a break.`:ctx.kind==="ramp"?`I am ramping back after a ${ctx.len}-day break (session ${ctx.k} of 3 since).`:ctx.last?`I last trained strength ${ctx.gap} day(s) ago, no break.`:"No strength history.";
+ let brk=ctx.kind==="return"?`I last trained strength ${ctx.gap} days ago, so I am returning from a break.`:ctx.kind==="ramp"?`I am ramping back after a ${ctx.len}-day break (session ${ctx.k} of 3 since).`:ctx.last?`I last trained strength ${ctx.gap} day(s) ago, no break.`:"No strength history.";if(lvAvoid().length)brk+=` Never include these exercises or close variations of them, because of pain or injury: ${lvAvoid().join(", ")}.`;
  return`You are my strength coach. Build TODAY's workout from my data below. Reply with ONLY the JSON object described at the end, nothing else.
 
 TODAY: ${TD()}
@@ -2035,6 +2083,9 @@ function lvAiUse(txt){const m=String(txt).match(/\{[\s\S]*\}/);if(!m)throw new E
  return{ex,cardio:cm,title:String(j.title||lvTitle(mu.prim)).slice(0,60),ctx,mins:Math.round(ex.reduce((a,x)=>a+x.sets*2.3,0))+(cm?cm.min:0),src:"ai",note:j.note}}
 /* clicks for the plan card */
 function lvGenClick(a,b,i){
+ if(a==="avrm"){lvAvoid().splice(i,1);saveH();LVPLAN=null;tLog();return true}
+ if(a==="avadd"){const v=(($("avIn")||{}).value||"").trim().toLowerCase();if(v&&!lvAvoid().includes(v)){H.avoid.push(v);saveH();LVPLAN=null}tLog();return true}
+ if(a==="avsug"){const v=b.dataset.v;if(!lvAvoid().includes(v)){H.avoid.push(v);saveH();LVPLAN=null}tLog();return true}
  const rerender=()=>{tLog()};
  if(a==="pn"){LVP.n=+b.dataset.v;lvPSave();lvPlanNow();rerender();return true}
  if(a==="pc"){LVP.cardio=+b.dataset.v;lvPSave();lvPlanNow();rerender();return true}
