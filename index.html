@@ -285,6 +285,13 @@ const HARR=["metrics","labs","claude","coach","bp","vit","cond","meds","vax","vi
 let storeFull=false;
 const store=(k,v)=>{try{localStorage.setItem(k,v);return true}catch(e){storeFull=true;return false}};
 function load(){const a=jp(LK,[]);W=(Array.isArray(a)?a:[]).filter(w=>w&&!DEL[w.id]).map(nW);H=Object.assign({metrics:[],labs:[],claude:[],coach:[]},jp(HK,{}));HARR.forEach(k=>{if(!Array.isArray(H[k]))H[k]=[]});["refs","lflag","person","exset"].forEach(k=>{if(!H[k]||typeof H[k]!=="object")H[k]={}})}
+const AHSK="ironpulse_ah_v1";let AH=(()=>{try{return JSON.parse(localStorage.getItem(AHSK)||"null")}catch{return null}})();
+function mergeAH(o,j){o=o||{days:{},months:{},workouts:[]};const days={...(o.days||{})};Object.keys(j.days||{}).forEach(d=>{days[d]={...(days[d]||{}),...j.days[d]}});
+ const wk=w=>[w.d,w.t||"",w.type,Math.round(w.min||0)].join("|"),seen=new Set((o.workouts||[]).map(wk)),wo=[...(o.workouts||[])];(j.workouts||[]).forEach(w=>{if(!seen.has(wk(w))){seen.add(wk(w));wo.push(w)}});wo.sort((x,y)=>x.d.localeCompare(y.d));
+ const dk=Object.keys(days).sort();return{v:1,generated:j.generated||o.generated,from:dk[0]||j.from,to:dk[dk.length-1]||j.to,days,months:{...(o.months||{}),...(j.months||{})},workouts:wo,inv:j.inv||j.inventory||o.inv||{}}}
+const saveAH=()=>{if(!store(AHSK,JSON.stringify(AH)))toast("Storage full on this device: Apple Health is kept in memory only");pushAH()};
+async function pullAH(){const c=cfg();if(!c)return false;try{const cur=await jget(ep(c,"ironpulse_apple"));if(cur&&cur.days){AH=mergeAH(AH,cur);store(AHSK,JSON.stringify(AH));return true}}catch(e){}return false}
+async function pushAH(){const c=cfg();if(!c||!AH)return false;try{const cur=await jget(ep(c,"ironpulse_apple"));if(cur&&cur.days)AH=mergeAH(cur,AH);store(AHSK,JSON.stringify(AH));await jget(ep(c,"ironpulse_apple"),{init:{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({...AH,updatedAt:Date.now()})}});return true}catch(e){return false}}
 const saveH=()=>{if(!store(HK,JSON.stringify(H)))toast("Storage full on this device — saved in memory only");push()};
 function toast(t){const e=$("toast");e.textContent=t;e.classList.add("on");setTimeout(()=>e.classList.remove("on"),1800)}
 function pill(t,bad){const p=$("pill");p.textContent=t;p.className="pill "+(bad?"bad":t==="Local"?"":"ok")}
@@ -713,7 +720,7 @@ function profilePack(){const p=H.person||{},v=[...rec("vit")].sort((a,b)=>b.d.lo
   mounjaroDoses:gl,exercisesToAvoid:(H.avoid||[]),
   scaleNote:"Eufy scale was set to athlete/muscular mode from 2025-11-13 to 2026-06-04: weights in that window are fine, body fat and muscle from it were removed because that mode calculates them differently.",
   goal:"Lose body fat while keeping or gaining muscle through 2027. Weight rose through 2026.",
-  notTracked:H.ah?"Food intake and protein are not logged.":"Food intake, protein and steps are not logged."}}
+  notTracked:AH?"Food intake and protein are not logged.":"Food intake, protein and steps are not logged."}}
 $("mkPack").onclick=async()=>{const{S,panels,comp}=build(),now=snap(),prev=lastC(),then=prev?snapOf(prev):null;
  const pk={rides:ridePack(),daysOff:offPack(),sessions:W.filter(isS).sort((a,b)=>b.start.localeCompare(a.start)).slice(0,60).map(w=>({d:D(w.start),title:w.title,vol:w.vol,cardioMin:w.cardioMin,dur:w.dur,cal:w.cal,prim:w.prim,sec:w.sec,sets:(w.sets||[]).length})),series:S,bodyComp:comp.slice(-4),bloodPanels:panels.slice(-6),snapshotNow:now,profile:profilePack(),appleHealth:ahPack(),
   previousAnalysis:prev?{savedAt:prev.ts,summary:prev.data.summary,insights:(prev.data.insights||[]).map(i=>({title:i.title,detail:i.detail})),goals:prev.data.goals||[],predictions:prev.data.predictions||[],nextWeek:prev.data.nextWeek||[],labFlags:prev.data.labFlags||[]}:null,
@@ -978,34 +985,41 @@ function bodyExtra(){$("recBody").querySelectorAll(".eutop").forEach(x=>x.remove
 
 
 /* ---- Apple Health summary (from apple_health_summary.py) ---- */
-const AHK=[["steps","Steps per day",""],["rhr","Resting heart rate","bpm"],["hrv","HRV","ms"],["sleepMin","Sleep","h"],["kcal","Active calories","kcal"]];
-function ahAvg(k,from,to){const d=(H.ah&&H.ah.days)||{},v=Object.keys(d).filter(x=>x>=from&&x<=to&&d[x][k]!=null).map(x=>d[x][k]);return v.length?v.reduce((a,b)=>a+b,0)/v.length:null}
-function ahPack(){const a=H.ah;if(!a)return null;const t=TD(),f=(k,x,y)=>{const v=ahAvg(k,addDays(t,-y),addDays(t,-x));return v==null?null:Math.round(k==="sleepMin"?v/6:v)/(k==="sleepMin"?10:1)};
+const AHK=[["steps","Steps per day",""],["rhr","Resting heart rate","bpm"],["hrv","HRV","ms"],["sleepMin","Sleep","h"],["kcal","Active calories","kcal"],["dKcal","Calories eaten","kcal"],["dProt","Protein eaten","g"],["walkMi","Walking and running","mi"],["wSpeed","Walking speed","mph"],["steady","Walking steadiness","%"],["dblSup","Double-support time","%"],["asym","Walking asymmetry","%"],["stepLen","Step length",""],["stairUp","Stair climbing speed",""],["stairDn","Stair descent speed",""],["daylight","Time in daylight","min"],["wTemp","Sleeping wrist temperature","°F"],["effort","Physical effort",""],["dCarb","Carbs eaten","g"],["dFat","Fat eaten","g"],["dFib","Fiber eaten","g"],["dSug","Sugar eaten","g"],["dNa","Sodium eaten","mg"],["cycMi","Cycling distance","mi"]];
+function ahAvg(k,from,to){const d=(AH&&AH.days)||{},v=Object.keys(d).filter(x=>x>=from&&x<=to&&d[x][k]!=null).map(x=>d[x][k]);return v.length?v.reduce((a,b)=>a+b,0)/v.length:null}
+function ahPack(){const a=AH;if(!a)return null;const t=TD(),f=(k,x,y)=>{const v=ahAvg(k,addDays(t,-y),addDays(t,-x));return v==null?null:Math.round(k==="sleepMin"?v/6:v)/(k==="sleepMin"?10:1)};
  const o={source:"Apple Health export, daily summaries; covers "+a.from+" to "+a.to,last30:{},previous30:{},last90:{}};
  AHK.forEach(([k])=>{o.last30[k]=f(k,0,30);o.previous30[k]=f(k,31,60);o.last90[k]=f(k,0,90)});o.note="sleepMin is in hours here. steps/kcal/exMin are daily averages.";
- o.monthly=Object.entries(a.months||{}).slice(-24).map(([m,r])=>({m,steps:r.steps,rhr:r.rhr,hrv:r.hrv,sleepH:r.sleepMin?+(r.sleepMin/60).toFixed(1):null,kcal:r.kcal,weightLb:r.wt}));
+ o.monthly=Object.entries(a.months||{}).slice(-36).map(([m,r])=>({m,steps:r.steps,rhr:r.rhr,hrv:r.hrv,sleepH:r.sleepMin?+(r.sleepMin/60).toFixed(1):null,activeKcal:r.kcal,weightLb:r.wt,eatenKcal:r.dKcal,proteinG:r.dProt,walkSpeedMph:r.wSpeed,walkSteadinessPct:r.steady,doubleSupportPct:r.dblSup}));
+ o.workoutsByYear=(()=>{const y={};(a.workouts||[]).forEach(w=>{const k=w.d.slice(0,4);(y[k]=y[k]||{n:0,hours:0}).n++;y[k].hours+=(w.min||0)/60});Object.values(y).forEach(v=>v.hours=Math.round(v.hours));return y})();
  o.workouts90d=(a.workouts||[]).filter(w=>w.d>=addDays(t,-90)).length;return o}
-function ahSeries(k){const a=H.ah;if(!a)return null;const c=rcut(),conv=v=>k==="sleepMin"?+(v/60).toFixed(2):Math.round(v*10)/10;
+function ahWithBurn(o){const r={};Object.keys(o||{}).forEach(d=>{const x=o[d];r[d]=x.kcal!=null&&x.basal!=null?{...x,burn:x.kcal+x.basal}:x});return r}
+function ahSeries(k){const a0=AH;if(!a0)return null;const a={...a0,days:ahWithBurn(a0.days),months:ahWithBurn(a0.months)};const c=rcut(),conv=v=>k==="sleepMin"?+(v/60).toFixed(2):Math.round(v*10)/10;
  if(rrng==="all"&&a.months){const ms=Object.keys(a.months).filter(m=>a.months[m][k]!=null);return{l:ms.map(rl),v:ms.map(m=>conv(a.months[m][k]))}}
  const d=a.days||{},ds=Object.keys(d).filter(x=>(!c||x>=c)&&d[x][k]!=null).sort();if(!ds.length)return{l:[],v:[]};
  if(rrng==="1m")return{l:ds.map(rl),v:ds.map(x=>conv(d[x][k]))};
  const g=new Map();ds.forEach(x=>{const dd=new Date(x+"T12:00:00"),wd=(dd.getDay()+6)%7,mon=addDays(x,-wd),o=g.get(mon)||[0,0];o[0]+=d[x][k];o[1]++;g.set(mon,o)});
  const ks=[...g.keys()].sort();return{l:ks.map(rl),v:ks.map(m=>conv(g.get(m)[0]/g.get(m)[1]))}}
-function wearExtra(){const box=$("recBody");box.querySelectorAll(".ahtop").forEach(x=>x.remove());const a=H.ah;
+function wearExtra(){const box=$("recBody");box.querySelectorAll(".ahtop").forEach(x=>x.remove());const a=AH;if(!a&&cfg()&&!window._ahTried){window._ahTried=1;pullAH().then(ok=>{if(ok)renderRec()})}
  const imp=`<label class="btn" style="cursor:pointer;display:inline-block;margin-top:6px">${a?"Import a newer Apple Health file":"Choose ironpulse-apple-health.json"}<input type="file" id="ahIn" accept=".json,application/json" style="display:none"></label><div class="sub" id="ahMsg" style="margin-top:6px"></div>`;
  if(!a){box.insertAdjacentHTML("beforeend",`<div class="g ahtop" style="margin-top:12px"><h3>Apple Health <small>steps, sleep, heart rate, workouts</small></h3><p class="sub">Your Athlytic report has no steps. Your Apple Health export does, and it goes back years. On your Mac, run <b>apple_health_summary.py</b> on the export.zip. It makes a small file called ironpulse-apple-health.json. Import that file here.</p>${imp}</div>`)}
  else{const t=TD(),tiles=AHK.map(([k,l,u])=>{const v=ahAvg(k,addDays(t,-30),t),p=ahAvg(k,addDays(t,-60),addDays(t,-31));if(v==null)return"";const sl=k==="sleepMin",fv=sl?(v/60).toFixed(1):Math.round(v).toLocaleString(),dv=p==null?"":(sl?((v-p)/60).toFixed(1):Math.round(v-p).toLocaleString());return stc(l+" · 30-day avg",fv+(u?`<small> ${u}</small>`:""),p==null?"":(+dv>0?"+":"")+dv+" vs the 30 days before",C.c1)}).join("");
-  const rows=AHK.map(([k,l,u],i)=>rcard("r_ah"+k,l,(u?u+" · ":"")+(rrng==="all"?"monthly average":rrng==="1m"?"daily":"weekly average"),200)).join("");
+  const have=AHK.filter(([k])=>{const q=ahSeries(k);return q&&q.v.length}),per=rrng==="all"?"monthly average":rrng==="1m"?"daily":"weekly average",ex=ahSeries("burn"),hasBal=ex&&ex.v.length&&have.some(x=>x[0]==="dKcal");
+  const rows=(hasBal?rcard("r_ahbal","Calories eaten vs burned","kcal · "+per+" · burned = active + resting energy from your watch",220):"")+have.map(([k,l,u])=>rcard("r_ah"+k,l,(u?u+" · ":"")+per,200)).join("");
   box.insertAdjacentHTML("beforeend",`<div class="g ahtop" style="margin-top:12px"><h3>Apple Health <small>${esc(a.from)} → ${esc(a.to)} · imported ${esc(a.generated||"")}</small></h3><div class="k" style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:8px">${tiles}</div>${imp}</div>${rows.replace(/<div class="g"/g,'<div class="g ahtop"')}`);
-  AHK.forEach(([k,l,u],i)=>{const sr=ahSeries(k);if(!sr||!sr.v.length)return;const col=[C.c1,C.c3,C.c2,C.c5,C.c4][i];
-   if(k==="steps"||k==="kcal")rmk("r_ah"+k,"bar",{labels:sr.l,datasets:[{label:l,data:sr.v,backgroundColor:col+"cc",borderRadius:3,maxBarThickness:26}]},{plugins:{legend:{display:false}}});
+  if(hasBal){const e=ahSeries("dKcal"),b=ahSeries("burn"),bm=new Map(b.l.map((x,i)=>[x,b.v[i]])),lab=e.l.filter(x=>bm.has(x));if(lab.length>1)rmk("r_ahbal","line",{labels:lab,datasets:[ln("Eaten",lab.map(x=>e.v[e.l.indexOf(x)]),C.c4),ln("Burned",lab.map(x=>bm.get(x)),C.c1)]},{plugins:{legend:{display:true}}})}
+  AHK.forEach(([k,l,u],i)=>{const sr=ahSeries(k);if(!sr||!sr.v.length)return;const col=[C.c1,C.c3,C.c2,C.c5,C.c4][i%5];
+   if(["steps","kcal","walkMi","cycMi","daylight","dKcal","dProt","dCarb","dFat","dFib","dSug","dNa"].includes(k))rmk("r_ah"+k,"bar",{labels:sr.l,datasets:[{label:l,data:sr.v,backgroundColor:col+"cc",borderRadius:3,maxBarThickness:26}]},{plugins:{legend:{display:false}}});
    else rmk("r_ah"+k,"line",{labels:sr.l,datasets:[ln(l,sr.v,col,{fill:true,pointRadius:sr.v.length>60?0:3})]},{plugins:{legend:{display:false}}})})}
+ if(a&&(a.workouts||[]).length){const c=rcut(),ws=a.workouts.filter(w=>!c||w.d>=c),by={};ws.forEach(w=>{const o=by[w.type]=by[w.type]||{n:0,min:0,kcal:0};o.n++;o.min+=w.min||0;o.kcal+=w.kcal||0});
+  const rowsT=Object.entries(by).sort((x,y)=>y[1].n-x[1].n).slice(0,12).map(([t,o])=>`<tr><td>${esc(t.replace(/([a-z])([A-Z])/g,"$1 $2"))}</td><td>${o.n}</td><td>${(o.min/60).toFixed(1)} h</td><td>${o.kcal?Math.round(o.kcal).toLocaleString():""}</td></tr>`).join("");
+  box.insertAdjacentHTML("beforeend",`<div class="g ahtop" style="margin-top:12px"><h3>Apple Health workouts <small>${ws.length.toLocaleString()} workouts · ${(ws.reduce((x,w)=>x+(w.min||0),0)/60).toFixed(0)} hours${rrng==="all"?" · all time":""}</small></h3>${rowsT?`<table class="tbl"><tr><th>Type</th><th>Workouts</th><th>Time</th><th>Calories</th></tr>${rowsT}</table>`:'<div class="sub">No workouts in this period.</div>'}</div>${rcard("r_ahwk","Workouts per "+(rrng==="all"?"year":"month"),"count",200).replace('<div class="g"','<div class="g ahtop"')}`);
+  const g=new Map();ws.forEach(w=>{const k=rrng==="all"?w.d.slice(0,4):w.d.slice(0,7);g.set(k,(g.get(k)||0)+1)});const ks=[...g.keys()].sort();if(ks.length)rmk("r_ahwk","bar",{labels:ks.map(k=>k.length===4?k:rl(k)),datasets:[{label:"Workouts",data:ks.map(k=>g.get(k)),backgroundColor:C.c5+"cc",borderRadius:3,maxBarThickness:30}]},{plugins:{legend:{display:false}}})}
+ if($("ahMsg")&&window._ahMsg){$("ahMsg").textContent=window._ahMsg;window._ahMsg=""}
  const inp=$("ahIn");if(inp)inp.onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;const m=$("ahMsg");try{const j=JSON.parse(await f.text());if(!j||j.v!==1||!j.days||!j.months)throw new Error("That isn't an ironpulse-apple-health.json file.");
-  const o=H.ah||{days:{},months:{},workouts:[]},nd0=Object.keys(o.days).length,nw0=(o.workouts||[]).length;
-  const days={...o.days};Object.keys(j.days).forEach(d=>{days[d]={...(days[d]||{}),...j.days[d]}});
-  const wk=w=>[w.d,w.t||"",w.type,Math.round(w.min||0)].join("|"),seen=new Set((o.workouts||[]).map(wk)),wo=[...(o.workouts||[])];(j.workouts||[]).forEach(w=>{if(!seen.has(wk(w))){seen.add(wk(w));wo.push(w)}});wo.sort((x,y)=>x.d.localeCompare(y.d));
-  H.ah={v:1,generated:j.generated,from:o.from&&o.from<j.from?o.from:j.from,to:o.to&&o.to>j.to?o.to:j.to,days,months:{...(o.months||{}),...j.months},workouts:wo,inv:j.inventory||o.inv||{}};saveH();
-  m.textContent=`Apple Health: ${Object.keys(days).length-nd0} new days added (${Object.keys(days).length} in total), ${wo.length-nw0} new workouts (${wo.length} in total). Days already here were not duplicated. Your own workouts, weights and blood pressure were not touched.`;setTimeout(renderRec,900)}catch(er){m.textContent="✗ "+(er.message||er)}}}
+  const o=AH||{days:{},months:{},workouts:[]},nd0=Object.keys(o.days).length,nw0=(o.workouts||[]).length;
+  AH=mergeAH(o,j);saveAH();const nd=Object.keys(AH.days).length,nw=AH.workouts.length;
+  m.textContent=`Apple Health: ${nd-nd0} new days added (${nd} in total, back to ${AH.from}), ${nw-nw0} new workouts (${nw} in total). Days already here were not duplicated. Your own workouts, weights and blood pressure were not touched.`;window._ahMsg=m.textContent;setTimeout(renderRec,900)}catch(er){m.textContent="✗ "+(er.message||er)}}}
 
 /* ---- Body & vitals ---- */
 function rBody(){const v=[...rec("vit")].sort((a,b)=>a.d.localeCompare(b.d)),hw=homeWeights();if(!v.length&&!hw.length){$("recBody").innerHTML=emptyRec;return}
