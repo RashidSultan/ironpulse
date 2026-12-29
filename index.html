@@ -375,6 +375,23 @@ const axX={ticks:{color:"#9aa8c7",font:{size:10},autoSkip:true,maxTicksLimit:8,m
 const ax={ticks:{color:"#9aa8c7",font:{size:10},maxTicksLimit:7},grid:{color:"rgba(255,255,255,.06)"}};
 const TT={tooltip:{callbacks:{title:i=>(grp==="week"?"Week of ":"")+(i[0]?i[0].label:"")}}};
 let CAP=null;
+
+/* highest and lowest point labels on every line / bar chart */
+const MMP={id:"minmax",beforeInit(ch){const o=ch.options,p=o.layout&&o.layout.padding;if(!p||typeof p==="number")o.layout={...(o.layout||{}),padding:{top:22,bottom:4,left:6,right:16}}},
+ afterDatasetsDraw(ch){try{const t=ch.config.type;if(t!=="line"&&t!=="bar")return;if(ch.options.indexAxis==="y"||ch.options.plugins&&ch.options.plugins.minmax===false)return;
+  const sc=ch.options.scales||{};if(Object.values(sc).some(x=>x&&x.stacked))return;
+  const A=ch.chartArea,ctx=ch.ctx,labs=ch.data.labels||[];let done=0;let firstAx="y";const fd=ch.data.datasets.find(d=>!d.hidden&&!d.borderDash);if(fd)firstAx=fd.yAxisID||"y";
+  ch.data.datasets.forEach((ds,di)=>{if(done>=2||ds.hidden||ds.borderDash||!ch.isDatasetVisible(di))return;if(done===1&&(ds.yAxisID||"y")!==firstAx)return;const ty=ds.type||t;if(ty!=="line"&&ty!=="bar")return;
+   const pts=ch.getDatasetMeta(di).data,v=ds.data;if(!v||v.length<5)return;let hi=-1,lo=-1;v.forEach((y,i)=>{if(y==null||typeof y!=="number"||isNaN(y)||!pts[i]||pts[i].skip)return;if(hi<0||y>v[hi])hi=i;if(lo<0||y<v[lo])lo=i});
+   if(hi<0||lo<0||v[hi]===v[lo])return;done++;
+   const col=typeof ds.borderColor==="string"?ds.borderColor:"#e6e9f0",fmt=y=>Math.abs(y)>=1000?Math.round(y).toLocaleString():String(Math.round(y*10)/10);
+   const draw=(i,up)=>{const p=pts[i],x=p.x,y=p.y,txt=(up?"▲ ":"▼ ")+fmt(v[i])+" · "+(labs[i]!=null?labs[i]:"");ctx.save();ctx.font="600 10px -apple-system,system-ui,sans-serif";const w=ctx.measureText(txt).width;
+    let al="center",tx=x;if(x-w/2<A.left+2){al="left";tx=Math.max(x-4,A.left+2)}else if(x+w/2>A.right-2){al="right";tx=Math.min(x+4,A.right-2)}
+    let ty2=up?y-8:y+15;if(up&&ty2-10<A.top-18)ty2=y+15;if(!up&&ty2>A.bottom+2)ty2=y-8;
+    ctx.textAlign=al;ctx.lineWidth=3;ctx.strokeStyle="rgba(8,11,18,.9)";ctx.strokeText(txt,tx,ty2);ctx.fillStyle=done>1?col:"#f1f5f9";ctx.fillText(txt,tx,ty2);
+    ctx.beginPath();ctx.arc(x,y,3.2,0,6.283);ctx.fillStyle=col;ctx.fill();ctx.lineWidth=1.5;ctx.strokeStyle="#0b0f17";ctx.stroke();ctx.restore()};
+   draw(hi,true);draw(lo,false)})}catch(e){console.error("minmax",e)}}};
+try{Chart.register(MMP)}catch(e){}
 const optsFor=(type,extra={})=>{const{plugins:xp,...rest}=extra;return{responsive:true,maintainAspectRatio:false,interaction:{mode:"index",intersect:false},plugins:{legend:{labels:{color:"#cbd5e1",boxWidth:10,font:{size:11}}},...(xp||{})},scales:type==="doughnut"||type==="radar"?{}:{x:axX,y:ax},...rest}};
 function mk(id,type,data,extra={}){if(CAP){CAP[id]={type,data,extra};return}if(charts[id])charts[id].destroy();charts[id]=new Chart($(id),{type,data,options:optsFor(type,extra)})}
 const ln=(label,data,c,o={})=>({label,data,borderColor:c,backgroundColor:c+"33",tension:.35,pointRadius:ctx=>(ctx.chart.$win||ctx.chart.data.labels.length)>40?0:3,pointHoverRadius:5,spanGaps:true,borderWidth:2.5,...o});
