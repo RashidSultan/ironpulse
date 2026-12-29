@@ -712,9 +712,9 @@ function profilePack(){const p=H.person||{},v=[...rec("vit")].sort((a,b)=>b.d.lo
   mounjaroDoses:gl,exercisesToAvoid:(H.avoid||[]),
   scaleNote:"Eufy scale was set to athlete/muscular mode from 2025-11-13 to 2026-06-04: weights in that window are fine, body fat and muscle from it were removed because that mode calculates them differently.",
   goal:"Lose body fat while keeping or gaining muscle through 2027. Weight rose through 2026.",
-  notTracked:"Food intake, protein and steps are not logged."}}
+  notTracked:H.ah?"Food intake and protein are not logged.":"Food intake, protein and steps are not logged."}}
 $("mkPack").onclick=async()=>{const{S,panels,comp}=build(),now=snap(),prev=lastC(),then=prev?snapOf(prev):null;
- const pk={rides:ridePack(),daysOff:offPack(),sessions:W.filter(isS).sort((a,b)=>b.start.localeCompare(a.start)).slice(0,60).map(w=>({d:D(w.start),title:w.title,vol:w.vol,cardioMin:w.cardioMin,dur:w.dur,cal:w.cal,prim:w.prim,sec:w.sec,sets:(w.sets||[]).length})),series:S,bodyComp:comp.slice(-4),bloodPanels:panels.slice(-6),snapshotNow:now,profile:profilePack(),
+ const pk={rides:ridePack(),daysOff:offPack(),sessions:W.filter(isS).sort((a,b)=>b.start.localeCompare(a.start)).slice(0,60).map(w=>({d:D(w.start),title:w.title,vol:w.vol,cardioMin:w.cardioMin,dur:w.dur,cal:w.cal,prim:w.prim,sec:w.sec,sets:(w.sets||[]).length})),series:S,bodyComp:comp.slice(-4),bloodPanels:panels.slice(-6),snapshotNow:now,profile:profilePack(),appleHealth:ahPack(),
   previousAnalysis:prev?{savedAt:prev.ts,summary:prev.data.summary,insights:(prev.data.insights||[]).map(i=>({title:i.title,detail:i.detail})),goals:prev.data.goals||[],predictions:prev.data.predictions||[],nextWeek:prev.data.nextWeek||[],labFlags:prev.data.labFlags||[]}:null,
   snapshotThen:then,changesSinceThen:then?cmpRows(then,now).filter(r=>r.ch!=null).map(r=>({metric:r.l,unit:r.u,then:r.x,now:r.y,change:+r.ch.toFixed(2),pctChange:r.pct==null?null:+r.pct.toFixed(1),verdict:r.tone==="g"?"better":r.tone==="b"?"worse":"neutral"})):[],
   predictionCheck:prev?predCheck(prev):[]};
@@ -850,10 +850,10 @@ const adm=(p,d)=>d?`<span class="sub">${esc(p)} ${fmtDate(d)}</span>`:"";
 function recDestroy(){Object.keys(charts).filter(k=>k.startsWith("r_")).forEach(k=>{charts[k].destroy();delete charts[k]})}
 function renderRec(){recDestroy();if(rtab==="data")rtab="chk";
  $("recTabs").innerHTML=RTABS.map(([k,l])=>`<button data-t="${k}" class="${k===rtab?"on":""}">${ic(RTI[k]||"dot")}${esc(l)}</button>`).join("");
- const f={over:rOver,bp:()=>{rBP();bpExtra()},labs:rLabs,body:()=>{rBody();bodyExtra()},wear:rWear,glp:rGlp,cond:rCond,meds:rMeds,vax:()=>{rVax();vaxExtra()},visits:rVisits,chk:()=>{rChk();const a=$("recBody"),b=$("recBody2");a.id="recBodyA";b.id="recBody";try{rData()}finally{b.id="recBody2";a.id="recBody"}},data:rData}[rtab]||rOver;
- const RT=["bp","labs","body","visits"].includes(rtab);$("recRng").style.display=RT?"":"none";
+ const f={over:rOver,bp:()=>{rBP();bpExtra()},labs:rLabs,body:()=>{rBody();bodyExtra()},wear:()=>{rWear();wearExtra()},glp:rGlp,cond:rCond,meds:rMeds,vax:()=>{rVax();vaxExtra()},visits:rVisits,chk:()=>{rChk();const a=$("recBody"),b=$("recBody2");a.id="recBodyA";b.id="recBody";try{rData()}finally{b.id="recBody2";a.id="recBody"}},data:rData}[rtab]||rOver;
+ const RT=["bp","labs","body","visits","wear"].includes(rtab);$("recRng").style.display=RT?"":"none";
  if(RT)$("recRng").innerHTML='<span class="sub" style="align-self:center;margin-right:2px">Show</span>'+RRNG.map(([k,l])=>`<button data-r="${k}" class="${k===rrng?"on":""}">${l}</button>`).join("");
- RFILT=RT;
+ RFILT=RT&&rtab!=="wear";
  try{f();if(rtab!=="chk"){const n=chkCount();if(n)$("recBody").insertAdjacentHTML("afterbegin",`<div class="glpb warn" id="ckBan"><span>⚠ ${n} item${n>1?"s":""} in your data need${n>1?"":"s"} a look</span><small>tap to review</small></div>`);if($("ckBan"))$("ckBan").onclick=()=>{rtab="chk";try{localStorage.setItem("ironpulse_rec_tab","chk")}catch{}renderRec();$("scroll").scrollTop=0}}}catch(e){console.error(e);$("recBody").innerHTML=`<div class="g">Couldn't draw this section: ${esc(e.message||e)}</div>`}finally{RFILT=false}}
 $("recRng").onclick=e=>{const b=e.target.closest("button");if(!b)return;rrng=b.dataset.r;try{localStorage.setItem("ironpulse_rec_rng",rrng)}catch{}renderRec()};
 $("recTabs").onclick=e=>{const b=e.target.closest("button");if(!b)return;rtab=b.dataset.t;try{localStorage.setItem("ironpulse_rec_tab",rtab)}catch{}renderRec();$("scroll").scrollTop=0};
@@ -974,6 +974,33 @@ function bodyExtra(){$("recBody").querySelectorAll(".eutop").forEach(x=>x.remove
     if(/standard muscular|athlet/i.test(r.type)){e.note="Eufy scale · athlete mode (body fat not comparable)";e.athlete=1;e.bmi=r.bmi;ath++}else e.comp=comp}
    H.metrics.push(e);seen.add(id);add++});
   if(add)saveH();m.textContent=`${who}: added ${add} weigh-ins${ath?`, ${ath} of them from athlete mode (weight kept, body fat left out)`:""}. ${skipd} were already here or repeated. Rows for other people in the file were ignored.`;if(add)setTimeout(renderRec,1200)}catch(er){m.textContent="✗ "+(er.message||er)}}}
+
+
+/* ---- Apple Health summary (from apple_health_summary.py) ---- */
+const AHK=[["steps","Steps per day",""],["rhr","Resting heart rate","bpm"],["hrv","HRV","ms"],["sleepMin","Sleep","h"],["kcal","Active calories","kcal"]];
+function ahAvg(k,from,to){const d=(H.ah&&H.ah.days)||{},v=Object.keys(d).filter(x=>x>=from&&x<=to&&d[x][k]!=null).map(x=>d[x][k]);return v.length?v.reduce((a,b)=>a+b,0)/v.length:null}
+function ahPack(){const a=H.ah;if(!a)return null;const t=TD(),f=(k,x,y)=>{const v=ahAvg(k,addDays(t,-y),addDays(t,-x));return v==null?null:Math.round(k==="sleepMin"?v/6:v)/(k==="sleepMin"?10:1)};
+ const o={source:"Apple Health export, daily summaries; covers "+a.from+" to "+a.to,last30:{},previous30:{},last90:{}};
+ AHK.forEach(([k])=>{o.last30[k]=f(k,0,30);o.previous30[k]=f(k,31,60);o.last90[k]=f(k,0,90)});o.note="sleepMin is in hours here. steps/kcal/exMin are daily averages.";
+ o.monthly=Object.entries(a.months||{}).slice(-24).map(([m,r])=>({m,steps:r.steps,rhr:r.rhr,hrv:r.hrv,sleepH:r.sleepMin?+(r.sleepMin/60).toFixed(1):null,kcal:r.kcal,weightLb:r.wt}));
+ o.workouts90d=(a.workouts||[]).filter(w=>w.d>=addDays(t,-90)).length;return o}
+function ahSeries(k){const a=H.ah;if(!a)return null;const c=rcut(),conv=v=>k==="sleepMin"?+(v/60).toFixed(2):Math.round(v*10)/10;
+ if(rrng==="all"&&a.months){const ms=Object.keys(a.months).filter(m=>a.months[m][k]!=null);return{l:ms.map(rl),v:ms.map(m=>conv(a.months[m][k]))}}
+ const d=a.days||{},ds=Object.keys(d).filter(x=>(!c||x>=c)&&d[x][k]!=null).sort();if(!ds.length)return{l:[],v:[]};
+ if(rrng==="1m")return{l:ds.map(rl),v:ds.map(x=>conv(d[x][k]))};
+ const g=new Map();ds.forEach(x=>{const dd=new Date(x+"T12:00:00"),wd=(dd.getDay()+6)%7,mon=addDays(x,-wd),o=g.get(mon)||[0,0];o[0]+=d[x][k];o[1]++;g.set(mon,o)});
+ const ks=[...g.keys()].sort();return{l:ks.map(rl),v:ks.map(m=>conv(g.get(m)[0]/g.get(m)[1]))}}
+function wearExtra(){const box=$("recBody");box.querySelectorAll(".ahtop").forEach(x=>x.remove());const a=H.ah;
+ const imp=`<label class="btn" style="cursor:pointer;display:inline-block;margin-top:6px">${a?"Import a newer Apple Health file":"Choose ironpulse-apple-health.json"}<input type="file" id="ahIn" accept=".json,application/json" style="display:none"></label><div class="sub" id="ahMsg" style="margin-top:6px"></div>`;
+ if(!a){box.insertAdjacentHTML("beforeend",`<div class="g ahtop" style="margin-top:12px"><h3>Apple Health <small>steps, sleep, heart rate, workouts</small></h3><p class="sub">Your Athlytic report has no steps. Your Apple Health export does, and it goes back years. On your Mac, run <b>apple_health_summary.py</b> on the export.zip. It makes a small file called ironpulse-apple-health.json. Import that file here.</p>${imp}</div>`)}
+ else{const t=TD(),tiles=AHK.map(([k,l,u])=>{const v=ahAvg(k,addDays(t,-30),t),p=ahAvg(k,addDays(t,-60),addDays(t,-31));if(v==null)return"";const sl=k==="sleepMin",fv=sl?(v/60).toFixed(1):Math.round(v).toLocaleString(),dv=p==null?"":(sl?((v-p)/60).toFixed(1):Math.round(v-p).toLocaleString());return stc(l+" · 30-day avg",fv+(u?`<small> ${u}</small>`:""),p==null?"":(+dv>0?"+":"")+dv+" vs the 30 days before",C.c1)}).join("");
+  const rows=AHK.map(([k,l,u],i)=>rcard("r_ah"+k,l,(u?u+" · ":"")+(rrng==="all"?"monthly average":rrng==="1m"?"daily":"weekly average"),200)).join("");
+  box.insertAdjacentHTML("beforeend",`<div class="g ahtop" style="margin-top:12px"><h3>Apple Health <small>${esc(a.from)} → ${esc(a.to)} · imported ${esc(a.generated||"")}</small></h3><div class="k" style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:8px">${tiles}</div>${imp}</div>${rows.replace(/<div class="g"/g,'<div class="g ahtop"')}`);
+  AHK.forEach(([k,l,u],i)=>{const sr=ahSeries(k);if(!sr||!sr.v.length)return;const col=[C.c1,C.c3,C.c2,C.c5,C.c4][i];
+   if(k==="steps"||k==="kcal")rmk("r_ah"+k,"bar",{labels:sr.l,datasets:[{label:l,data:sr.v,backgroundColor:col+"cc",borderRadius:3,maxBarThickness:26}]},{plugins:{legend:{display:false}}});
+   else rmk("r_ah"+k,"line",{labels:sr.l,datasets:[ln(l,sr.v,col,{fill:true,pointRadius:sr.v.length>60?0:3})]},{plugins:{legend:{display:false}}})})}
+ const inp=$("ahIn");if(inp)inp.onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;const m=$("ahMsg");try{const j=JSON.parse(await f.text());if(!j||j.v!==1||!j.days||!j.months)throw new Error("That isn't an ironpulse-apple-health.json file.");
+  H.ah={v:1,generated:j.generated,from:j.from,to:j.to,days:j.days,months:j.months,workouts:j.workouts||[]};saveH();m.textContent=`Imported ${Object.keys(j.days).length} days of daily data and ${Object.keys(j.months).length} months of history.`;setTimeout(renderRec,900)}catch(er){m.textContent="✗ "+(er.message||er)}}}
 
 /* ---- Body & vitals ---- */
 function rBody(){const v=[...rec("vit")].sort((a,b)=>a.d.localeCompare(b.d)),hw=homeWeights();if(!v.length&&!hw.length){$("recBody").innerHTML=emptyRec;return}
