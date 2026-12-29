@@ -1001,7 +1001,11 @@ function wearExtra(){const box=$("recBody");box.querySelectorAll(".ahtop").forEa
    if(k==="steps"||k==="kcal")rmk("r_ah"+k,"bar",{labels:sr.l,datasets:[{label:l,data:sr.v,backgroundColor:col+"cc",borderRadius:3,maxBarThickness:26}]},{plugins:{legend:{display:false}}});
    else rmk("r_ah"+k,"line",{labels:sr.l,datasets:[ln(l,sr.v,col,{fill:true,pointRadius:sr.v.length>60?0:3})]},{plugins:{legend:{display:false}}})})}
  const inp=$("ahIn");if(inp)inp.onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;const m=$("ahMsg");try{const j=JSON.parse(await f.text());if(!j||j.v!==1||!j.days||!j.months)throw new Error("That isn't an ironpulse-apple-health.json file.");
-  H.ah={v:1,generated:j.generated,from:j.from,to:j.to,days:j.days,months:j.months,workouts:j.workouts||[],inv:j.inventory||{}};saveH();m.textContent=`Imported ${Object.keys(j.days).length} days of daily data and ${Object.keys(j.months).length} months of history.`;setTimeout(renderRec,900)}catch(er){m.textContent="✗ "+(er.message||er)}}}
+  const o=H.ah||{days:{},months:{},workouts:[]},nd0=Object.keys(o.days).length,nw0=(o.workouts||[]).length;
+  const days={...o.days};Object.keys(j.days).forEach(d=>{days[d]={...(days[d]||{}),...j.days[d]}});
+  const wk=w=>[w.d,w.t||"",w.type,Math.round(w.min||0)].join("|"),seen=new Set((o.workouts||[]).map(wk)),wo=[...(o.workouts||[])];(j.workouts||[]).forEach(w=>{if(!seen.has(wk(w))){seen.add(wk(w));wo.push(w)}});wo.sort((x,y)=>x.d.localeCompare(y.d));
+  H.ah={v:1,generated:j.generated,from:o.from&&o.from<j.from?o.from:j.from,to:o.to&&o.to>j.to?o.to:j.to,days,months:{...(o.months||{}),...j.months},workouts:wo,inv:j.inventory||o.inv||{}};saveH();
+  m.textContent=`Apple Health: ${Object.keys(days).length-nd0} new days added (${Object.keys(days).length} in total), ${wo.length-nw0} new workouts (${wo.length} in total). Days already here were not duplicated. Your own workouts, weights and blood pressure were not touched.`;setTimeout(renderRec,900)}catch(er){m.textContent="✗ "+(er.message||er)}}}
 
 /* ---- Body & vitals ---- */
 function rBody(){const v=[...rec("vit")].sort((a,b)=>a.d.localeCompare(b.d)),hw=homeWeights();if(!v.length&&!hw.length){$("recBody").innerHTML=emptyRec;return}
