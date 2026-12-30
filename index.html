@@ -287,7 +287,7 @@ const store=(k,v)=>{try{localStorage.setItem(k,v);return true}catch(e){storeFull
 function load(){const a=jp(LK,[]);W=(Array.isArray(a)?a:[]).filter(w=>w&&!DEL[w.id]).map(nW);H=Object.assign({metrics:[],labs:[],claude:[],coach:[]},jp(HK,{}));HARR.forEach(k=>{if(!Array.isArray(H[k]))H[k]=[]});["refs","lflag","person","exset"].forEach(k=>{if(!H[k]||typeof H[k]!=="object")H[k]={}})}
 const AHSK="ironpulse_ah_v1";let AH=(()=>{try{return JSON.parse(localStorage.getItem(AHSK)||"null")}catch{return null}})();
 function mergeAH(o,j){o=o||{days:{},months:{},workouts:[]};const days={...(o.days||{})};Object.keys(j.days||{}).forEach(d=>{days[d]={...(days[d]||{}),...j.days[d]}});
- const wk=w=>[w.d,w.t||"",w.type,Math.round(w.min||0)].join("|"),seen=new Set((o.workouts||[]).map(wk)),wo=[...(o.workouts||[])];(j.workouts||[]).forEach(w=>{if(!seen.has(wk(w))){seen.add(wk(w));wo.push(w)}});wo.sort((x,y)=>x.d.localeCompare(y.d));
+ const wk=w=>[w.d,w.t||"",w.type,Math.round(w.min||0)].join("|"),wo=(o.workouts||[]).map(w=>({...w})),seen=new Map(wo.map(w=>[wk(w),w]));(j.workouts||[]).forEach(w=>{const k=wk(w),e=seen.get(k);if(e){["kcal","dist","distU","ind","hr","hrMax"].forEach(f=>{if((e[f]==null)&&w[f]!=null)e[f]=w[f]})}else{const c={...w};seen.set(k,c);wo.push(c)}});wo.sort((x,y)=>x.d.localeCompare(y.d));
  const dk=Object.keys(days).sort();return{v:1,generated:j.generated||o.generated,from:dk[0]||j.from,to:dk[dk.length-1]||j.to,days,months:{...(o.months||{}),...(j.months||{})},workouts:wo,inv:j.inv||j.inventory||o.inv||{}}}
 const saveAH=()=>{if(!store(AHSK,JSON.stringify(AH)))toast("Storage full on this device: Apple Health is kept in memory only");pushAH()};
 async function pullAH(){const c=cfg();if(!c)return false;try{const cur=await jget(ep(c,"ironpulse_apple"));if(cur&&cur.days){AH=mergeAH(AH,cur);store(AHSK,JSON.stringify(AH));return true}}catch(e){}return false}
@@ -1018,6 +1018,27 @@ function ahSeries(k){const a0=AH;if(!a0)return null;const a={...a0,days:ahWithBu
  if(rrng==="1m")return{l:ds.map(rl),v:ds.map(x=>conv(d[x][k]))};
  const g=new Map();ds.forEach(x=>{const dd=new Date(x+"T12:00:00"),wd=(dd.getDay()+6)%7,mon=addDays(x,-wd),o=g.get(mon)||[0,0];o[0]+=d[x][k];o[1]++;g.set(mon,o)});
  const ks=[...g.keys()].sort();return{l:ks.map(rl),v:ks.map(m=>conv(g.get(m)[0]/g.get(m)[1]))}}
+
+/* Import cycling workouts from Apple Health into Ride (additive, deduped, never overwrites) */
+function ahRidePlan(){const A=AH;if(!A||!A.workouts)return null;const hm=t=>{const p=String(t||"0:0").split(":");return (+p[0]||0)*60+(+p[1]||0)},by={},ids=new Set();
+ H.ride.forEach(r=>{ids.add(r.id);(by[r.d]=by[r.d]||[]).push(r)});const add=[];let have=0,total=0;
+ A.workouts.filter(w=>w.type==="Cycling").forEach(w=>{total++;const id="rd_ah_"+w.d.replace(/-/g,"")+"_"+String(w.t||"0000").replace(":","");
+  const hit=(by[w.d]||[]).some(r=>(r.t&&w.t&&Math.abs(hm(r.t)-hm(w.t))<=90)||(r.min&&w.min&&Math.abs(r.min-w.min)<=0.25*Math.max(r.min,w.min)));
+  if(hit||ids.has(id)){have++;return}ids.add(id);
+  let mi=w.dist!=null?(String(w.distU||"mi").toLowerCase()==="km"?w.dist*0.621371:w.dist):null;if(mi!=null)mi=Math.round(mi*100)/100;
+  const outdoor=w.ind===0?true:w.ind===1?false:(mi||0)>0,r={id,d:w.d,t:w.t,src:/watch/i.test(w.src||"")?"Apple Watch":(w.src||"Apple Health"),kind:outdoor?"Outdoor Cycle":"Indoor Cycle",min:Math.round(w.min*10)/10,ahImp:1};
+  if(mi&&mi>0)r.mi=mi;if(w.kcal)r.act=w.kcal;if(w.hr)r.hr=w.hr;if(w.hrMax)r.hmax=w.hrMax;add.push(r)});
+ return{add,have,total}}
+function ahRideFill(){if(!AH||!AH.workouts)return 0;const m={};AH.workouts.forEach(w=>{if(w.type==="Cycling")m["rd_ah_"+w.d.replace(/-/g,"")+"_"+String(w.t||"0000").replace(":","")]=w});let n=0;
+ H.ride.forEach(r=>{if(!r.ahImp||r.del)return;const w=m[r.id];if(!w)return;let ch=0;const mi=w.dist!=null?Math.round((String(w.distU||"mi").toLowerCase()==="km"?w.dist*0.621371:w.dist)*100)/100:null;
+  if(r.mi==null&&mi>0){r.mi=mi;ch=1}if(r.act==null&&w.kcal){r.act=w.kcal;ch=1}if(r.hr==null&&w.hr){r.hr=w.hr;ch=1}if(r.hmax==null&&w.hrMax){r.hmax=w.hrMax;ch=1}
+  if(ch){n++}});return n}
+function rideAH(){const box=$("trBody");if(!box)return;const nf=ahRideFill();if(nf){saveH();toast(nf+" imported rides now have distance or calories ✓")}box.querySelectorAll(".ahride").forEach(x=>x.remove());const d=document.createElement("div");d.className="g ahride";d.style.marginTop="12px";
+ const P=ahRidePlan();if(!P){d.innerHTML=`<h3>Cycling from Apple Health</h3><p class="sub">No Apple Health data in this app yet. Import it first in Records → Wearable, then come back here.</p>`}
+ else if(!P.add.length){d.innerHTML=`<h3>Cycling from Apple Health</h3><p class="sub">Apple Health has ${P.total} cycling workouts and every one is already in your rides. Nothing to add.</p>`}
+ else{const yr={};let hrs=0,nod=0;P.add.forEach(r=>{yr[r.d.slice(0,4)]=(yr[r.d.slice(0,4)]||0)+1;hrs+=r.min/60;if(!r.mi&&!r.act)nod++});
+  d.innerHTML=`<h3>Cycling from Apple Health <small>${P.add.length} missing</small></h3><p class="sub">Apple Health has ${P.total} cycling workouts. ${P.have} are already in your rides (same day and similar time or length). <b>${P.add.length}</b> are not: about ${Math.round(hrs)} hours. ${Object.keys(yr).sort().map(y=>y+": "+yr[y]).join(" · ")}.</p>${nod?`<p class="sub">${nod} of them have no distance or calories in the file you imported. Re-run the newest Apple Health script (apple_health_all_data_v2.py) and import its file again to fill those in; it never creates duplicates.</p>`:""}<p class="sub">Adding only creates new rides. Your own rides are never changed or replaced.</p><button class="btn" id="ahRideGo">Add ${P.add.length} rides</button>`}
+ box.insertBefore(d,box.firstChild);const b=$("ahRideGo");if(b)b.onclick=()=>{const P2=ahRidePlan();if(!P2||!P2.add.length)return;if(!confirm("Add "+P2.add.length+" cycling rides from Apple Health? Nothing existing is changed."))return;try{ckDl({exportedAt:new Date().toISOString(),ride:H.ride},"my-health-rides-backup-"+TD()+".json")}catch(e){}P2.add.forEach(r=>H.ride.push(r));saveH();toast(P2.add.length+" rides added ✓");tRide();rideAH()}}
 function wearExtra(){const box=$("recBody");box.querySelectorAll(".ahtop").forEach(x=>x.remove());const a=AH;if(!a&&cfg()&&!window._ahTried){window._ahTried=1;pullAH().then(ok=>{if(ok)renderRec()})}
  const imp=`<label class="btn" style="cursor:pointer;display:inline-block;margin-top:6px">${a?"Import a newer Apple Health file":"Choose ironpulse-apple-health.json"}<input type="file" id="ahIn" accept=".json,application/json" style="display:none"></label><div class="sub" id="ahMsg" style="margin-top:6px"></div>`;
  if(!a){box.insertAdjacentHTML("beforeend",`<div class="g ahtop" style="margin-top:12px"><h3>Apple Health <small>steps, sleep, heart rate, workouts</small></h3><p class="sub">Your Athlytic report has no steps. Your Apple Health export does, and it goes back years. On your Mac, run <b>apple_health_summary.py</b> on the export.zip. It makes a small file called ironpulse-apple-health.json. Import that file here.</p>${imp}</div>`)}
@@ -1392,7 +1413,7 @@ async function readShots(files){const key=(localStorage.getItem(GK)||"").trim();
 const TRTABS=[["log","Log"],["ride","Cycling"],["climb","Explore"],["off","Days off"]];
 function renderTrain(){recDestroy();{const o=$("xSheet");if(o)o.remove()}$("trBody").onclick=null;$("trBody").oninput=null;$("trBody").onchange=null;
  $("trTabs").innerHTML=TRTABS.map(([k,l])=>`<button data-t="${k}" class="${k===trtab?"on":""}">${ic(TRI[k]||"dot")}${l}</button>`).join("");
- try{(trtab==="log"?tLog:trtab==="off"?(()=>{tOff();offExtra()}):trtab==="climb"?tClimb:tRide)()}catch(e){console.error(e);$("trBody").innerHTML=`<div class="g"><h3>Display problem</h3><div class="sub">${esc(e.message||e)}</div></div>`}}
+ try{(trtab==="log"?tLog:trtab==="off"?(()=>{tOff();offExtra()}):trtab==="climb"?tClimb:(()=>{tRide();rideAH()}))()}catch(e){console.error(e);$("trBody").innerHTML=`<div class="g"><h3>Display problem</h3><div class="sub">${esc(e.message||e)}</div></div>`}}
 $("trTabs").onclick=e=>{const b=e.target.closest("button");if(!b)return;trtab=b.dataset.t;try{localStorage.setItem(TRK,trtab)}catch{}renderTrain();$("scroll").scrollTop=0};
 
 const fld=(id,l,v,ph,t)=>`<div><label>${l}</label><input id="${id}" ${t==="n"?'type="text" inputmode="decimal"':t==="d"?'type="date"':t==="t"?'type="time"':'type="text"'} value="${esc(v??"")}" ${ph?`placeholder="${esc(ph)}"`:""} autocomplete="off"></div>`;
