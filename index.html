@@ -322,23 +322,23 @@ const kDec=o=>Array.isArray(o)?o.map(kDec):o&&typeof o==="object"?Object.fromEnt
 async function pull(){const c=cfg();if(!c){pill("Local");return false}
  pill("Syncing…");let ok=false;
  try{const[a,b0]=await Promise.all([jget(ep(c,"ironpulse_rooms")),jget(ep(c,"ironpulse_hub"))]),b=kDec(b0);
-  if(a)mergeDel(a.deleted);saveDel();if(a&&Array.isArray(a.workouts)){roomDirty=a.workouts.some(w=>w&&DEL[w.id]);const m=new Map(W.map(w=>[w.id,w]));a.workouts.forEach(w=>m.set(w.id,w));W=[...m.values()].filter(w=>w&&!DEL[w.id]).map(nW);store(LK,JSON.stringify(W))}
+  if(a)mergeDel(a.deleted);saveDel();if(a&&Array.isArray(a.workouts)){{const cid=new Set(a.workouts.map(w=>w&&w.id));roomDirty=roomDirty||a.workouts.some(w=>w&&DEL[w.id])||W.some(w=>w&&!cid.has(w.id)&&!DEL[w.id])}const m=new Map(W.map(w=>[w.id,w]));a.workouts.forEach(w=>m.set(w.id,w));W=[...m.values()].filter(w=>w&&!DEL[w.id]).map(nW);store(LK,JSON.stringify(W))}
   if(b)["refs","lflag","person","exset"].forEach(k=>{if(b[k]&&typeof b[k]==="object")H[k]={...b[k],...(H[k]||{})}});
   if(b)for(const k of HARR){const m=new Map((H[k]||[]).map(x=>[x.id,x]));(Array.isArray(b[k])?b[k]:Object.values(b[k]||{})).forEach(x=>m.set(x.id,x));H[k]=[...m.values()]}
   store(HK,JSON.stringify(H));pulledOK=true;lastErr="";ok=true;syncOK();
   if(storeFull){pill("Storage full",1);$("pill").title="Synced, but this device's browser storage is full, so new data is kept in memory only. Tap API & Sync → Test connection to see what is using the space."}else{pill("Cloud live");$("pill").title=""}}catch(e){fail(e)}
- go(page);if(ok&&dirty){dirty=false;push()}if(ok&&roomDirty){roomDirty=false;pushRoom()}return ok}
+ go(page);if(ok&&dirty){dirty=false;push()}if(ok&&roomDirty&&!roomBusy){roomSyncNow().then(o=>{if(!o)roomRetry(0)})}return ok}
 async function push(){const c=cfg();if(!c)return false;
  if(!pulledOK){dirty=true;lastErr=lastErr||"Not pushed: this device hasn't read the cloud copy yet, so pushing could overwrite it.";return false}
  try{await jget(ep(c,"ironpulse_hub"),{init:{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(kEnc({...H,updatedAt:Date.now()}))}});pill("Cloud live");syncOK();return true}catch(e){dirty=true;return fail(e)}}
 /* write the workout room back (only used to remove entries): re-read the cloud copy first so nothing added in the meantime is lost */
 async function pushRoom(){const c=cfg();if(!c||!pulledOK)return false;
- try{const cur=await jget(ep(c,"ironpulse_rooms")),m=new Map((cur&&Array.isArray(cur.workouts)?cur.workouts:[]).filter(Boolean).map(w=>[w.id,w]));W.forEach(w=>m.set(w.id,w));
+ try{const cur=await jget(ep(c,"ironpulse_rooms"),{ms:30000}),m=new Map((cur&&Array.isArray(cur.workouts)?cur.workouts:[]).filter(Boolean).map(w=>[w.id,w]));W.forEach(w=>m.set(w.id,w));
   const list=[...m.values()].filter(w=>!DEL[w.id]);
-  await jget(ep(c,"ironpulse_rooms"),{init:{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({updatedAt:Date.now(),projectId:(cur&&cur.projectId)||c.projectId||"",workouts:list,deleted:DEL})}});return true}catch(e){lastErr=e.message||String(e);return false}}
+  await jget(ep(c,"ironpulse_rooms"),{ms:30000,init:{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({updatedAt:Date.now(),projectId:(cur&&cur.projectId)||c.projectId||"",workouts:list,deleted:DEL})}});return true}catch(e){lastErr=e.message||String(e);return false}}
 
-window.addEventListener("online",()=>{if(cfg())pull()});
-document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&cfg()&&(!pulledOK||Date.now()-lastOK>10*60*1000))pull()});
+window.addEventListener("online",()=>{if(cfg())pull().then(()=>{if(roomDirty)roomSyncNow()})});
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&cfg()){if(roomDirty)roomSyncNow();else if(!pulledOK||Date.now()-lastOK>10*60*1000)pull()}});
 $("pill").onclick=()=>{if(!cfg())return;if(lastErr&&!pulledOK)alert("Last sync problem:\n\n"+lastErr+"\n\nRetrying now.");retryN=0;pull()};
 /* ---------- normalize everything into series ---------- */
 function build(end){
@@ -2027,7 +2027,12 @@ async function lvWake(on){try{if(on&&navigator.wakeLock&&!LVWL){LVWL=await navig
 function lvBanner(){const b=$("lvBan");if(!b)return;if(!LV||page==="train"&&trtab==="log"){b.style.display="none";return}
  b.style.display="";b.className="glpb good";b.innerHTML=`<span>🏋 Workout in progress${LV.past?"":` · <span id="lvBanT">${lvClock(lvEl(LV))}${LV.pauseAt?" ⏸":""}</span>`}</span><small>tap to resume</small>`;b.onclick=()=>{trtab="log";try{localStorage.setItem(TRK,"log")}catch{}go("train")}}
 /* persist a changed workout list and send it to the cloud (same room the old Logger used) */
-function lvStoreW(){store(LK,JSON.stringify(W));roomDirty=true;if(cfg()){pushRoom().then(ok=>{if(ok){roomDirty=false;syncOK();pill("Cloud live")}else setTimeout(()=>{if(roomDirty)pushRoom().then(o=>{if(o)roomDirty=false})},20000)})}}
+let roomBusy=false;
+function lvSyncHTML(){if(cfg()&&roomBusy)return"Sending to the cloud…";if(!cfg())return"Saved on this device. Connect Firebase in API & Sync to back it up.";if(!roomDirty)return"Synced to your cloud copy.";
+ return`Not in the cloud yet. <b>Your workout is safe on this phone</b> and keeps retrying by itself. ${esc(String(!pulledOK&&!lastErr?"This phone has not finished reading your cloud copy yet.":lastErr||"Waiting for a connection.").slice(0,200))} <button class="btn" data-a="syncretry" style="padding:6px 10px;margin-top:6px">Retry now</button>`}
+async function roomSyncNow(){if(!cfg()||roomBusy)return false;roomBusy=true;try{if(!pulledOK){retryN=0;await pull()}if(!roomDirty)return true;const ok=await pushRoom();if(ok){roomDirty=false;syncOK();pill("Cloud live")}return ok}finally{roomBusy=false;const e=$("lvDoneSync");if(e)e.innerHTML=lvSyncHTML()}}
+function roomRetry(i){const d=[15e3,45e3,120e3,300e3,600e3,900e3];if(i>=d.length)return;setTimeout(async()=>{if(!roomDirty||!cfg())return;if(!await roomSyncNow())roomRetry(i+1)},d[i])}
+function lvStoreW(){store(LK,JSON.stringify(W));roomDirty=true;if(cfg()){roomSyncNow().then(ok=>{if(!ok)roomRetry(0)})}}
 /* ---------- the Log tab ---------- */
 function tLog(){lvTick();const tb=$("trBody");tb.onclick=lvClick;tb.oninput=lvInput;tb.onchange=e=>{if(e.target.id==="lvShot"){const fs=[...e.target.files];e.target.value="";lvShot(fs);return}if(e.target.dataset&&e.target.dataset.fin&&LV){LV[e.target.dataset.fin]=e.target.value;lvSave();return}if(e.target.id==="lvFile"){const f=e.target.files[0];e.target.value="";if(!f)return;$("lvBatch").innerHTML=`<div class="sub">Reading ${esc(f.name)}…</div>`;lvXlsx(f).then(l=>lvBatch(l,`Found ${l.length} sessions in ${f.name}.`)).catch(er=>{$("lvBatch").innerHTML=`<div class="sub">${esc(er.message||er)}</div>`})}};if(LVSAVED){lvDoneView();return}if(LV)lvEditor();else lvStart()}
 function lvRecent(){return W.filter(isS).slice().sort((a,b)=>b.start.localeCompare(a.start)).slice(0,8)}
@@ -2091,7 +2096,7 @@ function lvSaveNow(){const w=lvBuild(),pr=LV.ex.reduce((a,e)=>a+e.sets.filter(s=
  W=W.filter(x=>x.id!==w.id);W.push(nW(w));lvStoreW();LVSAVED={w:nW(w),pr,edit:!!LV.editId};LV=null;lvSave();lvWake(false);lvBanner();tLog()}
 function lvDoneView(){const s=LVSAVED,w=s.w,n=(w.sets||[]).filter(insWorkSet).length;
  $("trBody").innerHTML=`<div class="g lvhero"><h3>${s.edit?"Changes saved":"Workout saved"} <small>${esc(w.title)}</small></h3><div class="grid k" style="margin:10px 0">${stc("Sets",n,"",C.c1)}${stc("Volume",fmt(w.vol,0)+"<small> lb</small>","",C.c5)}${stc("Time",fmt(w.dur,0)+"<small> min</small>",w.pauseMin?`plus ${fmt(w.pauseMin,1)} min paused (${w.pauses||1}×)`:"",C.c2)}${s.pr?stc("New records",s.pr,"estimated 1RM",C.c4):""}${w.avgHr?stc("Avg heart rate",w.avgHr,(w.maxHr?"max "+w.maxHr+" bpm":"")+(w.hrr?" · recovery "+w.hrr:"")+((w.hrZones||[]).some(Boolean)?" · "+w.hrZones.map((m,k)=>m?"Z"+(k+1)+" "+fmt(m,0)+"m":"").filter(Boolean).join(" "):""),C.c3):""}</div>
-  <div class="sub">${cfg()?(roomDirty?"Sending to the cloud…":"Synced to your cloud copy."):"Saved on this device. Connect Firebase in API & Sync to back it up."}</div>
+  <div class="sub" id="lvDoneSync">${roomDirty&&cfg()?"Sending to the cloud…":lvSyncHTML()}</div>
   <div class="lvrow" style="margin-top:10px"><button class="btn p" data-a="again">Log another</button><button class="btn" data-a="ins">See Insights</button></div></div>`}
 /* ---------- describe it: Gemini and the quick parser ---------- */
 async function lvGem(prompt){const key=(localStorage.getItem(GK)||"").trim();if(!key)throw new Error("Add your Gemini API key in ⚙ API & Sync first.");
@@ -2191,7 +2196,7 @@ function lvClick(e){const b=e.target.closest("[data-a]");if(!b)return;const a=b.
  if(a==="cd"){L.cd=!L.cd;re();return}
  if(a==="cdadd"){const m=N0($("lvCm").value);if(m<=0)return toast("Enter the minutes");L.cardio.push({n:$("lvCn").value,min:m});L.cd=false;re();return}
  if(a==="cdrm"){L.cardio.splice(i,1);re();return}
- if(a==="pause"){const n=Date.now();if(L.pauseAt){const gap=n-L.pauseAt;L.pauseMs=(L.pauseMs||0)+gap;if(L.restEnd)L.restEnd+=gap;L.pauseAt=0;toast("Resumed. Paused "+lvClock(gap))}else{L.pauseAt=n;L.pauses=(L.pauses||0)+1;toast("Paused. The clock is stopped")}lvSave();const c=$("lvClock");if(c){c.textContent=lvClock(lvEl(L));c.classList.toggle("lvpaused",!!L.pauseAt)}const pb=$("lvPause");if(pb)pb.textContent=L.pauseAt?"▶ Resume":"⏸ Pause";lvBanner();return}if(a==="r15"){L.restEnd=Math.max(L.restEnd,Date.now())+15000;lvSave();return}if(a==="rskip"){L.restEnd=0;lvSave();$("lvRest").innerHTML="";return}
+ if(a==="syncretry"){const e=$("lvDoneSync");if(e)e.textContent="Trying the cloud…";roomSyncNow();return}if(a==="pause"){const n=Date.now();if(L.pauseAt){const gap=n-L.pauseAt;L.pauseMs=(L.pauseMs||0)+gap;if(L.restEnd)L.restEnd+=gap;L.pauseAt=0;toast("Resumed. Paused "+lvClock(gap))}else{L.pauseAt=n;L.pauses=(L.pauses||0)+1;toast("Paused. The clock is stopped")}lvSave();const c=$("lvClock");if(c){c.textContent=lvClock(lvEl(L));c.classList.toggle("lvpaused",!!L.pauseAt)}const pb=$("lvPause");if(pb)pb.textContent=L.pauseAt?"▶ Resume":"⏸ Pause";lvBanner();return}if(a==="r15"){L.restEnd=Math.max(L.restEnd,Date.now())+15000;lvSave();return}if(a==="rskip"){L.restEnd=0;lvSave();$("lvRest").innerHTML="";return}
  if(a==="fin"){L.fin=true;re();setTimeout(()=>{const f=$("lvFin");if(f)f.scrollIntoView({behavior:"smooth",block:"center"})},50);return}
  if(a==="back"){L.fin=false;re();return}
  if(a==="discard"){if(confirm("Discard this session? Nothing is saved.")){LV=null;lvSave();lvWake(false);lvBanner();tLog()}return}
