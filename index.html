@@ -2393,7 +2393,14 @@ $("sTest").onclick=async()=>{const m=$("sMsg"),u=cleanURL($("sFU").value),room=c
  L.push("Done.");m.innerHTML=L.join("<br>")};
 $("setBtn").onclick=openSet;if($("sTest"))$("sTest").onclick=gTest;$("logBtn").onclick=()=>{trtab="log";try{localStorage.setItem(TRK,"log")}catch{}go("train")};$("pill").onclick=openSet;$("pill").style.cursor="pointer";$("sClose").onclick=()=>$("modal").classList.remove("on");$("sSave").onclick=saveSet;
 $("sPull").onclick=async()=>{$("sMsg").textContent="Pulling…";const ok=await pull();$("sMsg").innerHTML=ok?"Pulled latest ✓":"✗ "+bad(lastErr)};$("sPush").onclick=async()=>{$("sMsg").textContent="Pushing…";if(!pulledOK)await pull();const ok=await push();$("sMsg").innerHTML=ok?"Pushed ✓":"✗ "+bad(lastErr)};
-load();if(grpAuto)grp=autoGrp();hi();go((h=>{if(h==="log"||h==="logger"){trtab="log";return"train"}return["dash","body","vault","ai","coach","rec","train","ins","plan","apple"].includes(h)?h:h==="claude"?"ai":"dash"})(location.hash.slice(1)));pull();
+const DUPFIX=[["rd_20190811_0000_oldout2","rd_20190811_1843_cyclemet"],["rd_20210622_1838_cyclemet","rd_20210622_1840_cyclemet"],["rd_20210711_1428_cyclemet","rd_20210711_1459_cyclemet"]],DFK="ironpulse_dupfix_1";
+function dupFix(){try{if(localStorage.getItem(DFK))return;const by={};H.ride.forEach(r=>by[r.id]=r);const gone=[],rem=[];let done=0;
+ DUPFIX.forEach(([a,b])=>{const x=by[a],y=by[b];if(!x||!y){if((x&&x.del)||(y&&y.del))done++;return}if(x.del||y.del){done++;return}
+  const sc=r=>Object.keys(r).filter(k=>r[k]!=null&&r[k]!==""&&!["id","d","t","kind","src","del","ahImp"].includes(k)).length;let lose;if(sc(x)!==sc(y))lose=sc(x)<sc(y)?x:y;else if((x.min||0)!==(y.min||0))lose=(x.min||0)<(y.min||0)?x:y;else lose=y;
+  rem.push({...lose});lose.del=1;gone.push(lose.d+" "+(lose.min||"?")+" min");done++});
+ if(rem.length){ckDl({removedDuplicateRides:rem},"ironpulse-removed-duplicate-rides-"+TD()+".json");saveH();try{localStorage.setItem("ironpulse_dupfix_log",JSON.stringify(rem))}catch{}toast("Removed "+rem.length+" duplicate ride"+(rem.length>1?"s":"")+" (kept the one with more data)")}
+ if(done>=DUPFIX.length)localStorage.setItem(DFK,"1")}catch(e){console.error(e)}}
+load();if(grpAuto)grp=autoGrp();hi();setTimeout(dupFix,4000);setTimeout(dupFix,15000);go((h=>{if(h==="log"||h==="logger"){trtab="log";return"train"}return["dash","body","vault","ai","coach","rec","train","ins","plan","apple"].includes(h)?h:h==="claude"?"ai":"dash"})(location.hash.slice(1)));pull();
 </script>
 
 
