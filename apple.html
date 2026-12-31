@@ -5,6 +5,7 @@
 <meta name="theme-color" content="#070b13"><title>Apple Health Vault</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
 <style>
+body.emb h1,body.emb .hdr .sub{display:none}body.emb{padding-top:4px}body.emb .tabs{position:static}
 :root{--bg:#070b13;--pn:#111826;--pn2:#161e2e;--bd:#222c3f;--tx:#e8edf6;--mu:#8b97ad;--c1:#22d3ee;--c2:#a78bfa;--c3:#34d399;--c4:#fbbf24;--c5:#f472b6;--c6:#fb923c;--rd:#f87171}
 *{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 -apple-system,system-ui,"SF Pro Text",sans-serif;-webkit-text-size-adjust:100%}
 body{padding:calc(env(safe-area-inset-top) + 12px) 14px 60px;max-width:1100px;margin:0 auto}
@@ -31,8 +32,8 @@ table{border-collapse:collapse;width:100%;font-size:13px}th{color:var(--mu);text
 details summary{cursor:pointer;color:var(--mu)}
 #drop{border:2px dashed var(--bd);border-radius:18px;padding:26px;text-align:center}
 </style></head><body>
-<div class="bar"><div><h1>Apple Health Vault</h1><div class="sub" id="status">No data loaded yet</div></div>
-<div style="display:flex;gap:6px"><button class="btn" id="bLoad">Load file</button><button class="btn" id="bCloud">From cloud</button></div></div>
+<div class="bar hdr"><div><h1>Apple Health Vault</h1><div class="sub" id="status">No data loaded yet</div></div>
+<div style="display:flex;gap:6px"><button class="btn" id="bLoad">Load file</button><button class="btn" id="bCloud">From cloud</button></div></div><div class="sub" id="cl" style="margin-top:4px"></div>
 <input type="file" id="fIn" accept=".json,application/json" hidden>
 <div class="tabs" id="tabs"></div>
 <div id="chips" class="chips"></div>
@@ -40,6 +41,7 @@ details summary{cursor:pointer;color:var(--mu)}
 <div id="modal"><div id="mb"></div></div>
 <script>
 "use strict";
+if(/[?&]embed=1/.test(location.search))document.body.classList.add("emb");
 const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const p2=n=>String(n).padStart(2,"0"),MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 const fmtD=d=>{if(!d)return"";const[y,m,x]=d.split("-");return MON[+m-1]+" "+(+x)+", "+y},rl=d=>{const p=d.split("-");return p.length===3?MON[+p[1]-1]+" "+(+p[2])+" '"+p[0].slice(2):MON[+p[1]-1]+" '"+p[0].slice(2)};
@@ -97,7 +99,7 @@ function card(k,i){const pts=series(k),s=stats(pts);if(!s)return"";const m=meta(
  return`<div class="g" style="margin-top:0"><div class="bar"><h3>${esc(m.l)} <small>${per} ${fv(k,s.avg)}</small></h3><button class="chip" data-ex="${k}">Explore</button></div><div class="cv"><canvas id="${id}"></canvas></div><div class="sub" style="margin-top:4px">Highest ${fv(k,s.hi[1])} on ${fmtD(s.hi[0])} · lowest ${fv(k,s.lo[1])} on ${fmtD(s.lo[0])} · ${s.n} days with data</div></div>`}
 function cards(keys){const ok=keys.filter(k=>KEYS.includes(k)&&series(k).length);if(!ok.length)return`<div class="g"><p class="sub">No data for these in the selected range. Try a longer range.</p></div>`;setTimeout(()=>ok.forEach((k,i)=>keyChart("c_"+k+"_"+i,k,{c:C[i%C.length]})),0);return`<div class="grid c2" style="margin-top:12px">${ok.map(card).join("")}</div>`}
 /* ---------- sections ---------- */
-const TABS=[["overview","Overview"],["activity","Activity"],["heart","Heart"],["sleep","Sleep"],["body","Body"],["nutrition","Nutrition"],["mobility","Mobility"],["workouts","Workouts"],["routes","Routes"],["explore","Explorer"],["data","Data"]];
+const TABS=[["overview","Overview"],["activity","Activity"],["heart","Heart"],["sleep","Sleep"],["body","Body"],["nutrition","Nutrition"],["mobility","Mobility"],["cycling","Cycling"],["workouts","Workouts"],["routes","Routes"],["explore","Explorer"],["data","Data"]];
 function tile(l,v,sub,c){return`<div class="tile" style="border-left-color:${c||C[0]}"><span class="l">${esc(l)}</span><b>${v}</b><small>${sub||""}</small></div>`}
 function delta(k,days){const c=days,e=LAST,a=series(k,DAYS.filter(d=>d>addDays(e,-c)&&d<=e)).map(p=>p[1]),b=series(k,DAYS.filter(d=>d>addDays(e,-2*c)&&d<=addDays(e,-c))).map(p=>p[1]);if(!a.length)return null;const x=mean(a),y=b.length?mean(b):null;return{x,y,pct:y?(x-y)/y*100:null,n:a.length}}
 function viewOverview(){
@@ -164,6 +166,33 @@ function afterWorkouts(){const L=wlist(),ty={};L.forEach(w=>ty[w.type]=(ty[w.typ
 function drawCal(year){const box=$("#cal");if(!box||!year)return;const mins={};wlist().forEach(w=>{if(w.d.startsWith(year))mins[w.d]=(mins[w.d]||0)+(w.min||0)});const mx=Math.max(30,...Object.values(mins)),start=new Date(year+"-01-01T12:00:00Z"),off=(start.getUTCDay()+6)%7;let h="";const cell=12,gap=3;
  for(let i=0;i<371;i++){const t=new Date(start);t.setUTCDate(1+i-off);const d=t.toISOString().slice(0,10);if(!d.startsWith(year))continue;const col=Math.floor(i/7),row=i%7,v=mins[d]||0;h+=`<rect x="${col*(cell+gap)}" y="${row*(cell+gap)}" width="${cell}" height="${cell}" rx="3" fill="${v?`rgba(34,211,238,${.22+.78*Math.min(1,v/mx)})`:"#1b2434"}"><title>${fmtD(d)}: ${v?hm(v):"rest"}</title></rect>`}
  box.innerHTML=`<svg width="${54*(cell+gap)}" height="${7*(cell+gap)}">${h}</svg><div class="sub">${Object.keys(mins).length} active days in ${year}</div>`}
+
+/* cycling: Apple Health rides + rides logged in My Health */
+function appRides(){try{const h=JSON.parse(localStorage.getItem("ironpulse_hub_v1")||"null");return(h&&h.ride||[]).filter(r=>!r.del)}catch{return[]}}
+const mm=t=>{const p=String(t||"0:0").split(":");return(+p[0]||0)*60+(+p[1]||0)};
+let cyYear="all";
+function allRides(){const ah=D.workouts.filter(w=>w.type==="Cycling"&&!(w.min>720)).map(w=>{const km=String(w.distU||"mi").toLowerCase()==="km";return{d:w.d,t:w.t,min:w.min||0,mi:w.dist?+(w.dist*(km?.621371:1)).toFixed(2):0,kcal:w.kcal||0,hr:w.hr||0,hrMax:w.hrMax||0,gain:w.gain||w.up||0,ind:w.ind===1||(w.ind==null&&!w.dist),src:"Apple Health",wi:D.workouts.indexOf(w)}});
+ const by={};ah.forEach(r=>(by[r.d]=by[r.d]||[]).push(r));const extra=[];
+ appRides().forEach(r=>{const hit=(by[r.d]||[]).some(w=>(r.t&&w.t&&Math.abs(mm(r.t)-mm(w.t))<=90)||(r.min&&w.min&&Math.abs(r.min-w.min)<=.25*Math.max(r.min,w.min)));if(!hit)extra.push({d:r.d,t:r.t,min:r.min||0,mi:r.mi||0,kcal:r.act||r.tot||0,hr:r.hr||0,hrMax:r.hmax||0,gain:0,ind:/indoor/i.test(r.kind||""),src:"Logged in My Health"})});
+ return{ah,extra,all:[...ah,...extra].sort((a,b)=>(a.d+(a.t||"")).localeCompare(b.d+(b.t||"")))}}
+function viewCycling(){const R0=allRides(),years=[...new Set(R0.all.map(r=>r.d.slice(0,4)))].sort().reverse(),L=R0.all.filter(r=>cyYear==="all"||r.d.startsWith(cyYear));
+ if(!R0.all.length)return`<div class="g"><h3>Cycling</h3><p class="sub">No cycling workouts found.</p></div>`;
+ const sum=f=>L.reduce((a,r)=>a+f(r),0),mi=sum(r=>r.mi),hrs=sum(r=>r.min)/60,out=L.filter(r=>!r.ind),ind=L.filter(r=>r.ind),hrs2=L.filter(r=>r.hr);
+ const top=(f,l,fm,pool)=>{const w=[...(pool||L)].filter(x=>f(x)>0).sort((a,b)=>f(b)-f(a))[0];return w?`<tr><td>${l}</td><td><b>${fm(f(w))}</b></td><td>${fmtD(w.d)} · ${w.ind?"indoor":"outdoor"}</td></tr>`:""};
+ const spd=r=>r.mi>2&&r.min>10?r.mi/(r.min/60):0;
+ const yr=years.slice().reverse().map(y=>{const a=R0.all.filter(r=>r.d.startsWith(y));return`<tr><td><b>${y}</b></td><td>${a.length}</td><td>${fn(a.reduce((x,r)=>x+r.mi,0),0)}</td><td>${fn(a.reduce((x,r)=>x+r.min,0)/60,0)}</td><td>${fn(a.reduce((x,r)=>x+r.kcal,0),0)}</td><td>${a.filter(r=>r.ind).length}/${a.filter(r=>!r.ind).length}</td></tr>`}).join("");
+ return`<div class="g"><div class="bar"><h3>Cycling <small>${R0.ah.length} from Apple Health${R0.extra.length?" + "+R0.extra.length+" you logged yourself":""}</small></h3><select id="cyY"><option value="all">All years</option>${years.map(y=>`<option${y===cyYear?" selected":""}>${y}</option>`).join("")}</select></div></div>
+ <div class="grid k" style="margin-top:12px">${tile("Rides",L.length,out.length+" outdoor · "+ind.length+" indoor",C[0])}${tile("Distance",fn(mi,0)+" mi","recorded rides",C[1])}${tile("Time in saddle",fn(hrs,0)+" h","",C[2])}${tile("Calories",fn(sum(r=>r.kcal),0),"kcal",C[3])}${tile("Average heart rate",hrs2.length?fn(mean(hrs2.map(r=>r.hr)),0)+" bpm":"—","${hrs2.length} rides with HR".replace("${hrs2.length}",hrs2.length),C[4])}${tile("Climbing",fn(sum(r=>r.gain),0)+" ft","GPS rides",C[5])}</div>
+ <div class="grid c2"><div class="g"><h3>Miles by month</h3><div class="cv"><canvas id="cym"></canvas></div></div><div class="g"><h3>Hours by year <small>outdoor vs indoor</small></h3><div class="cv"><canvas id="cyy"></canvas></div></div></div>
+ <div class="grid c2"><div class="g"><h3>Records</h3><table>${top(r=>r.mi,"Longest ride",v=>fn(v,1)+" mi")}${top(r=>r.min,"Longest time",hm)}${top(spd,"Fastest average speed",v=>fn(v,1)+" mph")}${top(r=>r.kcal,"Most calories",v=>fn(v,0)+" kcal")}${top(r=>r.gain,"Biggest climb",v=>fn(v,0)+" ft")}${top(r=>r.hrMax,"Highest heart rate",v=>v+" bpm")}</table></div>
+ <div class="g"><h3>By year</h3><div style="overflow-x:auto"><table><tr><th>Year</th><th>Rides</th><th>Miles</th><th>Hours</th><th>kcal</th><th>In/out</th></tr>${yr}</table></div></div></div>
+ <div class="g"><h3>Every ride</h3><div style="overflow-x:auto"><table><tr><th>Date</th><th>Where</th><th>Time</th><th>Miles</th><th>mph</th><th>kcal</th><th>Avg HR</th><th>Max HR</th><th></th></tr>${[...L].reverse().slice(0,cyShow).map(r=>`<tr${r.wi!=null?` data-w="${r.wi}" style="cursor:pointer"`:""}><td>${fmtD(r.d)}</td><td>${r.ind?"Indoor":"Outdoor"}</td><td>${hm(r.min)}</td><td>${r.mi?fn(r.mi,1):"—"}</td><td>${spd(r)?fn(spd(r),1):"—"}</td><td>${r.kcal||"—"}</td><td>${r.hr||"—"}</td><td>${r.hrMax||"—"}</td><td class="sub">${r.src==="Apple Health"?"":"you"}</td></tr>`).join("")}</table></div>${L.length>cyShow?`<button class="btn" id="cyMore" style="margin-top:8px">Show 100 more</button>`:""}<p class="sub">Rides in Apple Health and rides you logged in My Health are merged, and a ride in both is counted once.</p></div>`}
+let cyShow=60;
+function afterCycling(){const R0=allRides(),L=R0.all.filter(r=>cyYear==="all"||r.d.startsWith(cyYear));if(!L.length)return;
+ const ms=[...new Set(L.map(r=>r.d.slice(0,7)))].sort(),all=[];let y=+ms[0].slice(0,4),m=+ms[0].slice(5);const ey=+ms[ms.length-1].slice(0,4),em=+ms[ms.length-1].slice(5);while(y<ey||(y===ey&&m<=em)){all.push(y+"-"+p2(m));if(++m>12){m=1;y++}}
+ mkc("cym","bar",{labels:all.map(k=>rl(k+"-01")),datasets:[{label:"Miles",data:all.map(k=>Math.round(L.filter(r=>r.d.startsWith(k)).reduce((a,r)=>a+r.mi,0)*10)/10),backgroundColor:C[0]+"cc",borderRadius:3}]});
+ const ys=[...new Set(R0.all.map(r=>r.d.slice(0,4)))].sort(),h=(yy,i)=>Math.round(R0.all.filter(r=>r.d.startsWith(yy)&&!!r.ind===i).reduce((a,r)=>a+r.min,0)/6)/10;
+ mkc("cyy","bar",{labels:ys,datasets:[{label:"Outdoor",data:ys.map(k=>h(k,false)),backgroundColor:C[2],stack:"s"},{label:"Indoor",data:ys.map(k=>h(k,true)),backgroundColor:C[1],stack:"s"}]},{opt:{scales:{x:{...AXX,stacked:true},y:{...AX,stacked:true}}}})}
 /* routes + modal */
 function routeSVG(r,w,h){const p=r.p;let la=p.map(x=>x[0]),lo=p.map(x=>x[1]);const a=Math.min(...la),b=Math.max(...la),c=Math.min(...lo),d=Math.max(...lo),k=Math.cos((a+b)/2*Math.PI/180),W=(d-c)*k||1e-6,Hh=(b-a)||1e-6,s=Math.min((w-16)/W,(h-16)/Hh),ox=(w-W*s)/2,oy=(h-Hh*s)/2;const pt=x=>[(ox+(x[1]-c)*k*s).toFixed(1),(h-oy-(x[0]-a)*s).toFixed(1)];const pts=p.map(pt);
  return`<svg viewBox="0 0 ${w} ${h}" width="100%" style="background:#0b1220;border-radius:12px"><polyline points="${pts.map(x=>x.join(",")).join(" ")}" fill="none" stroke="#22d3ee" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${pts[0][0]}" cy="${pts[0][1]}" r="4.5" fill="#34d399"/><circle cx="${pts[pts.length-1][0]}" cy="${pts[pts.length-1][1]}" r="4.5" fill="#f472b6"/></svg>`}
@@ -190,23 +219,35 @@ function viewData(){const inv=Object.entries(D.inventory||{}),rec=inv.reduce((a,
  <div class="g"><h3>Everything in your export <small>records, first day, last day</small></h3><div style="overflow-x:auto"><table><tr><th>Type</th><th>Records</th><th>From</th><th>To</th></tr>${inv.map(([k,v])=>`<tr><td>${esc(nice(k))}</td><td>${fn(v[0],0)}</td><td>${fmtD(v[1])}</td><td>${fmtD(v[2])}</td></tr>`).join("")}</table></div></div>
  ${src.length?`<div class="g"><h3>Devices and apps that wrote data</h3><table>${src.map(([k,v])=>`<tr><td>${esc(k)}</td><td>${fn(v[0],0)} records</td><td class="sub">${fmtD(v[1])} → ${fmtD(v[2])}</td></tr>`).join("")}</table></div>`:""}
  ${Object.keys(D.files||{}).length?`<div class="g"><h3>Other files in the export</h3><table>${Object.entries(D.files).map(([k,v])=>`<tr><td>${esc(k)}</td><td>${v} files</td></tr>`).join("")}</table></div>`:""}`}
+
+/* ---- cloud copy of the full file (its own node, never touches other data) ---- */
+function fcfg(){try{const c=JSON.parse(localStorage.getItem("ironpulse_firebase_config")||"null");return c&&c.databaseURL&&c.roomPassphrase?c:null}catch{return null}}
+const fep=(c,sub)=>c.databaseURL.trim().replace(/\/+$/,"")+"/ironpulse_apple_full/"+encodeURIComponent(c.roomPassphrase.trim())+(sub?"/"+sub:"")+".json";
+const clMsg=t=>{const e=$("#cl");if(e)e.textContent=t};
+async function ft(url,opt,ms){const ac=new AbortController(),t=setTimeout(()=>ac.abort(),ms||20000);try{return await fetch(url,{...opt,signal:ac.signal,cache:"no-store"})}finally{clearTimeout(t)}}
+async function cloudSave(){const c=fcfg();if(!c){clMsg("Cloud not set up on this device (set it up in My Health, API & Sync).");return false}if(!D)return false;
+ try{clMsg("Saving to your cloud…");const r=await ft(fep(c),{method:"PUT",body:JSON.stringify(D)},90000);if(!r.ok)throw new Error("HTTP "+r.status);clMsg("Saved to your cloud ✓ ("+(DAYS.length)+" days). Your other devices can use From cloud.");return true}catch(e){clMsg("Could not save to the cloud: "+(e.name==="AbortError"?"timed out":e.message));return false}}
+async function cloudLoad(quiet){const c=fcfg();if(!c){if(!quiet)alert("No cloud connection is saved on this device. Open My Health, set up API & Sync there, then come back. Or use Load file.");return false}
+ try{clMsg("Checking your cloud…");const r=await ft(fep(c),{},90000);if(!r.ok)throw new Error("HTTP "+r.status);const j=await r.json();if(!j||!j.days){clMsg("Nothing saved in the cloud yet.");if(!quiet)alert("The cloud copy is empty. Load the file on one device first; it saves itself to the cloud.");return false}setData(j,true);clMsg("Loaded from your cloud ✓");return true}catch(e){clMsg("Could not reach the cloud: "+(e.name==="AbortError"?"timed out":e.message));return false}}
+async function cloudSync(){const c=fcfg();if(!c)return;try{const r=await ft(fep(c,"generated"),{},12000);if(!r.ok)return;const cg=await r.json();const lg=D&&D.generated;
+ const full=D&&D.kind==="everything";
+ if(!cg){if(full)await cloudSave();return}
+ if(!full||lg<cg)await cloudLoad(true);else if(lg>cg)await cloudSave();else clMsg("Cloud copy is up to date ✓")}catch(e){}}
 /* ---------- shell ---------- */
 function render(){kill();$("#tabs").innerHTML=TABS.map(([k,l])=>`<button data-t="${k}" class="${k===tab?"on":""}">${l}</button>`).join("");
- const showR=!["workouts","routes","data"].includes(tab);$("#chips").innerHTML=showR?RANGES.map(([k])=>`<button class="chip ${k===range?"on":""}" data-r="${k}">${k==="all"?"All time":k.toUpperCase()}</button>`).join(""):"";
+ const showR=!["workouts","routes","data","cycling"].includes(tab);$("#chips").innerHTML=showR?RANGES.map(([k])=>`<button class="chip ${k===range?"on":""}" data-r="${k}">${k==="all"?"All time":k.toUpperCase()}</button>`).join(""):"";
  if(!D){$("#view").innerHTML=`<div id="drop" class="g"><h3>Load your Apple Health data</h3><p class="sub">Choose the JSON file made by the Apple Health script. It stays on this device. Or tap <b>From cloud</b> if you synced it with My Health.</p><button class="btn p" id="bLoad2">Choose file</button></div>`;$("#bLoad2").onclick=()=>$("#fIn").click();return}
- const V={overview:viewOverview,activity:viewActivity,heart:viewHeart,sleep:viewSleep,body:viewBody,nutrition:viewNutrition,mobility:viewMobility,workouts:viewWorkouts,routes:viewRoutes,explore:viewExplore,data:viewData};
- $("#view").innerHTML=V[tab]();setTimeout(()=>{({overview:afterOverview,activity:afterActivity,sleep:afterSleep,nutrition:afterNutrition,workouts:afterWorkouts,explore:afterExplore})[tab]?.()},0)}
+ const V={cycling:viewCycling,overview:viewOverview,activity:viewActivity,heart:viewHeart,sleep:viewSleep,body:viewBody,nutrition:viewNutrition,mobility:viewMobility,workouts:viewWorkouts,routes:viewRoutes,explore:viewExplore,data:viewData};
+ $("#view").innerHTML=V[tab]();setTimeout(()=>{({cycling:afterCycling,overview:afterOverview,activity:afterActivity,sleep:afterSleep,nutrition:afterNutrition,workouts:afterWorkouts,explore:afterExplore})[tab]?.()},0)}
 document.addEventListener("click",e=>{const t=e.target.closest("[data-t]");if(t){tab=t.dataset.t;render();window.scrollTo(0,0);return}
  const r=e.target.closest("[data-r]");if(r){range=r.dataset.r;render();return}
  const x=e.target.closest("[data-ex]");if(x){exA=x.dataset.ex;tab="explore";render();window.scrollTo(0,0);return}
  const w=e.target.closest("[data-w]");if(w){openW(+w.dataset.w);return}
- if(e.target.id==="wMore"){wShow+=100;render();return}if(e.target.id==="csv"){dlCSV();return}
+ if(e.target.id==="wMore"){wShow+=100;render();return}if(e.target.id==="cyMore"){cyShow+=100;render();return}if(e.target.id==="csv"){dlCSV();return}
  if(e.target.id==="modal")$("#modal").classList.remove("on")});
-document.addEventListener("change",e=>{const i=e.target.id;if(i==="wT"){wType=e.target.value;wShow=60;render()}else if(i==="wY"){wYear=e.target.value;wShow=60;render()}else if(i==="cy"){window._cy=e.target.value;drawCal(window._cy)}else if(i==="rT"){rType=e.target.value;render()}else if(i==="exA"){exA=e.target.value;render()}else if(i==="exB"){exB=e.target.value;render()}else if(i==="exT"){exType=e.target.value;render()}});
+document.addEventListener("change",e=>{const i=e.target.id;if(i==="wT"){wType=e.target.value;wShow=60;render()}else if(i==="wY"){wYear=e.target.value;wShow=60;render()}else if(i==="cyY"){cyYear=e.target.value;cyShow=60;render()}else if(i==="cy"){window._cy=e.target.value;drawCal(window._cy)}else if(i==="rT"){rType=e.target.value;render()}else if(i==="exA"){exA=e.target.value;render()}else if(i==="exB"){exB=e.target.value;render()}else if(i==="exT"){exType=e.target.value;render()}});
 $("#bLoad").onclick=()=>$("#fIn").click();
-$("#fIn").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const j=JSON.parse(await f.text());if(!j.days)throw new Error("This is not an Apple Health summary file (no daily data inside).");if(D&&D.kind==="everything"&&j.kind!=="everything"&&!confirm("This file has less data than the one you already loaded. Replace it anyway?"))return;setData(j,true)}catch(err){alert("Could not read that file: "+err.message)}e.target.value=""};
-$("#bCloud").onclick=async()=>{try{let cfg=null;try{cfg=JSON.parse(localStorage.getItem("ironpulse_firebase_config")||"null")}catch{}
- if(!cfg||!cfg.databaseURL||!cfg.roomPassphrase)return alert("No cloud connection is saved on this device. Open My Health, set up API & Sync there, then come back. Or use Load file.");
- const r=await fetch(cfg.databaseURL.trim().replace(/\/+$/,"")+"/ironpulse_apple/"+encodeURIComponent(cfg.roomPassphrase.trim())+".json",{cache:"no-store"});const j=await r.json();if(!j||!j.days)return alert("The cloud copy is empty. Import Apple Health in My Health first, or use Load file.");setData(j,true)}catch(e){alert("Could not reach the cloud: "+e.message)}};
-(async()=>{let j=await idbGet();if(!j){try{const o=JSON.parse(localStorage.getItem("ironpulse_ah_v1")||"null");if(o&&o.days)j=o}catch{}}if(j)setData(j,false);else render()})();
+$("#fIn").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const j=JSON.parse(await f.text());if(!j.days)throw new Error("This is not an Apple Health summary file (no daily data inside).");if(D&&D.kind==="everything"&&j.kind!=="everything"&&!confirm("This file has less data than the one you already loaded. Replace it anyway?"))return;setData(j,true);if(j.kind==="everything")cloudSave()}catch(err){alert("Could not read that file: "+err.message)}e.target.value=""};
+$("#bCloud").onclick=()=>cloudLoad(false);
+(async()=>{let j=await idbGet();if(!j){try{const o=JSON.parse(localStorage.getItem("ironpulse_ah_v1")||"null");if(o&&o.days)j=o}catch{}}if(j)setData(j,false);else render();cloudSync()})();
 </script></body></html>
