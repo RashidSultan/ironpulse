@@ -1033,7 +1033,7 @@ function ahRidePlan(){const A=AH;if(!A||!A.workouts)return null;const hm=t=>{con
   if(hit||ids.has(id)){have++;return}ids.add(id);
   let mi=w.dist!=null?(String(w.distU||"mi").toLowerCase()==="km"?w.dist*0.621371:w.dist):null;if(mi!=null)mi=Math.round(mi*100)/100;
   const outdoor=w.ind===0?true:w.ind===1?false:(mi||0)>0,r={id,d:w.d,t:w.t,src:/watch/i.test(w.src||"")?"Apple Watch":(w.src||"Apple Health"),kind:outdoor?"Outdoor Cycle":"Indoor Cycle",min:Math.round(w.min*10)/10,ahImp:1};
-  if(mi&&mi>0)r.mi=mi;if(w.kcal)r.act=w.kcal;if(w.hr)r.hr=w.hr;if(w.hrMax)r.hmax=w.hrMax;add.push(r)});
+  if(mi&&mi>0)r.mi=mi;if(w.kcal)r.act=w.kcal;if(w.hr)r.hr=w.hr;if(w.hrMax)r.hmax=w.hrMax;add.push(r);(by[w.d]=by[w.d]||[]).push(r)});
  return{add,have,total}}
 function ahRideFill(){if(!AH||!AH.workouts)return 0;const m={};AH.workouts.forEach(w=>{if(w.type==="Cycling")m["rd_ah_"+w.d.replace(/-/g,"")+"_"+String(w.t||"0000").replace(":","")]=w});let n=0;
  H.ride.forEach(r=>{if(!r.ahImp||r.del)return;const w=m[r.id];if(!w)return;let ch=0;const mi=w.dist!=null?Math.round((String(w.distU||"mi").toLowerCase()==="km"?w.dist*0.621371:w.dist)*100)/100:null;
@@ -1065,7 +1065,7 @@ function spSess(){spBad.length=0;const A=AH&&AH.workouts?AH.workouts:[],out=[];A
  hikes().forEach(h=>out.push({d:h.d,t:h.t,min:h.min||0,kcal:h.kcal||0,mi:h.mi||null,up:h.gain||0,hr:h.hr,sport:"Hiking"}));
  out.sort((a,b)=>(a.d+(a.t||"")).localeCompare(b.d+(b.t||"")));const res=[];
  out.forEach(s=>{const p=res.findLast?res.findLast(x=>x.sport===s.sport&&x.d===s.d):[...res].reverse().find(x=>x.sport===s.sport&&x.d===s.d);
-  if(p&&Math.abs(tmn(p.t)-tmn(s.t))<=20){if(!p.kcal&&s.kcal)p.kcal=s.kcal;if(!p.mi&&s.mi)p.mi=s.mi;if(!p.up&&s.up)p.up=s.up;if(!p.hr&&s.hr)p.hr=s.hr;if(s.min>p.min)p.min=s.min;return}res.push({...s})});return res}
+  if(p&&(Math.abs(tmn(p.t)-tmn(s.t))<=20||(()=>{const sh=Math.min(p.min,s.min),ov=Math.min(tmn(p.t)+p.min,tmn(s.t)+s.min)-Math.max(tmn(p.t),tmn(s.t));return sh>0&&ov>=0.5*sh})())){if(!p.kcal&&s.kcal)p.kcal=s.kcal;if(!p.mi&&s.mi)p.mi=s.mi;if(!p.up&&s.up)p.up=s.up;if(!p.hr&&s.hr)p.hr=s.hr;if(s.min>p.min)p.min=s.min;return}res.push({...s})});return res}
 function spStats(L){const o={n:L.length,h:0,kcal:0,mi:0,up:0,first:null,last:null,long:null,yrs:new Set(),mo:{}};L.forEach(s=>{o.h+=s.min/60;o.kcal+=s.kcal;o.mi+=s.mi||0;o.up+=s.up||0;if(!o.first||s.d<o.first)o.first=s.d;if(!o.last||s.d>o.last)o.last=s.d;if(!o.long||s.min>o.long.min)o.long=s;o.yrs.add(s.d.slice(0,4));const m=s.d.slice(0,7);o.mo[m]=(o.mo[m]||0)+1});
  const bm=Object.entries(o.mo).sort((a,b)=>b[1]-a[1])[0];o.best=bm||null;return o}
 const wkIdx=d=>Math.floor((Date.parse(d)/864e5+3)/7);
